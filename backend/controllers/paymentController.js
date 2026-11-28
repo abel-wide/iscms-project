@@ -714,21 +714,31 @@ exports.initiateChapaPayment = async (req, res) => {
       });
     }
 
-    // Chapa API call with email fallback fix
+    // Chapa API call with email and origin fallback
+    let payerEmail = req.user.email;
+    if (!payerEmail || payerEmail.endsWith('@iscms.com') || !payerEmail.includes('.')) {
+      payerEmail = process.env.EMAIL_USER || 'abelyesfa5@gmail.com';
+    }
+
+    const userFullName = req.user.fullName || req.user.name || 'Parent User';
+    const nameParts = userFullName.trim().split(/\s+/);
+    const firstName = nameParts[0] || 'Parent';
+    const lastName = nameParts.slice(1).join(' ') || 'User';
+
+    const clientOrigin = req.headers.origin || process.env.CLIENT_URL || 'http://localhost:5173';
+
     const chapaResponse = await axios.post(
       `${process.env.CHAPA_BASE_URL}/transaction/initialize`,
       {
         amount: totalAmount,
         currency: 'ETB',
-        email: (req.user.email && req.user.email.includes('@')) 
-               ? req.user.email 
-               : 'abelyesfa5@gmail.com',
-        first_name: req.user.name ? req.user.name.split(' ')[0] : 'Parent',
-        last_name: req.user.name && req.user.name.split(' ').length > 1 ? req.user.name.split(' ')[1] : 'User',
+        email: payerEmail,
+        first_name: firstName,
+        last_name: lastName,
         phone_number: '0900000000',
         tx_ref: tx_ref,
-        callback_url: `${process.env.CLIENT_URL}/payment/callback`,
-        return_url: `${process.env.CLIENT_URL}/payment/success`,
+        callback_url: `${clientOrigin}/payment/callback`,
+        return_url: `${clientOrigin}/payment/success`,
         customization: {
           title: 'ISCMS School Fee',
           description: `Payment for ${student.fullName} - ${settings.periodLabel}`
@@ -798,6 +808,37 @@ exports.verifyChapaPayment = async (req, res) => {
     payment.method = 'Chapa';
 
     await payment.save();
+
+    // Send payment confirmation notification
+    try {
+      const Notification = require('../models/Notification');
+      const notifs = [];
+      if (payment.parent) {
+        notifs.push({
+          recipient: payment.parent,
+          title: '💳 Payment Received',
+          message: `Your payment of ${payment.totalAmount} ETB for ${payment.periodLabel} has been confirmed. Receipt: ${payment.receiptNumber}`,
+          type: 'payment',
+          priority: 'normal',
+          link: '/parent/history'
+        });
+      }
+      if (payment.student) {
+        notifs.push({
+          recipient: payment.student,
+          title: '💳 School Fee Paid',
+          message: `School fee for ${payment.periodLabel} (${payment.totalAmount} ETB) has been paid successfully. Receipt: ${payment.receiptNumber}`,
+          type: 'payment',
+          priority: 'normal',
+          link: '/student/payments'
+        });
+      }
+      if (notifs.length > 0) {
+        await Notification.insertMany(notifs);
+      }
+    } catch (notifErr) {
+      console.warn('Failed to dispatch payment notification:', notifErr.message);
+    }
 
     res.json({
       message: 'Payment verified successfully',

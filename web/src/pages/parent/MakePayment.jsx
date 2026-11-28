@@ -73,10 +73,15 @@ const handleChapaPay = async () => {
     console.log("Chapa response:", res.data); // 👈 የመልሱን ይዘት ተመልከት
     window.location.href = res.data.checkoutUrl;
   } catch (err) {
-    console.error("Chapa error:", err.response?.data); // 👈 ስህተቱን በኮንሶል ታየዋለህ
+    console.error("Chapa error:", err.response?.data);
+    const errorMsg = err.response?.data?.error?.email?.[0]
+      || err.response?.data?.message
+      || err.response?.data?.error
+      || err.message
+      || 'Payment initiation failed';
     setMessage({
       type: 'error',
-      text: err.response?.data?.message || err.message || 'Payment initiation failed'
+      text: typeof errorMsg === 'string' ? errorMsg : 'Payment initiation failed. Please try again.'
     });
     setProcessing(false);
   }
@@ -155,8 +160,7 @@ const handleChapaPay = async () => {
           <span className="text-5xl mb-4 block">🚫</span>
           <p className="text-red-800 font-bold text-xl mb-2">{t('paymentBlocked') || 'Payment Blocked'}</p>
           <p className="text-sm text-red-700">
-            {/* 👇 ተለዋዋጭ በትክክል ተተክቷል */}
-            {t('blockedMessage').replace('{days}', status.daysLate)}
+            {(t('blockedMessage') || 'You are {days} days late. Please contact the school admin.').replace('{days}', status.daysLate)}
           </p>
         </div>
       )}
@@ -216,7 +220,7 @@ const handleChapaPay = async () => {
                 <>
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
                   {/* 👇 ተለዋዋጭ በትክክል ተተክቷል */}
-                  {t('payWithChapa').replace('{amount}', status.totalAmount)}
+                  {(t('payWithChapa') || 'Pay {amount} Birr with Chapa').replace('{amount}', status.totalAmount)}
                 </>
               )}
             </button>
