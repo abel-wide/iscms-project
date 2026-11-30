@@ -738,7 +738,7 @@ exports.initiateChapaPayment = async (req, res) => {
         phone_number: '0900000000',
         tx_ref: tx_ref,
         callback_url: `${clientOrigin}/payment/callback`,
-        return_url: `${clientOrigin}/payment/success`,
+        return_url: `${clientOrigin}/payment/success?tx_ref=${tx_ref}`,
         customization: {
           title: 'ISCMS School Fee',
           description: `Payment for ${student.fullName} - ${settings.periodLabel}`

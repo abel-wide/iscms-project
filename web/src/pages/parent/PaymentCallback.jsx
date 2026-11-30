@@ -7,25 +7,34 @@ export default function PaymentCallback() {
   const navigate = useNavigate();
   const [status, setStatus] = useState('verifying');
   const [message, setMessage] = useState('Verifying payment...');
+  const [receiptNumber, setReceiptNumber] = useState('');
 
   useEffect(() => {
     const verify = async () => {
-      const txRef = searchParams.get('tx_ref');
+      // Chapa may append 'trx_ref' or redirect to return_url as-is; fallback to localStorage
+      const txRef =
+        searchParams.get('trx_ref') ||
+        searchParams.get('tx_ref') ||
+        searchParams.get('ref') ||
+        localStorage.getItem('pending_chapa_tx_ref');
+
       if (!txRef) {
         setStatus('error');
-        setMessage('No transaction reference found');
+        setMessage('No transaction reference found. Please contact support.');
         return;
       }
 
       try {
         const res = await API.get(`/payments/chapa/verify/${txRef}`);
+        localStorage.removeItem('pending_chapa_tx_ref');
+        const receipt = res.data.receiptNumber || res.data.payment?.receiptNumber || '';
+        setReceiptNumber(receipt);
         setStatus('success');
-        setMessage(`Payment successful! Receipt: ${res.data.receiptNumber}`);
-
-        setTimeout(() => navigate('/parent/history'), 3000);
+        setMessage(`Payment of ${res.data.payment?.totalAmount || ''} ETB verified successfully!`);
+        setTimeout(() => navigate('/parent/history'), 4000);
       } catch (err) {
         setStatus('error');
-        setMessage(err.response?.data?.message || 'Payment verification failed');
+        setMessage(err.response?.data?.message || 'Payment verification failed. Please try again.');
       }
     };
 

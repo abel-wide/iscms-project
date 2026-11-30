@@ -71,6 +71,9 @@ const handleChapaPay = async () => {
       studentId: selectedChild._id
     });
     console.log("Chapa response:", res.data); // 👈 የመልሱን ይዘት ተመልከት
+    if (res.data.tx_ref) {
+      localStorage.setItem('pending_chapa_tx_ref', res.data.tx_ref);
+    }
     window.location.href = res.data.checkoutUrl;
   } catch (err) {
     console.error("Chapa error:", err.response?.data);
