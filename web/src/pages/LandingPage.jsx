@@ -147,8 +147,7 @@ export default function LandingPage({ defaultSection }) {
             <div className="text-center lg:text-left">
               {/* 👇 እዚህ ጋር የፊደል ዲዛይኑን ቀይሬዋለሁ */}
               <h1 className="text-4xl md:text-5xl font-bold font-serif text-slate-900 mb-6 leading-snug lg:leading-tight">
-                Modern School Management <br className="hidden md:block" />
-                <span className="text-indigo-600 block mt-2">Made Simple and Responsive</span>
+                Modern School Management
               </h1>
               
               <p className="text-lg md:text-xl text-slate-600 mb-8 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
