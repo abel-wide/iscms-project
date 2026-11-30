@@ -3,6 +3,18 @@ import { createContext, useState } from 'react';
 
 const translations = {
   en: {
+    schoolMainName: "Wachemo University",
+    schoolSubName: "Community Excellency School",
+    modernSchoolManagementSystem: "Modern School Management System",
+    homeMenu: "Home",
+    aboutMenu: "About",
+    servicesMenu: "Services",
+    careersMenu: "Careers",
+    contactMenu: "Contact",
+    loginBtn: "Log In",
+    signupBtn: "Sign Up",
+    viewPortalsBtn: "View Portals",
+
     // Landing & Public Pages
     home: "Home",
     about: "About",
@@ -452,6 +464,18 @@ const translations = {
     or: "Or",
   },
   am: {
+    schoolMainName: "ዋቸሞ ዩኒቨርሲቲ",
+    schoolSubName: "የማህበረሰብ ልህቀት ትምህርት ቤት",
+    modernSchoolManagementSystem: "ዘመናዊ የትምህርት ቤት አስተዳደር ስርዓት",
+    homeMenu: "መነሻ",
+    aboutMenu: "ስለ እኛ",
+    servicesMenu: "አገልግሎቶች",
+    careersMenu: "የስራ እድሎች",
+    contactMenu: "ያግኙን",
+    loginBtn: "ይግቡ",
+    signupBtn: "ይመዝገቡ",
+    viewPortalsBtn: "ወደ ፖርታል ግባ",
+
     // Landing & Public Pages
     home: "ዋና ገጽ",
     about: "ስለ እኛ",

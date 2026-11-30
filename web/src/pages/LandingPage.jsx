@@ -58,13 +58,14 @@ export default function LandingPage({ defaultSection }) {
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-gray-900 selection:bg-indigo-500 selection:text-white">
-      {/* 1. Modern Sticky Navigation Bar */}
+      {/* 1. Header Navigation Bar (matching reference layout) */}
       <nav className="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-20 items-center">
-            {/* Logo & School Name */}
+            
+            {/* Logo & Brand */}
             <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-11 h-11 rounded-2xl overflow-hidden border-2 border-indigo-100 shadow-md group-hover:scale-105 transition-transform bg-white p-0.5">
+              <div className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-md group-hover:scale-105 transition-transform bg-white p-0.5">
                 <img
                   src="/wachemo-school.jpg"
                   alt="Wachemo School"
@@ -73,76 +74,77 @@ export default function LandingPage({ defaultSection }) {
               </div>
               <div>
                 <span className="font-extrabold text-lg sm:text-xl text-slate-900 tracking-tight block">
-                  Wachemo <span className="text-indigo-600">School</span>
+                  Wachemo <span className="text-[#d97706]">School</span>
                 </span>
-                <span className="text-[11px] font-medium text-slate-500 hidden sm:block">
-                  {language === 'am' ? 'የልህቀት ትምህርት ቤት' : 'Community Excellency School'}
+                <span className="text-[11px] font-semibold text-slate-500 hidden sm:block">
+                  {language === 'am' ? 'የማህበረሰብ ልህቀት ትምህርት ቤት' : 'Community Excellency School'}
                 </span>
               </div>
             </Link>
 
-            {/* Desktop Menu with Icons (matching reference) */}
-            <div className="hidden md:flex items-center space-x-1 lg:space-x-2 bg-slate-50/80 border border-slate-200/80 p-1.5 rounded-2xl">
+            {/* Desktop Navigation Links with Rounded Pill Styling & Icons */}
+            <div className="hidden lg:flex items-center space-x-1.5 bg-slate-100/80 border border-slate-200/80 p-1.5 rounded-2xl">
               <a
                 href="#home"
-                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
+                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold text-slate-800 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
               >
                 <span>🏠</span>
-                <span>{t('home') || 'Home'}</span>
+                <span>{language === 'am' ? 'መነሻ' : 'Home'}</span>
               </a>
               <a
                 href="#about"
-                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
+                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold text-slate-800 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
               >
                 <span>ℹ️</span>
-                <span>{t('about') || 'About'}</span>
+                <span>{language === 'am' ? 'ስለ እኛ' : 'About'}</span>
               </a>
               <a
                 href="#services"
-                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
+                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold text-slate-800 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
               >
                 <span>⚡</span>
-                <span>{t('services') || 'Services'}</span>
+                <span>{language === 'am' ? 'አገልግሎቶች' : 'Services'}</span>
               </a>
               <Link
                 to="/careers"
-                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
+                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold text-slate-800 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
               >
                 <span>💼</span>
-                <span>{t('careers') || 'Careers'}</span>
+                <span>{language === 'am' ? 'የስራ እድሎች' : 'Careers'}</span>
               </Link>
               <a
                 href="#contact"
-                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
+                className="px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold text-slate-800 hover:text-indigo-600 hover:bg-white transition flex items-center gap-1.5 shadow-xs"
               >
                 <span>📞</span>
-                <span>{t('contact') || 'Contact'}</span>
+                <span>{language === 'am' ? 'ያግኙን' : 'Contact'}</span>
               </a>
             </div>
 
             {/* Language Switcher & Auth Buttons */}
             <div className="hidden md:flex items-center gap-3">
-              {/* Language Switcher Pill */}
+              {/* Exact Language Switcher Pill matching screenshot 2 & 3 */}
               <button
                 onClick={toggleLanguage}
-                title="ቋንቋ ቀይር / Switch Language"
-                className="px-3.5 py-2 bg-slate-100 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 rounded-xl text-xs font-bold text-slate-700 hover:text-indigo-700 transition flex items-center gap-1.5 shadow-xs"
+                title={language === 'am' ? 'ወደ English ቀይር' : 'ወደ አማርኛ ቀይር'}
+                className="px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-indigo-700 hover:bg-slate-100 rounded-xl transition flex items-center gap-1.5 border border-slate-200"
               >
                 <span>🌐</span>
-                <span>{language === 'am' ? 'English' : 'አማርኛ'}</span>
+                <span>{language === 'am' ? 'Eng' : 'አማ'}</span>
               </button>
 
               <Link
                 to="/login"
-                className="text-slate-700 hover:text-indigo-600 px-3.5 py-2 rounded-xl text-sm font-bold transition"
+                className="text-slate-800 hover:text-indigo-600 px-3.5 py-2 rounded-xl text-sm font-bold transition"
               >
-                {t('login') || 'Login'}
+                {language === 'am' ? 'ይግቡ' : 'Log In'}
               </Link>
+              
               <Link
                 to="/signup"
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-md shadow-indigo-100 hover:shadow-indigo-200 hover:-translate-y-0.5"
+                className="bg-[#1d4ed8] hover:bg-[#1e40af] text-white px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-md shadow-blue-200 hover:-translate-y-0.5"
               >
-                {t('signup') || 'Sign Up'}
+                {language === 'am' ? 'ይመዝገቡ' : 'Sign up'}
               </Link>
             </div>
 
@@ -153,7 +155,7 @@ export default function LandingPage({ defaultSection }) {
                 className="px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 flex items-center gap-1"
               >
                 <span>🌐</span>
-                <span>{language === 'am' ? 'EN' : 'አማ'}</span>
+                <span>{language === 'am' ? 'Eng' : 'አማ'}</span>
               </button>
 
               <button
@@ -172,177 +174,194 @@ export default function LandingPage({ defaultSection }) {
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu */}
+        {/* Mobile Dropdown Menu (matching screenshot 3) */}
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-5 space-y-2.5 shadow-xl">
+          <div className="md:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-5 space-y-2 shadow-xl">
             <a
               href="#home"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2 text-slate-700 hover:text-indigo-600 font-semibold py-2 px-3 rounded-lg hover:bg-slate-50"
+              className="flex items-center gap-2.5 text-slate-800 hover:text-indigo-600 font-bold py-2 px-3 rounded-lg hover:bg-slate-50 border border-slate-100 shadow-xs"
             >
-              <span>🏠</span> {t('home') || 'Home'}
+              <span>🏠</span> {language === 'am' ? 'መነሻ' : 'Home'}
             </a>
             <a
               href="#about"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2 text-slate-700 hover:text-indigo-600 font-semibold py-2 px-3 rounded-lg hover:bg-slate-50"
+              className="flex items-center gap-2.5 text-slate-800 hover:text-indigo-600 font-bold py-2 px-3 rounded-lg hover:bg-slate-50"
             >
-              <span>ℹ️</span> {t('about') || 'About'}
+              <span>ℹ️</span> {language === 'am' ? 'ስለ እኛ' : 'About'}
             </a>
             <a
               href="#services"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2 text-slate-700 hover:text-indigo-600 font-semibold py-2 px-3 rounded-lg hover:bg-slate-50"
+              className="flex items-center gap-2.5 text-slate-800 hover:text-indigo-600 font-bold py-2 px-3 rounded-lg hover:bg-slate-50"
             >
-              <span>⚡</span> {t('services') || 'Services'}
+              <span>⚡</span> {language === 'am' ? 'አገልግሎቶች' : 'Services'}
             </a>
             <Link
               to="/careers"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2 text-slate-700 hover:text-indigo-600 font-semibold py-2 px-3 rounded-lg hover:bg-slate-50"
+              className="flex items-center gap-2.5 text-slate-800 hover:text-indigo-600 font-bold py-2 px-3 rounded-lg hover:bg-slate-50"
             >
-              <span>💼</span> {t('careers') || 'Careers'}
+              <span>💼</span> {language === 'am' ? 'የስራ እድሎች' : 'Careers'}
             </Link>
             <a
               href="#contact"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2 text-slate-700 hover:text-indigo-600 font-semibold py-2 px-3 rounded-lg hover:bg-slate-50"
+              className="flex items-center gap-2.5 text-slate-800 hover:text-indigo-600 font-bold py-2 px-3 rounded-lg hover:bg-slate-50"
             >
-              <span>📞</span> {t('contact') || 'Contact'}
+              <span>📞</span> {language === 'am' ? 'ያግኙን' : 'Contact'}
             </a>
             <hr className="my-2 border-slate-100" />
             <div className="grid grid-cols-2 gap-2 pt-1">
               <Link
                 to="/login"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="block text-center border border-slate-200 text-slate-700 font-bold py-2.5 rounded-xl hover:bg-slate-50"
+                className="block text-center border-2 border-slate-200 text-slate-800 font-bold py-2.5 rounded-xl hover:bg-slate-50"
               >
-                {t('login') || 'Login'}
+                {language === 'am' ? 'ይግቡ' : 'Log In'}
               </Link>
               <Link
                 to="/signup"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="block text-center bg-indigo-600 text-white font-bold py-2.5 rounded-xl hover:bg-indigo-700 shadow-sm"
+                className="block text-center bg-[#1d4ed8] text-white font-bold py-2.5 rounded-xl hover:bg-[#1e40af] shadow-md"
               >
-                {t('signup') || 'Sign Up'}
+                {language === 'am' ? 'ይመዝገቡ' : 'Sign up'}
               </Link>
             </div>
           </div>
         )}
       </nav>
 
-      {/* 2. Hero Section: Full-Width Panoramic Banner matching user's photo */}
-      <section id="home" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-8">
-        <div className="relative w-full min-h-[500px] sm:min-h-[540px] md:min-h-[580px] lg:min-h-[620px] rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 group">
+      {/* 2. Hero Section: Exact Banner matching user's reference photo */}
+      <section id="home" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 md:py-8">
+        <div className="relative w-full min-h-[420px] sm:min-h-[480px] md:min-h-[520px] lg:min-h-[550px] rounded-3xl overflow-hidden shadow-2xl border border-slate-200 bg-[#edf2f7] group select-none">
           
-          {/* Background Images Slider */}
+          {/* Background Images on the right side */}
           {slides.map((slide, index) => (
             <div
               key={index}
-              className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${
+              className={`absolute right-0 top-0 bottom-0 w-full md:w-[60%] lg:w-[55%] h-full transition-opacity duration-1000 ease-in-out ${
                 index === currentSlide ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
               }`}
             >
               <img
                 src={slide.image}
                 alt="Wachemo School Campus"
-                className="w-full h-full object-cover object-center transform scale-105 transition-transform duration-10000 ease-linear"
+                className="w-full h-full object-cover object-center"
               />
             </div>
           ))}
 
-          {/* Aesthetic Modern Gradient Overlays */}
-          {/* Main Dark/Indigo Translucent Gradient from Left to Right */}
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/80 md:via-slate-950/65 to-slate-950/30 md:to-transparent z-10 pointer-events-none"></div>
+          {/* Desktop Elegant Swoop Curve with Gold Border (matching Ring Property Services) */}
+          <div className="absolute inset-0 pointer-events-none z-10 hidden md:block">
+            <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 500">
+              {/* Left light background shape */}
+              <path
+                d="M 0,0 L 530,0 Q 640,240 480,500 L 0,500 Z"
+                fill="#edf2f7"
+              />
+              {/* Swoop Gold Accent Border */}
+              <path
+                d="M 530,0 Q 640,240 480,500"
+                fill="none"
+                stroke="#d97706"
+                strokeWidth="7"
+              />
+              {/* Bottom Curved Golden Arc (matching bottom arc from screenshot) */}
+              <path
+                d="M 0,430 Q 250,510 490,470"
+                fill="none"
+                stroke="#d97706"
+                strokeWidth="5"
+                opacity="0.8"
+              />
+            </svg>
+          </div>
 
-          {/* Bottom Shadow Gradient for Text Legibility */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent z-10 pointer-events-none"></div>
+          {/* Mobile Overlay: Smooth subtle gradient for readability on small screens */}
+          <div className="md:hidden absolute inset-0 bg-gradient-to-r from-[#edf2f7] via-[#edf2f7]/95 to-[#edf2f7]/50 z-10 pointer-events-none"></div>
 
-          {/* Curved Decorative Gold/Amber Swoop Accent (Inspired by Ring banner) */}
-          <div className="absolute -bottom-16 -left-16 w-96 h-96 rounded-full border-[10px] border-amber-400/20 blur-sm z-10 pointer-events-none"></div>
-          <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl z-10 pointer-events-none"></div>
-
-          {/* Foreground Hero Content on top of the image */}
-          <div className="relative z-20 h-full flex flex-col justify-center px-6 sm:px-10 md:px-16 py-12 md:py-16 max-w-3xl">
+          {/* Left Hero Content */}
+          <div className="relative z-20 h-full flex flex-col justify-center px-6 sm:px-10 md:px-14 lg:px-16 py-12 md:py-16 max-w-2xl lg:max-w-3xl">
             
-            {/* Top Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/60 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold tracking-wide uppercase mb-5 self-start shadow-lg">
-              <span>🎓</span>
-              <span>{t('schoolName') || 'Wachemo Community Excellency School'}</span>
+            <div className="flex items-center gap-4 sm:gap-5 mb-3 sm:mb-4">
+              {/* Logo Box with Gold Ring (matching the 3D cube logo in Ring screenshot) */}
+              <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-white rounded-2xl shadow-xl p-1.5 border-2 border-amber-500/80 flex items-center justify-center">
+                <img
+                  src="/wachemo-school.jpg"
+                  alt="Wachemo Logo"
+                  className="w-full h-full object-cover rounded-xl"
+                />
+                {/* Gold ring accent */}
+                <div className="absolute -inset-1 rounded-2xl border-2 border-amber-400/40 pointer-events-none"></div>
+              </div>
+
+              {/* Title with Vertical Line Separator (matching reference) */}
+              <div className="border-l-4 border-slate-700 pl-4 py-1">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15]">
+                  <span className="text-slate-900 block sm:inline">
+                    {language === 'am' ? 'ዋቸሞ ዩኒቨርሲቲ ' : 'Wachemo University '}
+                  </span>
+                  <span className="text-[#d97706] block sm:inline">
+                    {language === 'am' ? 'የማህበረሰብ ልህቀት ትምህርት ቤት' : 'Community Excellency School'}
+                  </span>
+                </h1>
+                
+                {/* Tagline / Subtitle (matching "Opening Doors, Fulfilling Dreams" style) */}
+                <p className="text-lg sm:text-xl md:text-2xl text-slate-800 font-semibold italic mt-2 tracking-wide font-serif">
+                  {language === 'am' ? 'ዘመናዊ የትምህርት ቤት አስተዳደር ስርዓት' : 'Modern School Management System'}
+                </p>
+              </div>
             </div>
 
-            {/* Headline */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-[1.15] tracking-tight drop-shadow-lg">
-              {t('modernSchoolManagement') || 'Modern School Management'}
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-200 to-indigo-200 text-2xl sm:text-3xl md:text-4xl font-bold mt-2 sm:mt-3">
-                {t('integratedPlatform') || 'Integrated Community Platform'}
-              </span>
-            </h1>
-
-            {/* Tagline */}
-            <p className="text-base sm:text-lg md:text-xl text-slate-100 font-medium mt-4 sm:mt-5 leading-relaxed drop-shadow-md">
-              {t('heroTagline') || 'Opening Doors, Fulfilling Dreams • Empowering the Future Generation'}
+            {/* Extra description */}
+            <p className="text-xs sm:text-sm md:text-base text-slate-600 font-medium mt-4 max-w-lg leading-relaxed pl-1">
+              {language === 'am'
+                ? 'በዋቸሞ ዩኒቨርሲቲ ግቢ ውስጥ ለሚገኙ ተማሪዎች፣ መምህራን እና ወላጆች የተዘጋጀ የተቀናጀ የትምህርት መድረክ።'
+                : 'Integrated School Community Management System for students, teachers, and parents within Wachemo University Campus.'}
             </p>
-
-            {/* Sub-description */}
-            <p className="text-xs sm:text-sm md:text-base text-slate-300/90 mt-2.5 max-w-xl leading-relaxed hidden sm:block drop-shadow-sm">
-              {t('heroSubtitle') || 'A comprehensive digital ecosystem uniting students, teachers, parents, and administrators in Wachemo University Campus.'}
-            </p>
-
-            {/* Action Buttons (Styled like reference photo) */}
-            <div className="flex flex-wrap items-center gap-4 mt-8 sm:mt-10">
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800 hover:from-indigo-500 hover:to-indigo-700 text-white font-bold text-sm sm:text-base rounded-2xl shadow-xl shadow-indigo-950/70 hover:shadow-indigo-500/40 transition-all duration-300 hover:-translate-y-1 border border-indigo-400/40"
-              >
-                <span className="text-lg">🏫</span>
-                <span>{t('viewPortals') || 'Explore Portals'}</span>
-                <svg className="w-5 h-5 ml-0.5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-
-              <a
-                href="#about"
-                className="inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 sm:py-4 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-bold text-sm sm:text-base rounded-2xl transition-all duration-300 border border-white/30 hover:border-white/60 shadow-lg hover:-translate-y-0.5"
-              >
-                <span>📖</span>
-                <span>{t('learnMore') || 'Learn More'}</span>
-              </a>
-            </div>
-
-            {/* Small Location Tag inside Banner */}
-            <div className="mt-8 flex items-center gap-2 text-xs font-semibold text-slate-300/80">
-              <span>📍</span>
-              <span>{language === 'am' ? 'ዋቸሞ ዩኒቨርሲቲ ግቢ፣ ሆሳዕና' : 'Wachemo University Campus, Hosanna'}</span>
-            </div>
 
           </div>
 
-          {/* Left Arrow Button */}
+          {/* Bottom Right Call-to-Action Button (matching the [ 🏠 View Properties > ] button from screenshot) */}
+          <div className="absolute right-4 sm:right-8 md:right-12 bottom-5 sm:bottom-8 z-20">
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-3 px-5 sm:px-7 py-3 sm:py-3.5 bg-[#172554]/95 hover:bg-[#172554] text-white font-bold text-sm sm:text-base md:text-lg rounded-2xl border-2 border-white/20 shadow-2xl backdrop-blur-md hover:scale-105 transition-all duration-300"
+            >
+              <span className="text-xl">🏠</span>
+              <span>{language === 'am' ? 'ወደ ፖርታል ግባ' : 'View Portals'}</span>
+              <svg className="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
+              </svg>
+            </Link>
+          </div>
+
+          {/* Left Arrow Button (matching screenshot) */}
           <button
             onClick={handlePrev}
-            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-indigo-600 text-white backdrop-blur-md border border-white/25 flex items-center justify-center transition-all duration-200 shadow-xl hover:scale-110 active:scale-95"
+            className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/70 hover:bg-white text-slate-800 backdrop-blur-md border border-slate-300 flex items-center justify-center transition shadow-lg hover:scale-110"
             title="Previous Slide"
           >
-            <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
 
-          {/* Right Arrow Button (Matching reference) */}
+          {/* Right Arrow Button (matching screenshot) */}
           <button
             onClick={handleNext}
-            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-indigo-600 text-white backdrop-blur-md border border-white/25 flex items-center justify-center transition-all duration-200 shadow-xl hover:scale-110 active:scale-95"
+            className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/70 hover:bg-white text-slate-800 backdrop-blur-md border border-slate-300 flex items-center justify-center transition shadow-lg hover:scale-110"
             title="Next Slide"
           >
-            <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
             </svg>
           </button>
 
           {/* Slide Indicator Dots at Bottom */}
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-black/30 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10">
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-slate-800/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
             {slides.map((_, idx) => (
               <button
                 key={idx}
@@ -351,7 +370,7 @@ export default function LandingPage({ defaultSection }) {
                   setCurrentSlide(idx);
                 }}
                 className={`h-2 rounded-full transition-all duration-300 ${
-                  idx === currentSlide ? 'bg-amber-400 w-7' : 'bg-white/50 hover:bg-white w-2'
+                  idx === currentSlide ? 'bg-amber-400 w-6' : 'bg-white/60 hover:bg-white w-2'
                 }`}
                 title={`Slide ${idx + 1}`}
               />
@@ -370,7 +389,7 @@ export default function LandingPage({ defaultSection }) {
               {t('ourStory') || 'Our Story'}
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-4 mb-3 tracking-tight">
-              {t('aboutSchoolTitle') || 'About Wachemo Community Excellency School'}
+              {language === 'am' ? 'ስለ ዋቸሞ ዩኒቨርሲቲ የማህበረሰብ ልህቀት ትምህርት ቤት' : 'About Wachemo University Community Excellency School'}
             </h2>
             <div className="w-24 h-1.5 bg-gradient-to-r from-indigo-600 to-amber-500 mx-auto rounded-full"></div>
           </div>
@@ -645,7 +664,7 @@ export default function LandingPage({ defaultSection }) {
             
             <div className="lg:col-span-2">
               <h3 className="text-2xl font-extrabold text-white mb-4 flex items-center gap-2">
-                <span className="text-indigo-400">Wachemo</span> School
+                <span className="text-[#d97706]">Wachemo</span> School
               </h3>
               <p className="text-slate-400 leading-relaxed text-sm max-w-md">
                 {t('footerDesc') || 'Connecting our community with modern educational solutions. Empowering students, teachers, and parents through a transparent and efficient management system.'}
@@ -657,10 +676,10 @@ export default function LandingPage({ defaultSection }) {
                 {language === 'am' ? 'ፈጣን ማገናኛዎች' : 'Quick Navigation'}
               </h4>
               <ul className="space-y-2.5 text-sm text-slate-400">
-                <li><a href="#home" className="hover:text-indigo-400 transition">{t('home') || 'Home'}</a></li>
-                <li><a href="#about" className="hover:text-indigo-400 transition">{t('about') || 'About'}</a></li>
-                <li><a href="#services" className="hover:text-indigo-400 transition">{t('services') || 'Services'}</a></li>
-                <li><Link to="/careers" className="hover:text-indigo-400 transition">{t('careers') || 'Careers'}</Link></li>
+                <li><a href="#home" className="hover:text-amber-400 transition">{language === 'am' ? 'መነሻ' : 'Home'}</a></li>
+                <li><a href="#about" className="hover:text-amber-400 transition">{language === 'am' ? 'ስለ እኛ' : 'About'}</a></li>
+                <li><a href="#services" className="hover:text-amber-400 transition">{language === 'am' ? 'አገልግሎቶች' : 'Services'}</a></li>
+                <li><Link to="/careers" className="hover:text-amber-400 transition">{language === 'am' ? 'የስራ እድሎች' : 'Careers'}</Link></li>
               </ul>
             </div>
 
@@ -669,17 +688,21 @@ export default function LandingPage({ defaultSection }) {
                 {language === 'am' ? 'የመግቢያ በሮች' : 'Portal Access'}
               </h4>
               <ul className="space-y-2.5 text-sm text-slate-400">
-                <li><Link to="/login" className="hover:text-indigo-400 transition">{t('login') || 'Login'}</Link></li>
-                <li><Link to="/signup" className="hover:text-indigo-400 transition">{t('signup') || 'Sign Up'}</Link></li>
-                <li><button onClick={toggleLanguage} className="hover:text-amber-400 transition">🌐 {language === 'am' ? 'English Version' : 'የአማርኛ ስሪት'}</button></li>
+                <li><Link to="/login" className="hover:text-amber-400 transition">{language === 'am' ? 'ይግቡ' : 'Log In'}</Link></li>
+                <li><Link to="/signup" className="hover:text-amber-400 transition">{language === 'am' ? 'ይመዝገቡ' : 'Sign up'}</Link></li>
+                <li>
+                  <button onClick={toggleLanguage} className="hover:text-amber-400 transition">
+                    🌐 {language === 'am' ? 'Switch to English' : 'ወደ አማርኛ ቀይር'}
+                  </button>
+                </li>
               </ul>
             </div>
 
           </div>
 
           <div className="border-t border-slate-900 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-            <p>© {new Date().getFullYear()} Wachemo Community Excellency School. {t('allRightsReserved') || 'All rights reserved.'}</p>
-            <p className="text-slate-500">ISCMS v2.0 • Powered by Modern Web & Mobile Architecture</p>
+            <p>© {new Date().getFullYear()} Wachemo University Community Excellency School. {t('allRightsReserved') || 'All rights reserved.'}</p>
+            <p className="text-slate-500">ISCMS v2.0 • Modern School Management System</p>
           </div>
 
         </div>
