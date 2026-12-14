@@ -82,7 +82,7 @@ export default function AdminOverview() {
           icon="📝" 
           color="bg-pink-500" 
           hoverColor="group-hover:bg-pink-600" 
-          linkTo="/admin/marks"
+          linkTo="/admin/reports"
         />
         <StatCard 
           title="Resources" 
@@ -90,7 +90,7 @@ export default function AdminOverview() {
           icon="📚" 
           color="bg-teal-500" 
           hoverColor="group-hover:bg-teal-600" 
-          linkTo="/admin/resources"
+          linkTo="/admin/classes"
         />
         <StatCard 
           title="Fees Collected" 

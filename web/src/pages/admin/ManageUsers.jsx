@@ -142,6 +142,19 @@ export default function ManageUsers() {
     }
   };
 
+  const handleToggleActive = async (user) => {
+    try {
+      await API.put(`/auth/users/${user._id}`, { isActive: !user.isActive });
+      setMessage({ type: 'success', text: `${user.fullName} ${!user.isActive ? 'activated' : 'deactivated'}` });
+      refreshUsers();
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Status update failed'
+      });
+    }
+  };
+
   const handleDelete = async (user) => {
     if (!window.confirm(`Are you sure you want to delete ${user.fullName}?`)) return;
 
@@ -223,6 +236,26 @@ export default function ManageUsers() {
         >
           📝 Registrar
         </button>
+        <button
+          onClick={() => setActiveTab('head')}
+          className={`px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
+            activeTab === 'head' 
+              ? 'bg-rose-50 text-rose-700 border-b-2 border-rose-600' 
+              : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+          }`}
+        >
+          👑 Department Head
+        </button>
+        <button
+          onClick={() => setActiveTab('admin')}
+          className={`px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
+            activeTab === 'admin' 
+              ? 'bg-slate-100 text-slate-800 border-b-2 border-slate-700' 
+              : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+          }`}
+        >
+          🛡️ Admin
+        </button>
       </div>
 
       {message && (
@@ -280,6 +313,7 @@ export default function ManageUsers() {
                           u.role === 'student' ? 'bg-indigo-500' :
                           u.role === 'teacher' ? 'bg-purple-500' :
                           u.role === 'parent' ? 'bg-amber-500' :
+                          u.role === 'head' ? 'bg-rose-500' :
                           'bg-teal-500'
                         }`}>
                           {u.fullName ? u.fullName.charAt(0).toUpperCase() : 'U'}
@@ -327,12 +361,18 @@ export default function ManageUsers() {
                         <span className="text-gray-400 text-xs font-medium">● ያልተንቀሳቀሰ</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
                       <button
                         onClick={() => openEditForm(u)}
                         className="text-blue-600 hover:underline mr-3"
                       >
                         Edit
+                      </button>
+                      <button
+                        onClick={() => handleToggleActive(u)}
+                        className="text-amber-600 hover:underline mr-3"
+                      >
+                        {u.isActive ? 'Deactivate' : 'Activate'}
                       </button>
                       <button
                         onClick={() => handleDelete(u)}
@@ -412,6 +452,7 @@ export default function ManageUsers() {
                   <option value="teacher"> መምህር (Teacher)</option>
                   <option value="parent"> ወላጅ (Parent)</option>
                   <option value="registrar"> ሬጅስትራር (Registrar)</option>
+                  <option value="head"> የትምህርት ክፍል ኃላፊ (Department Head)</option>
                   <option value="admin"> አድሚን (Admin)</option>
                 </select>
               </div>
@@ -522,7 +563,8 @@ function RoleBadge({ role }) {
     teacher: 'bg-blue-100 text-blue-800',
     student: 'bg-green-100 text-green-800',
     parent: 'bg-orange-100 text-orange-800',
-    registrar: 'bg-indigo-100 text-indigo-800'
+    registrar: 'bg-indigo-100 text-indigo-800',
+    head: 'bg-rose-100 text-rose-800'
   };
 
   const labels = {
@@ -530,7 +572,8 @@ function RoleBadge({ role }) {
     teacher: 'Teacher',
     student: 'Student',
     parent: 'Parent',
-    registrar: 'Registrar'
+    registrar: 'Registrar',
+    head: 'Head'
   };
 
   return (

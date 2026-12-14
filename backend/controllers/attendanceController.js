@@ -1,6 +1,8 @@
 const Attendance = require('../models/Attendance');
+const AttendanceSession = require('../models/AttendanceSession');
+const Class = require('../models/Class');
 const User = require('../models/User');
-const Notification = require('../models/Notification'); 
+const Notification = require('../models/Notification');
 
 // ==========================================
 // 1. MARK ATTENDANCE (Teacher only)
@@ -361,6 +363,230 @@ exports.deleteAttendance = async (req, res) => {
     res.status(500).json({ 
       message: 'Error deleting attendance',
       error: error.message 
+    });
+  }
+};
+
+// ==========================================
+// 8. START SELF-ATTENDANCE SESSION (Teacher/Admin)
+// POST /api/attendance/session/start
+// ==========================================
+exports.startAttendanceSession = async (req, res) => {
+  try {
+    const { classroomId, durationMinutes = 60 } = req.body;
+
+    if (!classroomId) {
+      return res.status(400).json({ message: 'classroomId is required' });
+    }
+
+    const classroom = await Class.findById(classroomId);
+    if (!classroom) {
+      return res.status(404).json({ message: 'Classroom not found' });
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Close any prior active session for this class today
+    await AttendanceSession.updateMany(
+      { classroom: classroomId, isActive: true },
+      { isActive: false }
+    );
+
+    const code = Math.floor(1000 + Math.random() * 9000).toString();
+    const expiresAt = new Date(Date.now() + Number(durationMinutes) * 60 * 1000);
+
+    const session = await AttendanceSession.create({
+      classroom: classroomId,
+      teacher: req.user._id,
+      date: today,
+      code,
+      isActive: true,
+      expiresAt,
+      markedStudents: []
+    });
+
+    // Notify enrolled students so they can check in via portal/mobile app
+    try {
+      if (classroom.students && classroom.students.length > 0) {
+        const notifs = classroom.students.map((studentId) => ({
+          recipient: studentId,
+          sender: req.user._id,
+          title: '📲 Self-Attendance Open',
+          message: `Attendance check-in is open for ${classroom.className}. Use code ${code} in My Attendance.`,
+          type: 'general',
+          priority: 'high'
+        }));
+        await Notification.insertMany(notifs);
+      }
+    } catch (notifErr) {
+      console.warn('Self-attendance notification warning:', notifErr.message);
+    }
+
+    const populated = await AttendanceSession.findById(session._id)
+      .populate('classroom', 'className gradeLevel section');
+
+    res.status(201).json({
+      message: 'Self-attendance session started',
+      session: populated
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error starting attendance session',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// 9. CLOSE SELF-ATTENDANCE SESSION (Teacher/Admin)
+// POST /api/attendance/session/:sessionId/close
+// ==========================================
+exports.closeAttendanceSession = async (req, res) => {
+  try {
+    const session = await AttendanceSession.findByIdAndUpdate(
+      req.params.sessionId,
+      { isActive: false },
+      { new: true }
+    );
+
+    if (!session) {
+      return res.status(404).json({ message: 'Session not found' });
+    }
+
+    res.json({ message: 'Self-attendance session closed', session });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error closing attendance session',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// 10. GET ACTIVE SELF-ATTENDANCE SESSIONS
+// GET /api/attendance/session/active
+// ==========================================
+exports.getActiveSessions = async (req, res) => {
+  try {
+    const now = new Date();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    if (req.user.role === 'student') {
+      const myClasses = await Class.find({ students: req.user._id }).select('_id');
+      const classIds = myClasses.map((c) => c._id);
+
+      const sessions = await AttendanceSession.find({
+        classroom: { $in: classIds },
+        isActive: true,
+        expiresAt: { $gt: now }
+      })
+        .populate('classroom', 'className gradeLevel')
+        .populate('teacher', 'fullName')
+        .sort({ createdAt: -1 });
+
+      const todayRecord = await Attendance.findOne({
+        student: req.user._id,
+        date: { $gte: today, $lt: tomorrow }
+      });
+
+      return res.json({
+        sessions,
+        alreadyMarkedToday: !!todayRecord,
+        todayRecord
+      });
+    }
+
+    const filter = {
+      isActive: true,
+      expiresAt: { $gt: now }
+    };
+    if (req.query.classroomId) {
+      filter.classroom = req.query.classroomId;
+    } else if (req.user.role === 'teacher') {
+      filter.teacher = req.user._id;
+    }
+
+    const sessions = await AttendanceSession.find(filter)
+      .populate('classroom', 'className gradeLevel')
+      .populate('markedStudents', 'fullName email')
+      .sort({ createdAt: -1 });
+
+    res.json({ sessions });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error fetching active sessions',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// 11. STUDENT SELF-MARK ATTENDANCE
+// POST /api/attendance/self-mark
+// ==========================================
+exports.selfMarkAttendance = async (req, res) => {
+  try {
+    const { sessionId, code } = req.body;
+
+    if (!sessionId || !code) {
+      return res.status(400).json({ message: 'sessionId and code are required' });
+    }
+
+    const session = await AttendanceSession.findById(sessionId);
+    if (!session || !session.isActive || session.expiresAt < new Date()) {
+      return res.status(400).json({ message: 'Attendance session is closed or expired' });
+    }
+
+    if (session.code !== String(code).trim()) {
+      return res.status(400).json({ message: 'Invalid attendance code' });
+    }
+
+    const classroom = await Class.findById(session.classroom);
+    if (!classroom || !classroom.students.some((id) => id.toString() === req.user._id.toString())) {
+      return res.status(403).json({ message: 'You are not enrolled in this classroom' });
+    }
+
+    const attendanceDate = new Date(session.date);
+    attendanceDate.setHours(0, 0, 0, 0);
+
+    const existing = await Attendance.findOne({
+      student: req.user._id,
+      date: attendanceDate
+    });
+
+    if (existing) {
+      return res.status(400).json({
+        message: `Attendance already recorded for today (${existing.status})`
+      });
+    }
+
+    const attendance = await Attendance.create({
+      student: req.user._id,
+      classroom: session.classroom,
+      teacher: session.teacher,
+      date: attendanceDate,
+      status: 'present',
+      note: 'Self-marked via app',
+      markedBy: req.user._id
+    });
+
+    if (!session.markedStudents.some((id) => id.toString() === req.user._id.toString())) {
+      session.markedStudents.push(req.user._id);
+      await session.save();
+    }
+
+    res.status(201).json({
+      message: 'Attendance marked successfully!',
+      attendance
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error submitting self-attendance',
+      error: error.message
     });
   }
 };

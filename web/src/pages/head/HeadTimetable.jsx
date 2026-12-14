@@ -1,32 +1,59 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
 
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const PERIODS = [1, 2, 3, 4, 5, 6];
+
 export default function HeadTimetable() {
-  const [timetables, setTimetables] = useState([]);
+  const [timetable, setTimetable] = useState(null);
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState('');
   const [loading, setLoading] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     API.get('/classes')
-      .then(r => setClasses(r.data?.classes || (Array.isArray(r.data) ? r.data : [])))
+      .then(r => {
+        const list = r.data?.classes || (Array.isArray(r.data) ? r.data : []);
+        setClasses(list);
+        if (list.length > 0) setSelectedClass(list[0]._id);
+      })
       .catch(() => setClasses([]));
   }, []);
 
   const fetchTimetable = async () => {
     if (!selectedClass) return;
     setLoading(true);
+    setNotFound(false);
     try {
-      const res = await API.get(`/timetable?classId=${selectedClass}`);
-      setTimetables(Array.isArray(res.data) ? res.data : [res.data]);
-    } catch {
-      setTimetables([]);
+      const res = await API.get(`/timetable/class/${selectedClass}`);
+      setTimetable(res.data?.data || null);
+    } catch (err) {
+      setTimetable(null);
+      if (err.response?.status === 404) setNotFound(true);
     } finally {
       setLoading(false);
     }
   };
 
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const handleDownloadPDF = async () => {
+    if (!selectedClass) return;
+    try {
+      const response = await API.get(`/timetable/class/${selectedClass}/pdf`, { responseType: 'blob' });
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `timetable_${timetable?.classroom?.className || 'class'}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('PDF download error:', err);
+      alert('Could not download timetable PDF.');
+    }
+  };
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -40,7 +67,7 @@ export default function HeadTimetable() {
         >
           <option value="">Select a class</option>
           {Array.isArray(classes) && classes.map(c => (
-            <option key={c._id} value={c._id}>{c.name || c.className} {c.section}</option>
+            <option key={c._id} value={c._id}>{c.name || c.className} ({c.gradeLevel})</option>
           ))}
         </select>
         <button
@@ -50,52 +77,66 @@ export default function HeadTimetable() {
         >
           {loading ? 'Loading...' : 'View Timetable'}
         </button>
+        {timetable && (
+          <button
+            onClick={handleDownloadPDF}
+            className="bg-emerald-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-emerald-700 transition"
+          >
+            📄 Download PDF
+          </button>
+        )}
       </div>
 
-      {timetables.length === 0 ? (
+      {!timetable ? (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">
-          Select a class to view its timetable.
+          {notFound ? 'No timetable has been generated for this class yet.' : 'Select a class and click "View Timetable".'}
         </div>
       ) : (
-        timetables.map((tt, idx) => (
-          <div key={idx} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-4">
-            <div className="p-4 border-b border-gray-100 bg-purple-50">
-              <h3 className="font-semibold text-purple-800">{tt.className || 'Class Timetable'} — {tt.term} {tt.academicYear}</h3>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs sm:text-sm">
-                <thead className="bg-gray-50 text-gray-500">
-                  <tr>
-                    <th className="text-left px-4 py-3">Period</th>
-                    {days.map(d => <th key={d} className="text-center px-3 py-3">{d.slice(0, 3)}</th>)}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  {[...Array(6)].map((_, periodIdx) => (
-                    <tr key={periodIdx} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium text-gray-600">P{periodIdx + 1}</td>
-                      {days.map(day => {
-                        const slot = tt.schedule?.find(s => s.day === day && s.period === periodIdx + 1);
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-4">
+          <div className="p-4 border-b border-gray-100 bg-purple-50 flex items-center justify-between">
+            <h3 className="font-semibold text-purple-800">
+              {timetable.classroom?.className || 'Class Timetable'} — {timetable.academicYear}
+            </h3>
+            <span className="text-xs text-purple-600 font-medium">
+              Room: {timetable.classroom?.roomNumber || 'Main Block'}
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs sm:text-sm">
+              <thead className="bg-gray-50 text-gray-500">
+                <tr>
+                  <th className="text-left px-4 py-3">Day</th>
+                  {PERIODS.map(p => <th key={p} className="text-center px-3 py-3">Period {p}</th>)}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {DAYS.map(day => {
+                  const daySchedule = timetable.schedule?.find(d => d.day === day);
+                  return (
+                    <tr key={day} className="hover:bg-gray-50">
+                      <td className="px-4 py-3 font-semibold text-gray-700 whitespace-nowrap">{day}</td>
+                      {PERIODS.map(periodNum => {
+                        const slot = daySchedule?.slots?.find(s => s.period === periodNum);
                         return (
-                          <td key={day} className="px-3 py-3 text-center">
+                          <td key={periodNum} className="px-3 py-3 text-center">
                             {slot ? (
-                              <div>
+                              <div className="bg-purple-50/60 p-2 rounded-lg border border-purple-100">
                                 <p className="font-medium text-gray-800">{slot.subject}</p>
-                                <p className="text-xs text-gray-400">{slot.teacher?.name || slot.teacher?.fullName || ''}</p>
+                                <p className="text-xs text-gray-500">{slot.teacher?.fullName || 'Teacher Assigned'}</p>
                               </div>
                             ) : (
-                              <span className="text-gray-200">—</span>
+                              <span className="text-gray-300">Free</span>
                             )}
                           </td>
                         );
                       })}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        ))
+        </div>
       )}
     </div>
   );

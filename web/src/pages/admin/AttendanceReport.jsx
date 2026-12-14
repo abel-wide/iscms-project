@@ -15,7 +15,9 @@ export default function AttendanceReport() {
     const fetchClasses = async () => {
       try {
         const res = await API.get('/classes');
-        setClasses(res.data.classes || []);
+        const list = res.data.classes || [];
+        setClasses(list);
+        if (list.length > 0) setSelectedClass(list[0]._id);
       } catch (err) {
         console.error(err);
       }
@@ -28,9 +30,10 @@ export default function AttendanceReport() {
     setLoading(true);
     try {
       const res = await API.get(`/attendance/class/${selectedClass}?date=${date}`);
-      setRecords(res.data);
+      setRecords(res.data?.records || (Array.isArray(res.data) ? res.data : []));
     } catch (err) {
       console.error(err);
+      setRecords([]);
     } finally {
       setLoading(false);
     }
@@ -110,15 +113,16 @@ export default function AttendanceReport() {
               {records.length > 0 ? (
                 records.map((record) => (
                   <tr key={record._id} className="hover:bg-slate-50">
-                    <td className="p-4 font-medium">{record.studentId?.fullName || 'N/A'}</td>
-                    <td className="p-4 text-slate-500">{record.studentId?.email || 'N/A'}</td>
+                    <td className="p-4 font-medium">{record.student?.fullName || record.studentId?.fullName || 'N/A'}</td>
+                    <td className="p-4 text-slate-500">{record.student?.email || record.studentId?.email || 'N/A'}</td>
                     <td className="p-4">
                       <span className={`px-3 py-1 rounded-full text-sm font-medium ${
                         record.status === 'present' ? 'bg-green-100 text-green-700' :
                         record.status === 'absent' ? 'bg-red-100 text-red-700' :
+                        record.status === 'excused' ? 'bg-blue-100 text-blue-700' :
                         'bg-yellow-100 text-yellow-700'
                       }`}>
-                        {record.status === 'present' ? 'ተገኝ' : record.status === 'absent' ? 'አልተገኘም' : 'ዘግይቷል'}
+                        {record.status === 'present' ? 'Present' : record.status === 'absent' ? 'Absent' : record.status === 'excused' ? 'Excused' : 'Late'}
                       </span>
                     </td>
                   </tr>

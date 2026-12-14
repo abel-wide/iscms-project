@@ -297,20 +297,9 @@ export default function LandingPage({ defaultSection }) {
           {/* Left Hero Content */}
           <div className="relative z-20 h-full flex flex-col justify-center px-6 sm:px-10 md:px-14 lg:px-16 py-12 md:py-16 max-w-2xl lg:max-w-3xl">
             
-            <div className="flex items-center gap-4 sm:gap-5 mb-3 sm:mb-4">
-              {/* Logo Box with Gold Ring (matching the 3D cube logo in Ring screenshot) */}
-              <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-white rounded-2xl shadow-xl p-1.5 border-2 border-amber-500/80 flex items-center justify-center">
-                <img
-                  src="/wachemo-school.jpg"
-                  alt="Wachemo Logo"
-                  className="w-full h-full object-cover rounded-xl"
-                />
-                {/* Gold ring accent */}
-                <div className="absolute -inset-1 rounded-2xl border-2 border-amber-400/40 pointer-events-none"></div>
-              </div>
-
+            <div className="mb-3 sm:mb-4">
               {/* Title with Vertical Line Separator (matching reference) */}
-              <div className="border-l-4 border-slate-700 pl-4 py-1">
+              <div className="border-l-4 border-slate-700 pl-4 sm:pl-5 py-1">
                 <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15]">
                   <span className="text-slate-900 block sm:inline">
                     {language === 'am' ? 'ዋቸሞ ዩኒቨርሲቲ ' : 'Wachemo University '}

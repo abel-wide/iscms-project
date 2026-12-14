@@ -9,7 +9,7 @@ const User = require('../models/User');
 // ==========================================
 exports.createAnnouncement = async (req, res) => {
   try {
-    const { title, message, audience, priority, category, expiresAt } = req.body;
+    const { title, message, audience, targetRole, priority, category, expiresAt } = req.body;
 
     if (!title || !message) {
       return res.status(400).json({
@@ -17,10 +17,20 @@ exports.createAnnouncement = async (req, res) => {
       });
     }
 
+    // Support both audience ('students','teachers','parents','staff','all') and targetRole ('student','teacher',...)
+    let resolvedAudience = audience;
+    if (!resolvedAudience && targetRole) {
+      if (targetRole === 'all') resolvedAudience = 'all';
+      else if (['student', 'teacher', 'parent'].includes(targetRole)) resolvedAudience = targetRole + 's';
+      else if (['registrar', 'head', 'admin'].includes(targetRole)) resolvedAudience = 'staff';
+      else resolvedAudience = 'all';
+    }
+    resolvedAudience = resolvedAudience || 'all';
+
     const announcement = await Announcement.create({
       title,
       message,
-      audience: audience || 'all',
+      audience: resolvedAudience,
       priority: priority || 'normal',
       category: category || 'general',
       publishedBy: req.user._id,
@@ -30,10 +40,10 @@ exports.createAnnouncement = async (req, res) => {
     // 👇 Send in-app notification to target audience (parents, students, etc.)
     try {
       const recipientFilter = { isActive: true };
-      if (audience === 'students') recipientFilter.role = 'student';
-      else if (audience === 'teachers') recipientFilter.role = 'teacher';
-      else if (audience === 'parents') recipientFilter.role = 'parent';
-      else if (audience === 'staff') recipientFilter.role = { $in: ['admin', 'registrar', 'teacher', 'head'] };
+      if (resolvedAudience === 'students') recipientFilter.role = 'student';
+      else if (resolvedAudience === 'teachers') recipientFilter.role = 'teacher';
+      else if (resolvedAudience === 'parents') recipientFilter.role = 'parent';
+      else if (resolvedAudience === 'staff') recipientFilter.role = { $in: ['admin', 'registrar', 'teacher', 'head'] };
 
       const recipients = await User.find(recipientFilter, '_id');
       if (recipients.length > 0) {
@@ -120,7 +130,10 @@ exports.getActiveAnnouncements = async (req, res) => {
         {
           $or: [
             { audience: 'all' },
-            { audience: req.user.role + 's' }
+            { audience: req.user.role + 's' },
+            ...(['admin', 'registrar', 'teacher', 'head'].includes(req.user.role)
+              ? [{ audience: 'staff' }]
+              : [])
           ]
         }
       ]

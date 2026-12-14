@@ -79,6 +79,24 @@ exports.getAllClasses = async (req, res) => {
     if (gradeLevel) filter.gradeLevel = gradeLevel;
     if (isActive !== undefined) filter.isActive = isActive === 'true';
 
+    // Students see classes they are enrolled in (or matching gradeLevel if not yet assigned)
+    if (req.user?.role === 'student') {
+      const enrolled = await Class.find({ ...filter, students: req.user._id })
+        .populate('homeroomTeacher', 'fullName email')
+        .populate('students', 'fullName email')
+        .sort({ gradeLevel: 1, section: 1 });
+      if (enrolled.length > 0) {
+        return res.json({
+          message: 'Classes fetched successfully',
+          count: enrolled.length,
+          classes: enrolled
+        });
+      }
+      if (req.user.gradeLevel) {
+        filter.gradeLevel = req.user.gradeLevel;
+      }
+    }
+
     const classes = await Class.find(filter)
       .populate('homeroomTeacher', 'fullName email')
       .populate('students', 'fullName email')

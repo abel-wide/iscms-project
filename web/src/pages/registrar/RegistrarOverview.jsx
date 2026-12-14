@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import { useAuth } from '../../context/useAuth';
 
 export default function RegistrarOverview() {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [stats, setStats] = useState(null);
   const [recentUsers, setRecentUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,7 +38,7 @@ export default function RegistrarOverview() {
       <div className="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 md:p-8 text-white shadow-lg relative overflow-hidden">
         <div className="relative z-10">
           <h1 className="text-2xl md:text-3xl font-bold mb-2">
-            {t('welcomeBack') || 'Welcome back'}, Admin! 👋
+            {t('welcomeBack') || 'Welcome back'}, {user?.name || 'Registrar'}! 👋
           </h1>
           <p className="text-indigo-100 text-sm md:text-base">
             {t('registrarOverviewSubtitle') || "Here's what's happening at your school today."}
@@ -91,8 +93,8 @@ export default function RegistrarOverview() {
           </h2>
           <div className="grid grid-cols-2 gap-3">
             <QuickAction to="/registrar/approvals" icon="✅" label={t('approveStudents') || 'Approve Students'} color="bg-blue-50 text-blue-600 hover:bg-blue-100" />
-            <QuickAction to="/registrar/approvals" icon="👥" label={t('manageUsers') || 'Manage Users'} color="bg-emerald-50 text-emerald-600 hover:bg-emerald-100" />
-            <QuickAction to="/registrar/classes" icon="🏫" label={t('manageClasses') || 'Manage Classes'} color="bg-purple-50 text-purple-600 hover:bg-purple-100" />
+            <QuickAction to="/registrar/rules" icon="📜" label={t('academicRules') || 'Academic Rules'} color="bg-emerald-50 text-emerald-600 hover:bg-emerald-100" />
+            <QuickAction to="/registrar/timetable" icon="🗓️" label={t('timetable') || 'Timetable'} color="bg-purple-50 text-purple-600 hover:bg-purple-100" />
             <QuickAction to="/registrar/reports" icon="📊" label={t('viewReports') || 'View Reports'} color="bg-amber-50 text-amber-600 hover:bg-amber-100" />
           </div>
         </div>
@@ -103,7 +105,7 @@ export default function RegistrarOverview() {
             <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
               👥 {t('recentActivity') || 'Recent Activity'}
             </h2>
-            <Link to="/registrar/users" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+            <Link to="/registrar/approvals" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
               {t('viewAll') || 'View All'} →
             </Link>
           </div>

@@ -16,11 +16,11 @@ const { protect, allow } = require('../middleware/auth');
 // CLASS ROUTES
 // ==========================================
 
-// List all classes (any logged-in user)
+// List all classes (all authenticated roles)
 router.get(
   '/',
   protect,
-  allow('admin', 'teacher', 'registrar'),
+  allow('admin', 'teacher', 'registrar', 'head', 'student', 'parent'),
   getAllClasses
 );
 
@@ -44,7 +44,7 @@ router.get(
 router.get(
   '/:id',
   protect,
-  allow('admin', 'teacher', 'registrar'),
+  allow('admin', 'teacher', 'registrar', 'head', 'student', 'parent'),
   getClassById
 );
 

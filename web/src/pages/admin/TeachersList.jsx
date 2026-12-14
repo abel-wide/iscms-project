@@ -68,9 +68,9 @@ export default function TeachersList() {
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold">
-                          {teacher.name ? teacher.name.charAt(0).toUpperCase() : 'T'}
+                          {(teacher.fullName || teacher.name || 'T').charAt(0).toUpperCase()}
                         </div>
-                        <span className="font-medium text-slate-800">{teacher.name || 'ስም አልተመዘገበም'}</span>
+                        <span className="font-medium text-slate-800">{teacher.fullName || teacher.name || 'Not Recorded'}</span>
                       </div>
                     </td>
                     <td className="p-4 text-slate-600">{teacher.email}</td>

@@ -12,35 +12,35 @@ const { protect, allow } = require('../middleware/auth');
 // Get active announcements for current user (everyone)
 router.get('/active', protect, getActiveAnnouncements);
 
-// Get all announcements (admin, registrar, teacher)
+// Get all announcements (admin, registrar, teacher, head)
 router.get(
   '/',
   protect,
-  allow('admin', 'registrar', 'teacher'),
+  allow('admin', 'registrar', 'teacher', 'head'),
   getAllAnnouncements
 );
 
-// Create announcement (admin, registrar, teacher)
+// Create announcement (admin, registrar, teacher, head)
 router.post(
   '/',
   protect,
-  allow('admin', 'registrar', 'teacher'),
+  allow('admin', 'registrar', 'teacher', 'head'),
   createAnnouncement
 );
 
-// Update announcement (admin, registrar, teacher)
+// Update announcement (admin, registrar, teacher, head)
 router.put(
   '/:id',
   protect,
-  allow('admin', 'registrar', 'teacher'),
+  allow('admin', 'registrar', 'teacher', 'head'),
   updateAnnouncement
 );
 
-// Delete announcement (admin, registrar, teacher)
+// Delete announcement (admin, registrar, teacher, head)
 router.delete(
   '/:id',
   protect,
-  allow('admin', 'registrar', 'teacher'),
+  allow('admin', 'registrar', 'teacher', 'head'),
   deleteAnnouncement
 );
 

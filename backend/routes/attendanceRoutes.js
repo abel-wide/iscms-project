@@ -11,7 +11,11 @@ const {
   getClassAttendance,
   getDailyReport,
   updateAttendance,
-  deleteAttendance
+  deleteAttendance,
+  startAttendanceSession,
+  closeAttendanceSession,
+  getActiveSessions,
+  selfMarkAttendance
 } = require('../controllers/attendanceController');
 
 const { protect, allow } = require('../middleware/auth');
@@ -19,6 +23,34 @@ const { protect, allow } = require('../middleware/auth');
 // ==========================================
 // ATTENDANCE ROUTES
 // ==========================================
+
+// Self-attendance session endpoints (Teacher triggers, Student checks in)
+router.post(
+  '/session/start',
+  protect,
+  allow('teacher', 'admin'),
+  startAttendanceSession
+);
+
+router.post(
+  '/session/:sessionId/close',
+  protect,
+  allow('teacher', 'admin'),
+  closeAttendanceSession
+);
+
+router.get(
+  '/session/active',
+  protect,
+  getActiveSessions
+);
+
+router.post(
+  '/self-mark',
+  protect,
+  allow('student'),
+  selfMarkAttendance
+);
 
 // Teacher marks single attendance
 router.post(
@@ -36,27 +68,27 @@ router.post(
   markBulkAttendance
 );
 
-// View student's attendance (Student/Parent/Teacher/Admin)
+// View student's attendance (Student/Parent/Teacher/Admin/Head)
 router.get(
   '/student/:studentId',
   protect,
-  allow('student', 'parent', 'teacher', 'admin', 'registrar'),
+  allow('student', 'parent', 'teacher', 'admin', 'registrar', 'head'),
   getStudentAttendance
 );
 
-// View class attendance (Teacher/Admin)
+// View class attendance (Teacher/Admin/Registrar/Head)
 router.get(
   '/class/:classroomId',
   protect,
-  allow('teacher', 'admin', 'registrar'),
+  allow('teacher', 'admin', 'registrar', 'head'),
   getClassAttendance
 );
 
-// Daily report (Teacher/Admin/Registrar)
+// Daily report (Teacher/Admin/Registrar/Head)
 router.get(
   '/report/daily',
   protect,
-  allow('teacher', 'admin', 'registrar'),
+  allow('teacher', 'admin', 'registrar', 'head'),
   getDailyReport
 );
 
@@ -70,7 +102,8 @@ router.get('/report/:studentId/download', protect, async (req, res) => {
       return res.status(404).json({ message: 'Student not found' });
     }
 
-    const records = await Attendance.find({ studentId: req.params.studentId })
+    const records = await Attendance.find({ student: req.params.studentId })
+      .populate('classroom', 'className')
       .sort({ date: -1 })
       .limit(30);
 

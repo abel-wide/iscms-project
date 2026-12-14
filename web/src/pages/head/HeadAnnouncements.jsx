@@ -4,14 +4,14 @@ import API from '../../services/api';
 export default function HeadAnnouncements() {
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [form, setForm] = useState({ title: '', message: '', targetRole: 'all' });
+  const [form, setForm] = useState({ title: '', message: '', audience: 'all' });
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
 
   const fetchAnnouncements = () => {
     API.get('/announcements')
-      .then(r => setAnnouncements(Array.isArray(r.data) ? r.data : []))
+      .then(r => setAnnouncements(r.data?.announcements || (Array.isArray(r.data) ? r.data : [])))
       .catch(() => setAnnouncements([]))
       .finally(() => setLoading(false));
   };
@@ -27,10 +27,10 @@ export default function HeadAnnouncements() {
       await API.post('/announcements', {
         title: form.title,
         message: form.message,
-        targetRole: form.targetRole === 'all' ? undefined : form.targetRole,
+        audience: form.audience,
       });
       setSuccess('✅ Announcement sent!');
-      setForm({ title: '', message: '', targetRole: 'all' });
+      setForm({ title: '', message: '', audience: 'all' });
       fetchAnnouncements();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to send announcement.');
@@ -67,15 +67,15 @@ export default function HeadAnnouncements() {
           />
           <div className="flex items-center gap-3">
             <select
-              value={form.targetRole}
-              onChange={e => setForm({ ...form, targetRole: e.target.value })}
+              value={form.audience}
+              onChange={e => setForm({ ...form, audience: e.target.value })}
               className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-purple-400 outline-none bg-white"
             >
               <option value="all">All Users</option>
-              <option value="teacher">Teachers Only</option>
-              <option value="student">Students Only</option>
-              <option value="parent">Parents Only</option>
-              <option value="registrar">Registrars Only</option>
+              <option value="teachers">Teachers Only</option>
+              <option value="students">Students Only</option>
+              <option value="parents">Parents Only</option>
+              <option value="staff">Staff Only</option>
             </select>
             <button
               type="submit"
@@ -104,9 +104,9 @@ export default function HeadAnnouncements() {
                 <span className="text-xs text-gray-400 whitespace-nowrap">{new Date(a.createdAt).toLocaleDateString()}</span>
               </div>
               <p className="text-sm text-gray-600">{a.message}</p>
-              {a.targetRole && (
+              {a.audience && (
                 <span className="inline-block mt-2 text-xs px-2 py-0.5 bg-purple-50 text-purple-600 rounded-full">
-                  {a.targetRole}
+                  {a.audience}
                 </span>
               )}
             </div>

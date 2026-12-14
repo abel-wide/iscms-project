@@ -40,7 +40,7 @@ router.post(
 router.get(
   '/student/:studentId',
   protect,
-  allow('student', 'parent', 'teacher', 'admin', 'registrar'),
+  allow('student', 'parent', 'teacher', 'admin', 'registrar', 'head'),
   getStudentMarks
 );
 
@@ -48,7 +48,7 @@ router.get(
 router.get(
   '/class/:classroomId',
   protect,
-  allow('teacher', 'admin', 'registrar'),
+  allow('teacher', 'admin', 'registrar', 'head'),
   getClassMarks
 );
 
@@ -56,7 +56,7 @@ router.get(
 router.get(
   '/student/:studentId/report',
   protect,
-  allow('student', 'parent', 'teacher', 'admin', 'registrar'),
+  allow('student', 'parent', 'teacher', 'admin', 'registrar', 'head'),
   getStudentReport
 );
 

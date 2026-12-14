@@ -18,14 +18,14 @@ const { protect, allow } = require('../middleware/auth');
 router.get(
   '/attendance/student/:studentId',
   protect,
-  allow('student', 'parent', 'teacher', 'admin', 'registrar'),
+  allow('student', 'parent', 'teacher', 'admin', 'registrar', 'head'),
   getStudentAttendanceReport
 );
 
 router.get(
   '/attendance/class/:classId',
   protect,
-  allow('teacher', 'admin', 'registrar'),
+  allow('teacher', 'admin', 'registrar', 'head'),
   getClassAttendanceReport
 );
 
@@ -35,51 +35,51 @@ router.get(
 router.get(
   '/grades/student/:studentId',
   protect,
-  allow('student', 'parent', 'teacher', 'admin', 'registrar'),
+  allow('student', 'parent', 'teacher', 'admin', 'registrar', 'head'),
   getStudentGradeReport
 );
 
 router.get(
   '/grades/class/:classId',
   protect,
-  allow('teacher', 'admin', 'registrar'),
+  allow('teacher', 'admin', 'registrar', 'head'),
   getClassGradeReport
 );
 
 // ==========================================
-// FINANCE REPORTS (Admin/Registrar)
+// FINANCE REPORTS (Admin/Registrar/Head)
 // ==========================================
 router.get(
   '/finance/summary',
   protect,
-  allow('admin', 'registrar'),
+  allow('admin', 'registrar', 'head'),
   getFinanceSummary
 );
 
 router.get(
   '/finance/class/:classId',
   protect,
-  allow('admin', 'registrar'),
+  allow('admin', 'registrar', 'head'),
   getClassFinanceReport
 );
 
 // ==========================================
-// DASHBOARD (Admin)
+// DASHBOARD (Admin/Registrar/Head)
 // ==========================================
 router.get(
   '/dashboard',
   protect,
-  allow('admin', 'registrar'),
+  allow('admin', 'registrar', 'head'),
   getDashboardOverview
 );
 
 // ==========================================
-// TEACHER PERFORMANCE (Admin)
+// TEACHER PERFORMANCE (Admin/Registrar/Head)
 // ==========================================
 router.get(
   '/teacher/performance',
   protect,
-  allow('admin', 'registrar'),
+  allow('admin', 'registrar', 'head'),
   getTeacherPerformance
 );
 

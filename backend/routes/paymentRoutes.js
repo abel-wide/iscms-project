@@ -10,9 +10,27 @@ const {
   getReceipt,
   getOverdueStudents,
   initiateChapaPayment,
-  verifyChapaPayment
+  verifyChapaPayment,
+  getAllPayments,
+  sendPaymentReminders
 } = require('../controllers/paymentController');
 const { protect, allow } = require('../middleware/auth');
+
+// Admin/Registrar/Head: get all payment records
+router.get(
+  '/all',
+  protect,
+  allow('admin', 'registrar', 'head'),
+  getAllPayments
+);
+
+// Admin/Registrar: send payment/penalty reminder notifications to parents of unpaid students
+router.post(
+  '/send-reminders/:classId',
+  protect,
+  allow('admin', 'registrar'),
+  sendPaymentReminders
+);
 
 // Admin sets deadline
 router.post(

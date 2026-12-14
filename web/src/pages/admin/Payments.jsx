@@ -71,6 +71,20 @@ export default function Payments() {
     }
   };
 
+  const handleSendReminders = async () => {
+    if (!selectedClass) return;
+    setMessage(null);
+    try {
+      const res = await API.post(`/payments/send-reminders/${selectedClass}`);
+      setMessage({ type: 'success', text: res.data.message });
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to send reminders'
+      });
+    }
+  };
+
   const handleSetDeadline = async (e) => {
     e.preventDefault();
     setMessage(null);
@@ -279,6 +293,15 @@ export default function Payments() {
               </option>
             ))}
           </select>
+          {selectedClass && (
+            <button
+              type="button"
+              onClick={handleSendReminders}
+              className="ml-auto bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition"
+            >
+              🔔 Send Fee / Penalty Reminders
+            </button>
+          )}
         </div>
 
         {overdueData && (

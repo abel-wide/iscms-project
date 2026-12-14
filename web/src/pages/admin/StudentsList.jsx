@@ -69,16 +69,16 @@ export default function StudentsList() {
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">
-                          {student.name ? student.name.charAt(0).toUpperCase() : 'S'}
+                          {(student.fullName || student.name || 'S').charAt(0).toUpperCase()}
                         </div>
-                        <span className="font-medium text-slate-800">{student.name || t('notRecorded')}</span>
+                        <span className="font-medium text-slate-800">{student.fullName || student.name || t('notRecorded')}</span>
                       </div>
                     </td>
                     <td className="p-4 text-slate-600">{student.email}</td>
-                    <td className="p-4 text-slate-600">{student.className || t('notAssigned')}</td>
+                    <td className="p-4 text-slate-600">{student.gradeLevel || student.className || t('notAssigned')}</td>
                     <td className="p-4">
-                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
-                        {t('active')}
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${student.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                        {student.isActive !== false ? t('active') : 'Pending'}
                       </span>
                     </td>
                     <td className="p-4 text-right">

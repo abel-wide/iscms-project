@@ -11,6 +11,20 @@ export default function PaymentHistory() {
   
   // 👇 አዲስ ስቴት ለማጣሪያ (Filter)
   const [filterStatus, setFilterStatus] = useState(null);
+  const [selectedReceipt, setSelectedReceipt] = useState(null);
+
+  const handleViewReceipt = async (paymentId) => {
+    try {
+      const res = await API.get(`/payments/receipt/${paymentId}`);
+      setSelectedReceipt(res.data.receipt);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Could not load receipt');
+    }
+  };
+
+  const handlePrintReceipt = () => {
+    window.print();
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -183,6 +197,7 @@ export default function PaymentHistory() {
                   <th className="px-4 py-3 text-center">{t('total') || 'Total'}</th>
                   <th className="px-4 py-3 text-center">{t('date') || 'Date'}</th>
                   <th className="px-4 py-3 text-center">{t('status') || 'Status'}</th>
+                  <th className="px-4 py-3 text-center">{t('receipt') || 'Receipt'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -200,6 +215,18 @@ export default function PaymentHistory() {
                     <td className="px-4 py-3 text-center">
                       <StatusBadge status={p.status} t={t} />
                     </td>
+                    <td className="px-4 py-3 text-center">
+                      {p.status === 'paid' ? (
+                        <button
+                          onClick={() => handleViewReceipt(p._id)}
+                          className="text-xs px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg font-semibold transition"
+                        >
+                          📄 {t('downloadReceipt') || 'Receipt'}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-gray-300">—</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -207,6 +234,46 @@ export default function PaymentHistory() {
           </div>
         )}
       </section>
+
+      {/* Digital Receipt Modal (UC-34) */}
+      {selectedReceipt && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <div className="text-center border-b border-slate-100 pb-4 mb-4">
+              <h3 className="text-lg font-extrabold text-slate-900">Wachemo Community Excellency School</h3>
+              <p className="text-xs text-slate-500 mt-1">Official Digital Payment Receipt</p>
+              <span className="inline-block mt-2 px-3 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">
+                PAID · {selectedReceipt.receiptNumber}
+              </span>
+            </div>
+            <div className="space-y-2.5 text-sm">
+              <div className="flex justify-between"><span className="text-slate-500">Student:</span><span className="font-semibold text-slate-800">{selectedReceipt.student?.fullName}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Class:</span><span className="font-semibold text-slate-800">{selectedReceipt.classroom?.className || 'N/A'}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Period:</span><span className="font-semibold text-slate-800">{selectedReceipt.periodLabel}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Base Amount:</span><span>{selectedReceipt.baseAmount} Birr</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Late Penalty:</span><span>{selectedReceipt.penalty || 0} Birr</span></div>
+              <div className="flex justify-between border-t pt-2 font-bold text-base"><span>Total Paid:</span><span className="text-emerald-700">{selectedReceipt.totalAmount} Birr</span></div>
+              <div className="flex justify-between text-xs text-slate-500 pt-1"><span>Method:</span><span>{selectedReceipt.method}</span></div>
+              <div className="flex justify-between text-xs text-slate-500"><span>Transaction ID:</span><span className="font-mono">{selectedReceipt.transactionId}</span></div>
+              <div className="flex justify-between text-xs text-slate-500"><span>Date:</span><span>{selectedReceipt.paymentDate ? new Date(selectedReceipt.paymentDate).toLocaleString() : '—'}</span></div>
+            </div>
+            <div className="flex gap-2 mt-6">
+              <button
+                onClick={handlePrintReceipt}
+                className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-semibold transition"
+              >
+                🖨️ Print / Save PDF
+              </button>
+              <button
+                onClick={() => setSelectedReceipt(null)}
+                className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium hover:bg-slate-50 text-slate-700"
+              >
+                {t('close') || 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

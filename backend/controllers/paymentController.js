@@ -854,3 +854,105 @@ exports.verifyChapaPayment = async (req, res) => {
     });
   }
 };
+
+// ==========================================
+// GET ALL PAYMENTS (Admin/Registrar/Head)
+// GET /api/payments/all
+// ==========================================
+exports.getAllPayments = async (req, res) => {
+  try {
+    const payments = await Payment.find({})
+      .populate('student', 'fullName email')
+      .populate('classroom', 'className gradeLevel')
+      .populate('parent', 'fullName email')
+      .sort({ createdAt: -1 });
+
+    res.json({
+      message: 'All payments fetched',
+      count: payments.length,
+      payments
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error fetching payments',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// SEND PAYMENT / PENALTY REMINDERS TO PARENTS
+// POST /api/payments/send-reminders/:classId
+// ==========================================
+exports.sendPaymentReminders = async (req, res) => {
+  try {
+    const { classId } = req.params;
+    const settings = await PaymentSettings.findOne({ classroom: classId, isActive: true });
+    if (!settings) {
+      return res.status(404).json({ message: 'No active payment deadline for this class' });
+    }
+
+    const classroom = await Class.findById(classId).populate('students', 'fullName parent');
+    if (!classroom) {
+      return res.status(404).json({ message: 'Class not found' });
+    }
+
+    const paidIds = await Payment.find({
+      classroom: classId,
+      periodLabel: settings.periodLabel,
+      status: 'paid'
+    }).distinct('student');
+    const paidSet = new Set(paidIds.map((id) => id.toString()));
+
+    const now = new Date();
+    const due = new Date(settings.currentDueDate);
+    const daysLate = daysBetween(due, now);
+    const { penalty, blocked } = calculatePenalty(daysLate, settings.penaltyRules, settings.blockAfterDays);
+
+    const Notification = require('../models/Notification');
+    const notifs = [];
+
+    classroom.students.forEach((student) => {
+      if (paidSet.has(student._id.toString())) return;
+      if (!student.parent) return;
+
+      let title = '📅 Fee Payment Reminder';
+      let msg = `Reminder: ${settings.periodLabel} school fee (${settings.baseAmount} Birr) for ${student.fullName} is due on ${due.toLocaleDateString()}.`;
+      let priority = 'normal';
+
+      if (blocked) {
+        title = '🚫 Payment Blocked - Late Penalty';
+        msg = `Payment for ${student.fullName} (${settings.periodLabel}) is ${daysLate} days overdue and is currently blocked. Please contact the school admin.`;
+        priority = 'high';
+      } else if (daysLate > 0) {
+        title = '⚠️ Overdue Fee & Penalty Notice';
+        msg = `${settings.periodLabel} fee for ${student.fullName} is ${daysLate} day(s) late. Current penalty: ${penalty} Birr (Total: ${settings.baseAmount + penalty} Birr).`;
+        priority = 'high';
+      }
+
+      notifs.push({
+        recipient: student.parent,
+        sender: req.user._id,
+        title,
+        message: msg,
+        type: 'payment',
+        priority,
+        link: '/parent/payments'
+      });
+    });
+
+    if (notifs.length > 0) {
+      await Notification.insertMany(notifs);
+    }
+
+    res.json({
+      message: `Sent ${notifs.length} payment reminder notification(s)`,
+      sentCount: notifs.length
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error sending payment reminders',
+      error: error.message
+    });
+  }
+};

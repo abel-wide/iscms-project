@@ -50,16 +50,16 @@ export default function TeacherProfile() {
           <div className="relative flex justify-between items-end -mt-12 mb-6">
             <div className="w-24 h-24 rounded-full bg-white p-1 shadow-lg">
               <div className="w-full h-full rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-3xl font-bold uppercase">
-                {teacher.name ? teacher.name.charAt(0) : 'T'}
+                {(teacher.fullName || teacher.name || 'T').charAt(0)}
               </div>
             </div>
             <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold mb-2">
-              ንቁ (Active)
+              {teacher.isActive !== false ? 'Active' : 'Inactive'}
             </span>
           </div>
 
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-slate-800">{teacher.name || 'ስም አልተመዘገበም'}</h1>
+            <h1 className="text-3xl font-bold text-slate-800">{teacher.fullName || teacher.name || 'Not Recorded'}</h1>
             <p className="text-slate-500 mt-1">{teacher.email}</p>
           </div>
 

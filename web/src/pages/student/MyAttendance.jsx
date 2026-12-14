@@ -8,28 +8,53 @@ export default function MyAttendance() {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [selectedRecord, setSelectedRecord] = useState(null);
+  const [sessions, setSessions] = useState([]);
+  const [alreadyMarkedToday, setAlreadyMarkedToday] = useState(false);
+  const [pinCode, setPinCode] = useState('');
+  const [submittingPin, setSubmittingPin] = useState(false);
+  const [pinMessage, setPinMessage] = useState(null);
   
   const { t } = useLanguage(); // 👈 ተጨምሯል
 
+  const loadData = async () => {
+    try {
+      const [attRes, sessRes] = await Promise.all([
+        API.get(`/attendance/student/${user.id}`),
+        API.get('/attendance/session/active').catch(() => ({ data: { sessions: [] } }))
+      ]);
+      setData(attRes.data);
+      setSessions(sessRes.data?.sessions || []);
+      setAlreadyMarkedToday(!!sessRes.data?.alreadyMarkedToday);
+    } catch (err) {
+      console.error('Failed to load attendance:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    let cancelled = false;
-
-    const fetchAttendance = async () => {
-      try {
-        const res = await API.get(`/attendance/student/${user.id}`);
-        if (!cancelled) setData(res.data);
-      } catch (err) {
-        console.error('Failed to load attendance:', err);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    fetchAttendance();
-    return () => {
-      cancelled = true;
-    };
+    loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user.id]);
+
+  const handleSelfCheckIn = async (e, sessionId) => {
+    e.preventDefault();
+    setSubmittingPin(true);
+    setPinMessage(null);
+    try {
+      const res = await API.post('/attendance/self-mark', { sessionId, code: pinCode });
+      setPinMessage({ type: 'success', text: res.data.message || 'Attendance marked!' });
+      setPinCode('');
+      await loadData();
+    } catch (err) {
+      setPinMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to mark attendance'
+      });
+    } finally {
+      setSubmittingPin(false);
+    }
+  };
 
   if (loading) {
     return <div className="text-center py-12 text-gray-500">{t('loading')}</div>;
@@ -53,6 +78,47 @@ export default function MyAttendance() {
           Your attendance history and rate
         </p>
       </div>
+
+      {/* Live Self-Attendance Check-In Card (UC-19) */}
+      {sessions.length > 0 && !alreadyMarkedToday && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 mb-6">
+          <h2 className="font-bold text-emerald-900 text-base flex items-center gap-2">
+            <span>📲</span> Self-Attendance is Open!
+          </h2>
+          <p className="text-xs text-emerald-700 mt-1 mb-3">
+            Your teacher ({sessions[0].teacher?.fullName || 'Teacher'}) opened attendance for <strong>{sessions[0].classroom?.className}</strong>. Enter the 4-digit PIN code to mark yourself present.
+          </p>
+          {pinMessage && (
+            <div className={`mb-3 px-3 py-2 rounded-lg text-xs font-medium ${pinMessage.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}`}>
+              {pinMessage.text}
+            </div>
+          )}
+          <form onSubmit={(e) => handleSelfCheckIn(e, sessions[0]._id)} className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              required
+              maxLength={6}
+              value={pinCode}
+              onChange={(e) => setPinCode(e.target.value)}
+              placeholder="Enter 4-digit code..."
+              className="px-4 py-2 bg-white border border-emerald-300 rounded-xl text-sm font-bold tracking-widest focus:ring-2 focus:ring-emerald-500 outline-none"
+            />
+            <button
+              type="submit"
+              disabled={submittingPin}
+              className="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition disabled:opacity-50"
+            >
+              {submittingPin ? 'Submitting...' : 'Mark Present'}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {pinMessage && alreadyMarkedToday && (
+        <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl text-sm mb-6">
+          ✅ {pinMessage.text}
+        </div>
+      )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">

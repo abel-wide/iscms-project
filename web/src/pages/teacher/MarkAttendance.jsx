@@ -15,6 +15,63 @@ export default function MarkAttendance() {
   const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeSession, setActiveSession] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(false);
+
+  const fetchActiveSession = async (classId) => {
+    if (!classId) {
+      setActiveSession(null);
+      return;
+    }
+    try {
+      const res = await API.get(`/attendance/session/active?classroomId=${classId}`);
+      const sessions = res.data?.sessions || [];
+      setActiveSession(sessions[0] || null);
+    } catch {
+      setActiveSession(null);
+    }
+  };
+
+  const handleStartSession = async () => {
+    if (!selectedClass) return;
+    setSessionLoading(true);
+    setMessage(null);
+    try {
+      const res = await API.post('/attendance/session/start', {
+        classroomId: selectedClass,
+        durationMinutes: 60
+      });
+      setActiveSession(res.data.session);
+      setMessage({
+        type: 'success',
+        text: `Self-attendance opened! Share code ${res.data.session.code} with students.`
+      });
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to open self-attendance session'
+      });
+    } finally {
+      setSessionLoading(false);
+    }
+  };
+
+  const handleCloseSession = async () => {
+    if (!activeSession) return;
+    setSessionLoading(true);
+    try {
+      await API.post(`/attendance/session/${activeSession._id}/close`);
+      setActiveSession(null);
+      setMessage({ type: 'success', text: 'Self-attendance session closed.' });
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to close session'
+      });
+    } finally {
+      setSessionLoading(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +100,7 @@ export default function MarkAttendance() {
     setSelectedClass(classId);
     setMessage(null);
     setSearchQuery('');
+    fetchActiveSession(classId);
 
     const cls = classes.find((c) => c._id === classId);
     if (!cls) {
@@ -193,6 +251,57 @@ export default function MarkAttendance() {
           </div>
         )}
       </div>
+
+      {/* Live Student Self-Attendance Session (UC-08 / UC-09 / UC-19) */}
+      {selectedClass && (
+        <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="font-bold text-indigo-950 text-sm flex items-center gap-2">
+              <span>📲</span> Student Self-Attendance Session
+            </h3>
+            {activeSession ? (
+              <p className="text-xs text-indigo-800 mt-1">
+                Active PIN Code: <span className="font-extrabold text-base bg-white px-2.5 py-0.5 rounded-md border border-indigo-200 tracking-widest">{activeSession.code}</span>
+                {' · '}Checked in: <strong>{activeSession.markedStudents?.length || 0}</strong> student(s)
+              </p>
+            ) : (
+              <p className="text-xs text-indigo-700 mt-1">
+                Trigger a live check-in code so students can mark their own attendance via the portal/mobile app.
+              </p>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {activeSession ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => fetchActiveSession(selectedClass)}
+                  className="px-3 py-2 text-xs font-semibold bg-white text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition"
+                >
+                  Refresh
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCloseSession}
+                  disabled={sessionLoading}
+                  className="px-4 py-2 text-xs font-semibold bg-red-600 text-white rounded-lg hover:bg-red-700 transition disabled:opacity-50"
+                >
+                  Close Session
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleStartSession}
+                disabled={sessionLoading}
+                className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition shadow-sm disabled:opacity-50"
+              >
+                {sessionLoading ? 'Opening...' : 'Open Self-Attendance'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Student list */}
       {classes.length === 0 ? (

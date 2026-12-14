@@ -8,6 +8,7 @@ export default function ManageClasses() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [editingClass, setEditingClass] = useState(null);
   const [assigningClass, setAssigningClass] = useState(null);
   const [managingStudentsFor, setManagingStudentsFor] = useState(null);
   const [selectedTeacher, setSelectedTeacher] = useState('');
@@ -78,14 +79,34 @@ export default function ManageClasses() {
     setMessage(null);
 
     try {
-      await API.post('/classes', form);
-      setMessage({ type: 'success', text: t('successClassCreated') || 'Class created successfully' });
+      if (editingClass) {
+        await API.put(`/classes/${editingClass._id}`, form);
+        setMessage({ type: 'success', text: t('successClassUpdated') || 'Class updated successfully' });
+        setEditingClass(null);
+      } else {
+        await API.post('/classes', form);
+        setMessage({ type: 'success', text: t('successClassCreated') || 'Class created successfully' });
+      }
       setShowCreateForm(false);
       setForm({ className: '', gradeLevel: '', section: 'A', academicYear: '2025/2026', capacity: 30 });
       refreshClasses();
     } catch (err) {
-      setMessage({ type: 'error', text: err.response?.data?.message || t('errorClassCreate') || 'Failed to create class' });
+      setMessage({ type: 'error', text: err.response?.data?.message || t('errorClassCreate') || 'Operation failed' });
     }
+  };
+
+  const openEditClass = (cls) => {
+    setEditingClass(cls);
+    setForm({
+      className: cls.className || '',
+      gradeLevel: cls.gradeLevel || '',
+      section: cls.section || 'A',
+      academicYear: cls.academicYear || '2025/2026',
+      capacity: cls.capacity || 30
+    });
+    setShowCreateForm(true);
+    setMessage(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleAssignTeacher = async (e) => {
@@ -174,7 +195,17 @@ export default function ManageClasses() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
         <h1 className="text-2xl font-bold text-gray-800">{t('manageClasses')}</h1>
         <button
-          onClick={() => setShowCreateForm(!showCreateForm)}
+          onClick={() => {
+            if (showCreateForm) {
+              setShowCreateForm(false);
+              setEditingClass(null);
+              setForm({ className: '', gradeLevel: '', section: 'A', academicYear: '2025/2026', capacity: 30 });
+            } else {
+              setEditingClass(null);
+              setForm({ className: '', gradeLevel: '', section: 'A', academicYear: '2025/2026', capacity: 30 });
+              setShowCreateForm(true);
+            }
+          }}
           className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg"
         >
           {showCreateForm ? t('cancel') : t('newClass')}
@@ -189,7 +220,9 @@ export default function ManageClasses() {
 
       {showCreateForm && (
         <form onSubmit={handleCreate} className="bg-white p-6 rounded-lg shadow mb-6 space-y-3">
-          <h2 className="text-lg font-bold text-gray-800 mb-3">{t('newClass')}</h2>
+          <h2 className="text-lg font-bold text-gray-800 mb-3">
+            {editingClass ? (t('editClass') || 'Update Class') : t('newClass')}
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input required placeholder={t('className')} value={form.className} onChange={(e) => setForm({ ...form, className: e.target.value })} className="px-3 py-2 border rounded-lg" />
             <input required placeholder={t('gradeLevel')} value={form.gradeLevel} onChange={(e) => setForm({ ...form, gradeLevel: e.target.value })} className="px-3 py-2 border rounded-lg" />
@@ -197,7 +230,9 @@ export default function ManageClasses() {
             <input required placeholder={t('academicYear')} value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className="px-3 py-2 border rounded-lg" />
             <input type="number" placeholder={t('capacity')} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: Number(e.target.value) })} className="px-3 py-2 border rounded-lg" />
           </div>
-          <button type="submit" className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">{t('createClass')}</button>
+          <button type="submit" className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
+            {editingClass ? (t('save') || 'Update Class') : t('createClass')}
+          </button>
         </form>
       )}
 
@@ -250,6 +285,12 @@ export default function ManageClasses() {
                   className="flex-1 text-xs bg-green-600 hover:bg-green-700 text-white py-2 px-3 rounded-lg"
                 >
                   {t('students')}
+                </button>
+                <button
+                  onClick={() => openEditClass(cls)}
+                  className="text-xs text-blue-600 hover:text-blue-800 px-2 font-medium"
+                >
+                  {t('edit') || 'Edit'}
                 </button>
                 <button onClick={() => handleDelete(cls)} className="text-xs text-red-600 hover:text-red-800 px-2">{t('delete')}</button>
               </div>
