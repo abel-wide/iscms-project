@@ -103,12 +103,12 @@ export default function AdminOverview() {
       </div>
 
       {/* 2. የምስል ክፍል */}
-      <div className="relative overflow-hidden rounded-xl md:rounded-2xl shadow-xl group bg-white">
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/20 to-transparent z-10" />
+      <div className="relative overflow-hidden rounded-xl md:rounded-2xl shadow-xl">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent z-10" />
         <img
           src="/wachemo-school.jpg"
-          alt="Wachemo School Campus"
-          className="w-full h-48 sm:h-64 md:h-80 object-contain bg-white p-4 pb-16 transform group-hover:scale-105 transition-transform duration-700 ease-in-out"
+          alt="Wachemo University Community Excellency School Campus"
+          className="w-full h-48 sm:h-64 md:h-80 object-cover object-center"
         />
         <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 z-20">
           <h2 className="text-xl md:text-2xl font-bold text-white mb-1 md:mb-2">Wachemo Community Excellency School</h2>

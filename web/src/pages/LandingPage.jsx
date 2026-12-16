@@ -64,19 +64,20 @@ export default function LandingPage({ defaultSection }) {
           <div className="flex justify-between h-20 items-center">
             
             {/* Logo & Brand */}
-            <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-16 h-11 rounded-xl overflow-hidden border border-amber-400/50 shadow-md group-hover:scale-105 transition-transform bg-white p-1 flex items-center justify-center">
+            <Link to="/" className="flex items-center gap-3">
+              <div className="w-16 h-11 rounded-xl overflow-hidden border border-amber-400/50 shadow-md bg-white p-1 flex items-center justify-center shrink-0">
                 <img
                   src="/school-logo.png"
-                  alt="Wachemo School"
+                  alt="Wachemo University Community Excellency School"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <div>
-                <span className="font-extrabold text-lg sm:text-xl text-slate-900 tracking-tight block">
-                  Wachemo <span className="text-[#d97706]">School</span>
+              <div className="leading-tight">
+                <span className="font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight block">
+                  {language === 'am' ? 'ዋቸሞ ' : 'Wachemo '}
+                  <span className="text-[#d97706]">{language === 'am' ? 'ዩኒቨርሲቲ' : 'University'}</span>
                 </span>
-                <span className="text-[11px] font-semibold text-slate-500 hidden sm:block">
+                <span className="text-[11px] font-semibold text-slate-500 block">
                   {language === 'am' ? 'የማህበረሰብ ልህቀት ትምህርት ቤት' : 'Community Excellency School'}
                 </span>
               </div>
@@ -259,12 +260,8 @@ export default function LandingPage({ defaultSection }) {
             >
               <img
                 src={slide.image}
-                alt="Wachemo School Campus"
-                className={`w-full h-full ${
-                  slide.image === '/wachemo-school.jpg'
-                    ? 'object-contain bg-white p-8 sm:p-12 md:pl-24'
-                    : 'object-cover object-center'
-                }`}
+                alt="Wachemo University Community Excellency School Campus"
+                className="w-full h-full object-cover object-center"
               />
             </div>
           ))}
@@ -405,12 +402,12 @@ export default function LandingPage({ defaultSection }) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             
             {/* Image Preview with badge */}
-            <div className="relative group">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white transition-all duration-500 group-hover:-translate-y-1">
+            <div className="relative">
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
                 <img
                   src="/wachemo-school.jpg"
-                  alt="Wachemo School Campus"
-                  className="w-full h-[360px] md:h-[460px] object-contain bg-white p-6 pb-20 transition-transform duration-700 group-hover:scale-105"
+                  alt="Wachemo University Community Excellency School Campus"
+                  className="w-full h-[360px] md:h-[460px] object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent"></div>
                 <div className="absolute bottom-6 left-6 text-white">
@@ -424,7 +421,7 @@ export default function LandingPage({ defaultSection }) {
               </div>
 
               {/* Floating Stat Badge */}
-              <div className="absolute -bottom-6 -right-2 sm:-bottom-8 sm:-right-6 bg-white p-4 sm:p-5 rounded-2xl shadow-2xl border border-slate-100 flex items-center gap-4 transition-transform hover:scale-105">
+              <div className="absolute -bottom-6 -right-2 sm:-bottom-8 sm:-right-6 bg-white p-4 sm:p-5 rounded-2xl shadow-2xl border border-slate-100 flex items-center gap-4">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 bg-indigo-50 rounded-xl flex items-center justify-center text-2xl sm:text-3xl border border-indigo-100">
                   🎓
                 </div>
@@ -671,11 +668,11 @@ export default function LandingPage({ defaultSection }) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
             
             <div className="lg:col-span-2">
-              <h3 className="text-2xl font-extrabold text-white mb-4 flex items-center gap-3">
-                <span className="bg-white rounded-xl px-2 py-1 shadow-sm inline-flex items-center justify-center">
-                  <img src="/school-logo.png" alt="Wachemo School" className="h-8 w-auto object-contain" />
+              <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-4 flex items-center gap-3">
+                <span className="bg-white rounded-xl px-2 py-1 shadow-sm inline-flex items-center justify-center shrink-0">
+                  <img src="/school-logo.png" alt="Wachemo University Community Excellency School" className="h-8 w-auto object-contain" />
                 </span>
-                <span><span className="text-[#d97706]">Wachemo</span> School</span>
+                <span><span className="text-[#d97706]">Wachemo University</span> Community Excellency School</span>
               </h3>
               <p className="text-slate-400 leading-relaxed text-sm max-w-md">
                 {t('footerDesc') || 'Connecting our community with modern educational solutions. Empowering students, teachers, and parents through a transparent and efficient management system.'}
