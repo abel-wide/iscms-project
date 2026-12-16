@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/useAuth';
 import API from '../../services/api';
+import PasswordToggleButton from '../../components/PasswordToggleButton';
 
 export default function Settings() {
   const { user, login } = useAuth();
@@ -195,16 +196,12 @@ export default function Settings() {
                           setForm({ ...form, newPassword: e.target.value })
                         }
                         placeholder="At least 6 characters"
-                        className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                        className="w-full px-3 py-2 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-contacts-auto-fill-button]:hidden"
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword((v) => !v)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 px-1"
-                        aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                      >
-                        {showNewPassword ? '🙈' : '👁️'}
-                      </button>
+                      <PasswordToggleButton
+                        visible={showNewPassword}
+                        onToggle={() => setShowNewPassword((v) => !v)}
+                      />
                     </div>
                   </div>
 
@@ -221,16 +218,12 @@ export default function Settings() {
                           setForm({ ...form, confirmPassword: e.target.value })
                         }
                         placeholder="Repeat new password"
-                        className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                        className="w-full px-3 py-2 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-contacts-auto-fill-button]:hidden"
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword((v) => !v)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 px-1"
-                        aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                      >
-                        {showConfirmPassword ? '🙈' : '👁️'}
-                      </button>
+                      <PasswordToggleButton
+                        visible={showConfirmPassword}
+                        onToggle={() => setShowConfirmPassword((v) => !v)}
+                      />
                     </div>
                   </div>
                 </div>

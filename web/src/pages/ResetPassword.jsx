@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import API from '../services/api';
+import PasswordToggleButton from '../components/PasswordToggleButton';
 
 export default function ResetPassword() {
   const { token } = useParams();
@@ -88,15 +89,12 @@ export default function ResetPassword() {
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 placeholder="At least 6 characters"
-                className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-contacts-auto-fill-button]:hidden"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
-              >
-                {showPassword ? '🙈' : '👁️'}
-              </button>
+              <PasswordToggleButton
+                visible={showPassword}
+                onToggle={() => setShowPassword(!showPassword)}
+              />
             </div>
           </div>
 

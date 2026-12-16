@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import API from '../services/api';
 import { useLanguage } from '../context/useLanguage';
+import PasswordToggleButton from './PasswordToggleButton';
 
 export default function ChangePasswordModal({ onClose }) {
   const { t } = useLanguage();
@@ -92,15 +93,12 @@ export default function ChangePasswordModal({ onClose }) {
                 onChange={(e) =>
                   setForm({ ...form, currentPassword: e.target.value })
                 }
-                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-contacts-auto-fill-button]:hidden"
               />
-              <button
-                type="button"
-                onClick={() => setShowCurrent(!showCurrent)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
-              >
-                {showCurrent ? '🙈' : '👁️'}
-              </button>
+              <PasswordToggleButton
+                visible={showCurrent}
+                onToggle={() => setShowCurrent(!showCurrent)}
+              />
             </div>
           </div>
 
@@ -118,15 +116,12 @@ export default function ChangePasswordModal({ onClose }) {
                   setForm({ ...form, newPassword: e.target.value })
                 }
                 placeholder="At least 6 characters"
-                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-contacts-auto-fill-button]:hidden"
               />
-              <button
-                type="button"
-                onClick={() => setShowNew(!showNew)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
-              >
-                {showNew ? '🙈' : '👁️'}
-              </button>
+              <PasswordToggleButton
+                visible={showNew}
+                onToggle={() => setShowNew(!showNew)}
+              />
             </div>
           </div>
 
@@ -143,15 +138,12 @@ export default function ChangePasswordModal({ onClose }) {
                 onChange={(e) =>
                   setForm({ ...form, confirmPassword: e.target.value })
                 }
-                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-contacts-auto-fill-button]:hidden"
               />
-              <button
-                type="button"
-                onClick={() => setShowConfirm(!showConfirm)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
-              >
-                {showConfirm ? '🙈' : '👁️'}
-              </button>
+              <PasswordToggleButton
+                visible={showConfirm}
+                onToggle={() => setShowConfirm(!showConfirm)}
+              />
             </div>
           </div>
 
