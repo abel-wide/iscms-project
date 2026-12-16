@@ -101,6 +101,7 @@ export default function App() {
             <Route path="teachers/:id" element={<TeacherProfile />} />
             <Route path="attendance" element={<AttendanceReport />} />
             <Route path="timetable" element={<TimetableManagement />} />
+            <Route path="notifications" element={<MyNotifications />} />
             <Route path="chat" element={<ChatHub title="School Communication Hub" />} />
             <Route path="jobs" element={<AdminJobPostings />} />
           </Route>
@@ -123,6 +124,7 @@ export default function App() {
             <Route path="exams" element={<TeacherExamList />} />
             <Route path="exams/create" element={<CreateExam />} />
             <Route path="exams/:id/results" element={<ExamResults />} />
+            <Route path="notifications" element={<MyNotifications />} />
             <Route path="chat" element={<ChatHub title="Teacher-Parent Communication Hub" />} />
           </Route>
 
@@ -159,6 +161,7 @@ export default function App() {
             <Route path="rules" element={<AcademicRules />} />
             <Route path="reports" element={<RegistrarReports />} />
             <Route path="timetable" element={<TimetableManagement />} />
+            <Route path="notifications" element={<MyNotifications />} />
             <Route path="users" element={<StudentApprovals />} />
           </Route>
 
@@ -202,6 +205,7 @@ export default function App() {
             <Route path="timetable" element={<HeadTimetable />} />
             <Route path="teachers" element={<HeadTeacherPerformance />} />
             <Route path="announcements" element={<HeadAnnouncements />} />
+            <Route path="notifications" element={<MyNotifications />} />
           </Route>
 
           <Route path="/" element={<LandingPage />} />

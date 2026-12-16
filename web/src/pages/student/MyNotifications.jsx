@@ -36,6 +36,7 @@ export default function MyNotifications() {
       const res = await API.get('/notifications/my');
       setNotifications(res.data.notifications || []);
       setUnreadCount(res.data.unreadCount || 0);
+      window.dispatchEvent(new Event('notifications-updated'));
     } catch (err) {
       console.error('Failed to refresh notifications:', err);
     }
