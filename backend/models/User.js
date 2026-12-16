@@ -29,6 +29,12 @@ const userSchema = new mongoose.Schema({
     required: function() { return this.role === 'student'; } 
   },
   isActive: { type: Boolean, default: true },
+  googleId: { type: String, default: null },
+  authProvider: {
+    type: String,
+    enum: ['local', 'google'],
+    default: 'local'
+  },
 
   // 👇 ለ Account Lockout (የብሉት ፎርስ መከላከያ)
   loginAttempts: { 

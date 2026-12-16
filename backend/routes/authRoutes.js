@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit'); // 👈 ተጨምሯል
 const {
   register,
   login,
+  googleAuth,
   getAllUsers,
   getUserById,
   updateUser,
@@ -49,6 +50,9 @@ const loginLimiter = rateLimit({
 
 // Register a new user
 router.post('/register', register);
+
+// Google OAuth Sign In / Sign Up
+router.post('/google', googleAuth);
 
 // Login (ከ Rate Limiter ጋር)
 router.post('/login', loginLimiter, login);

@@ -4,12 +4,14 @@ import { useAuth } from '../context/useAuth';
 import { useLanguage } from '../context/useLanguage';
 import API from '../services/api';
 import PasswordToggleButton from '../components/PasswordToggleButton';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
@@ -143,7 +145,12 @@ export default function Login() {
             </div>
           </div>
 
-          {/* Error Message */}
+          {/* Success / Error Message */}
+          {successMessage && (
+            <div className="bg-green-50 border border-green-200 text-green-700 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+              {successMessage}
+            </div>
+          )}
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
               {error}
@@ -159,6 +166,26 @@ export default function Login() {
             {loading ? (t('signingIn') || 'Signing in...') : (t('signInButton') || 'Sign In')}
           </button>
         </form>
+
+        <div className="relative my-5">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-slate-200"></div>
+          </div>
+          <div className="relative flex justify-center text-xs uppercase font-semibold">
+            <span className="px-3 bg-white text-slate-400">{t('or') || 'Or'}</span>
+          </div>
+        </div>
+
+        <GoogleAuthButton
+          onError={(msg) => {
+            setSuccessMessage('');
+            setError(msg || '');
+          }}
+          onSuccessMessage={(msg) => {
+            setError('');
+            setSuccessMessage(msg || '');
+          }}
+        />
 
         {/* Footer Links */}
         <div className="text-center mt-6 pt-5 border-t border-slate-100">

@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
+const axios = require('axios');
 
 // ==========================================
 // 👇 የፓስወርድ ጥንካሬ መፈተሻ
@@ -167,6 +168,204 @@ exports.login = async (req, res) => {
     console.error(error.stack);
     res.status(500).json({
       message: 'Error logging in',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// GOOGLE AUTH (Sign In / Sign Up with Password)
+// POST /api/auth/google
+// ==========================================
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+async function verifyGoogleCredentials({ credential, accessToken }) {
+  const configuredClientId = process.env.GOOGLE_CLIENT_ID;
+
+  if (credential) {
+    const { data } = await axios.get(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`,
+      { timeout: 10000 }
+    );
+    const verified = data.email_verified === true || data.email_verified === 'true';
+    if (!verified || !data.email) {
+      throw new Error('Google email is not verified');
+    }
+    if (configuredClientId && data.aud !== configuredClientId) {
+      throw new Error('Google token audience mismatch');
+    }
+    return {
+      sub: data.sub,
+      email: data.email.toLowerCase(),
+      fullName: data.name || data.email.split('@')[0],
+      picture: data.picture || null
+    };
+  }
+
+  if (accessToken) {
+    if (configuredClientId) {
+      const { data: tokenInfo } = await axios.get(
+        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`,
+        { timeout: 10000 }
+      );
+      if (tokenInfo.aud !== configuredClientId && tokenInfo.azp !== configuredClientId) {
+        throw new Error('Google token client mismatch');
+      }
+    }
+
+    const { data } = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      timeout: 10000
+    });
+    const verified = data.email_verified === true || data.email_verified === 'true';
+    if (!verified || !data.email) {
+      throw new Error('Google email is not verified');
+    }
+    return {
+      sub: data.sub,
+      email: data.email.toLowerCase(),
+      fullName: data.name || data.email.split('@')[0],
+      picture: data.picture || null
+    };
+  }
+
+  throw new Error('Google credential or accessToken is required');
+}
+
+exports.googleAuth = async (req, res) => {
+  try {
+    const { credential, accessToken, fullName, role, gradeLevel, password } = req.body;
+
+    if (!credential && !accessToken) {
+      return res.status(400).json({ message: 'Google token is required' });
+    }
+
+    let googleProfile;
+    try {
+      googleProfile = await verifyGoogleCredentials({ credential, accessToken });
+    } catch (verifyErr) {
+      return res.status(401).json({
+        message: 'Google authentication failed. Please try again.',
+        error: verifyErr.message
+      });
+    }
+
+    const existingUser = await User.findOne({
+      email: new RegExp(`^${escapeRegex(googleProfile.email)}$`, 'i')
+    });
+
+    if (existingUser) {
+      if (existingUser.lockUntil && existingUser.lockUntil > Date.now()) {
+        const minutesLeft = Math.ceil((existingUser.lockUntil - Date.now()) / 60000);
+        return res.status(403).json({
+          message: `Account is locked. Try again in ${minutesLeft} minute(s).`
+        });
+      }
+
+      if (!existingUser.isActive) {
+        if (existingUser.role === 'student') {
+          return res.status(403).json({
+            message: 'የተማሪነት ምዝገባዎ በሬጅስትራር እስኪጸድቅ ድረስ በመጠባበቅ ላይ ነው። እባክዎ ትንሽ ይጠብቁ። (Registration pending approval by registrar)'
+          });
+        }
+        return res.status(403).json({ message: 'Account is deactivated' });
+      }
+
+      if (!existingUser.googleId) {
+        existingUser.googleId = googleProfile.sub;
+      }
+      existingUser.loginAttempts = 0;
+      existingUser.lockUntil = null;
+      await existingUser.save();
+
+      const token = jwt.sign(
+        { userId: existingUser._id, role: existingUser.role },
+        process.env.JWT_SECRET,
+        { expiresIn: '7d' }
+      );
+
+      return res.json({
+        message: 'Login successful',
+        token,
+        user: {
+          id: existingUser._id,
+          name: existingUser.fullName,
+          email: existingUser.email,
+          role: existingUser.role,
+          gradeLevel: existingUser.gradeLevel
+        }
+      });
+    }
+
+    // New user: require role and password to complete registration
+    if (!role || !password) {
+      return res.json({
+        needsRegistration: true,
+        googleProfile
+      });
+    }
+
+    const allowedSelfRoles = ['student', 'teacher', 'parent'];
+    if (!allowedSelfRoles.includes(role)) {
+      return res.status(400).json({
+        message: `Invalid role. Must be one of: ${allowedSelfRoles.join(', ')}`
+      });
+    }
+
+    if (role === 'student' && !gradeLevel) {
+      return res.status(400).json({ message: 'Grade level is required for students' });
+    }
+
+    const passwordErrors = validatePasswordStrength(password);
+    if (passwordErrors.length > 0) {
+      return res.status(400).json({
+        message: passwordErrors.join(', '),
+        errors: passwordErrors
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const newUser = await User.create({
+      fullName: (fullName && fullName.trim()) || googleProfile.fullName,
+      email: googleProfile.email,
+      password: hashedPassword,
+      role,
+      googleId: googleProfile.sub,
+      authProvider: 'google',
+      isActive: role === 'student' ? false : true,
+      ...(role === 'student' && { gradeLevel })
+    });
+
+    if (!newUser.isActive) {
+      return res.status(201).json({
+        pendingApproval: true,
+        message: 'Account created! Your student registration is pending approval by the registrar.',
+        userId: newUser._id
+      });
+    }
+
+    const token = jwt.sign(
+      { userId: newUser._id, role: newUser.role },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    return res.status(201).json({
+      message: 'Account created successfully',
+      token,
+      user: {
+        id: newUser._id,
+        name: newUser.fullName,
+        email: newUser.email,
+        role: newUser.role,
+        gradeLevel: newUser.gradeLevel
+      }
+    });
+  } catch (error) {
+    console.error('=== googleAuth ERROR ===');
+    console.error(error.stack);
+    res.status(500).json({
+      message: 'Error with Google authentication',
       error: error.message
     });
   }
