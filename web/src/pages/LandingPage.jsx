@@ -254,14 +254,16 @@ export default function LandingPage({ defaultSection }) {
           {slides.map((slide, index) => (
             <div
               key={index}
-              className={`absolute right-0 top-0 bottom-0 w-full md:w-[60%] lg:w-[55%] h-full transition-opacity duration-1000 ease-in-out ${
+              className={`absolute right-0 top-0 bottom-0 w-full md:w-[54%] lg:w-[50%] h-full transition-opacity duration-1000 ease-in-out ${
                 index === currentSlide ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
               }`}
             >
               <img
                 src={slide.image}
                 alt="Wachemo University Community Excellency School Campus"
-                className="w-full h-full object-cover object-center"
+                className={`w-full h-full object-cover ${
+                  slide.image === '/school-building-1.jpg' ? 'object-[8%_center]' : 'object-center'
+                }`}
               />
             </div>
           ))}
@@ -271,19 +273,19 @@ export default function LandingPage({ defaultSection }) {
             <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 500">
               {/* Left light background shape */}
               <path
-                d="M 0,0 L 530,0 Q 640,240 480,500 L 0,500 Z"
+                d="M 0,0 L 475,0 Q 555,240 445,500 L 0,500 Z"
                 fill="#edf2f7"
               />
               {/* Swoop Gold Accent Border */}
               <path
-                d="M 530,0 Q 640,240 480,500"
+                d="M 475,0 Q 555,240 445,500"
                 fill="none"
                 stroke="#d97706"
                 strokeWidth="7"
               />
               {/* Bottom Curved Golden Arc (matching bottom arc from screenshot) */}
               <path
-                d="M 0,430 Q 250,510 490,470"
+                d="M 0,430 Q 220,510 455,470"
                 fill="none"
                 stroke="#d97706"
                 strokeWidth="5"
@@ -296,12 +298,12 @@ export default function LandingPage({ defaultSection }) {
           <div className="md:hidden absolute inset-0 bg-gradient-to-r from-[#edf2f7] via-[#edf2f7]/95 to-[#edf2f7]/50 z-10 pointer-events-none"></div>
 
           {/* Left Hero Content */}
-          <div className="relative z-20 h-full flex flex-col justify-center px-6 sm:px-10 md:px-14 lg:px-16 py-12 md:py-16 max-w-2xl lg:max-w-3xl">
+          <div className="relative z-20 h-full flex flex-col justify-center px-6 sm:px-10 md:px-12 lg:px-14 py-12 md:py-16 max-w-2xl md:max-w-[48%]">
             
             <div className="mb-3 sm:mb-4">
               {/* Title with Vertical Line Separator (matching reference) */}
               <div className="border-l-4 border-slate-700 pl-4 sm:pl-5 py-1">
-                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15]">
+                <h1 className="text-2xl sm:text-3xl md:text-[32px] lg:text-[40px] xl:text-[44px] font-extrabold tracking-tight leading-[1.15]">
                   <span className="text-slate-900 block sm:inline">
                     {language === 'am' ? 'ዋቸሞ ዩኒቨርሲቲ ' : 'Wachemo University '}
                   </span>
