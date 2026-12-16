@@ -46,8 +46,8 @@ export default function JobBoard() {
       <div className="bg-white shadow-sm">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl overflow-hidden">
-              <img src="/wachemo-school.jpg" alt="Wachemo" className="w-full h-full object-cover" />
+            <div className="w-14 h-10 rounded-xl overflow-hidden bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs">
+              <img src="/school-logo.png" alt="Wachemo" className="w-full h-full object-contain" />
             </div>
             <div>
               <h1 className="font-bold text-gray-800">Wachemo University</h1>

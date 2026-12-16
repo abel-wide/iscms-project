@@ -31,8 +31,12 @@ export default function HeadDashboard() {
         {/* Logo */}
         <div className="h-20 flex items-center px-6 border-b border-slate-100">
           <div className="flex items-center gap-3 w-full">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-700 flex items-center justify-center text-white font-bold shadow-md text-lg">
-              👑
+            <div className="w-14 h-10 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0">
+              <img
+                src="/school-logo.png"
+                alt="Wachemo School"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-800 tracking-tight">Wachemo</h2>

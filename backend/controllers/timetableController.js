@@ -3,6 +3,7 @@ const Class = require('../models/Class');
 const User = require('../models/User');
 const Notification = require('../models/Notification');
 const PDFDocument = require('pdfkit');
+const { drawSchoolLogo } = require('../utils/pdfHeader');
 
 // Default standard periods
 const STANDARD_PERIODS = [
@@ -399,6 +400,7 @@ exports.downloadTimetablePDF = async (req, res) => {
     doc.pipe(res);
 
     // Title & Header
+    drawSchoolLogo(doc, { align: 'left' });
     doc.fontSize(18).text('Wachemo Community Excellency School', { align: 'center' });
     doc.fontSize(13).text(`Class Timetable: ${timetable.classroom.className} (${timetable.academicYear})`, {
       align: 'center'

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const PDFDocument = require('pdfkit'); // 👈 ተጨምሯል
+const { drawSchoolLogo } = require('../utils/pdfHeader');
 const User = require('../models/User'); // 👈 ተጨምሯል
 const Attendance = require('../models/Attendance'); // 👈 ተጨምሯል
 
@@ -117,6 +118,7 @@ router.get('/report/:studentId/download', protect, async (req, res) => {
     doc.pipe(res);
 
     // ርዕስ
+    drawSchoolLogo(doc);
     doc.fontSize(20).text('Wachemo Community Excellency School', { align: 'center' });
     doc.fontSize(14).text('Attendance Report', { align: 'center' });
     doc.moveDown();

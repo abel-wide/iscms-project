@@ -240,6 +240,11 @@ export default function PaymentHistory() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
             <div className="text-center border-b border-slate-100 pb-4 mb-4">
+              <img
+                src="/school-logo.png"
+                alt="Wachemo School"
+                className="h-12 w-auto mx-auto mb-2 object-contain"
+              />
               <h3 className="text-lg font-extrabold text-slate-900">Wachemo Community Excellency School</h3>
               <p className="text-xs text-slate-500 mt-1">Official Digital Payment Receipt</p>
               <span className="inline-block mt-2 px-3 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">

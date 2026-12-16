@@ -139,8 +139,12 @@ export default function Signup() {
         
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 bg-indigo-600 rounded-2xl mx-auto mb-3 flex items-center justify-center text-white text-2xl font-bold shadow-md shadow-indigo-100">
-            WC
+          <div className="w-28 h-16 bg-white border border-slate-200 rounded-2xl mx-auto mb-3 p-2 flex items-center justify-center shadow-md">
+            <img
+              src="/school-logo.png"
+              alt="Wachemo School"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900">
             {t('createAccount') || 'Create Account'}

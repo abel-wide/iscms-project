@@ -75,11 +75,11 @@ export default function Login() {
 
       <div className="bg-white p-8 sm:p-10 rounded-3xl shadow-2xl w-full max-w-md border border-slate-100">
         <div className="text-center mb-7">
-          <div className="w-20 h-20 mx-auto mb-3.5 rounded-2xl overflow-hidden border-2 border-indigo-100 shadow-md p-0.5 bg-white">
+          <div className="w-28 h-16 mx-auto mb-3.5 rounded-2xl overflow-hidden border border-slate-200 shadow-md p-2 bg-white flex items-center justify-center">
             <img 
-              src="/wachemo-school.jpg" 
+              src="/school-logo.png" 
               alt="Wachemo School" 
-              className="w-full h-full object-cover rounded-xl"
+              className="w-full h-full object-contain"
             />
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
