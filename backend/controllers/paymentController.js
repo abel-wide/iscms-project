@@ -452,7 +452,8 @@ exports.getStudentPayments = async (req, res) => {
       });
     }
 
-    const payments = await Payment.find({ student: studentId })
+    // For now, only return paid payment records in student payment history
+    const payments = await Payment.find({ student: studentId, status: 'paid' })
       .populate('classroom', 'className')
       .sort({ createdAt: -1 });
 

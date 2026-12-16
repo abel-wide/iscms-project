@@ -81,13 +81,16 @@ export default function PaymentHistory() {
     );
   }
 
-  const payments = data?.payments || [];
+  // Show only paid payment records for now
+  const payments = (data?.payments || []).filter((p) => p.status === 'paid');
   const summary = data?.summary || {};
 
   // 👇 በተመረጠው ሁኔታ መሰረት ማጣራት
-  const filteredPayments = filterStatus 
-    ? payments.filter(p => p.status === filterStatus)
-    : payments;
+  const filteredPayments = filterStatus === 'penalty'
+    ? payments.filter((p) => (p.penalty || 0) > 0)
+    : filterStatus
+      ? payments.filter((p) => p.status === filterStatus)
+      : payments;
 
   // 👇 ካርዱ ሲነካ ማጣሪያውን የሚቀይር ፈንክሽን
   const handleCardClick = (status) => {
@@ -142,22 +145,22 @@ export default function PaymentHistory() {
           label={t('penalties') || 'Penalties'} 
           value={`${summary.totalPenalty || 0} Birr`} 
           color="bg-red-500" 
-          onClick={() => handleCardClick('overdue')} // ቅጣት ካለባቸው ጋር ይዛመዳል
-          isActive={filterStatus === 'overdue'}
+          onClick={() => handleCardClick('penalty')}
+          isActive={filterStatus === 'penalty'}
         />
         <SummaryCard 
           label={t('paidCount') || 'Paid Count'} 
-          value={summary.paidCount || 0} 
+          value={payments.length} 
           color="bg-green-500" 
           onClick={() => handleCardClick('paid')}
           isActive={filterStatus === 'paid'}
         />
         <SummaryCard 
           label={t('pending') || 'Pending'} 
-          value={summary.pendingCount || 0} 
+          value={0} 
           color="bg-amber-500" 
-          onClick={() => handleCardClick('pending')}
-          isActive={filterStatus === 'pending'}
+          onClick={() => setFilterStatus(null)}
+          isActive={false}
         />
       </div>
 
