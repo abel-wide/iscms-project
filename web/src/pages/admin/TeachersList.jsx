@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
 export default function TeachersList() {
+  const { t } = useLanguage();
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -77,7 +79,7 @@ export default function TeachersList() {
                     <td className="p-4 text-slate-600">{teacher.subject || 'አልተመዘገበም'}</td>
                     <td className="p-4">
                       <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
-                        ንቁ (Active)
+                        {teacher.isActive !== false ? (t('active') || 'Active') : (t('inactive') || 'Inactive')}
                       </span>
                     </td>
                     <td className="p-4 text-right">

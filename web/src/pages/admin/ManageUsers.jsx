@@ -356,9 +356,9 @@ export default function ManageUsers() {
                     )}
                     <td className="px-4 py-3 text-sm">
                       {u.isActive ? (
-                        <span className="text-green-600 text-xs font-medium">● ንቁ</span>
+                        <span className="text-green-600 text-xs font-medium">● {t('active') || 'Active'}</span>
                       ) : (
-                        <span className="text-gray-400 text-xs font-medium">● ያልተንቀሳቀሰ</span>
+                        <span className="text-gray-400 text-xs font-medium">● {t('inactive') || 'Inactive'}</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-sm whitespace-nowrap">

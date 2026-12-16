@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
 export default function StudentProfile() {
-  const { id } = useParams(); 
+  const { id } = useParams();
+  const { t } = useLanguage();
   
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,7 @@ export default function StudentProfile() {
               </div>
             </div>
             <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold mb-2">
-              ንቁ (Active)
+              {student.isActive !== false ? (t('active') || 'Active') : (t('inactive') || 'Inactive')}
             </span>
           </div>
 
