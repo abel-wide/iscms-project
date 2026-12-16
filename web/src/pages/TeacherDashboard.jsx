@@ -40,8 +40,7 @@ export default function TeacherDashboard() {
               />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-800 tracking-tight">Wachemo</h2>
-              <p className="text-xs text-slate-500 font-medium">{t('teacherPortal') || 'Teacher Portal'}</p>
+              <h2 className="text-base font-bold text-slate-800 tracking-tight">{t('teacherPortal') || 'Teacher Portal'}</h2>
             </div>
             <button onClick={() => setIsMobileMenuOpen(false)} className="md:hidden ml-auto text-slate-400 hover:text-slate-600">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
