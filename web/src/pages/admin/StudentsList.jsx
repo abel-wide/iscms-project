@@ -51,37 +51,37 @@ export default function StudentsList() {
 
       {/* Table */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="always-scrollbar-x pb-1">
+          <table className="w-full min-w-[680px] text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-100 text-slate-500 text-sm">
-                <th className="p-4 font-semibold">{t('name')}</th>
-                <th className="p-4 font-semibold">{t('email')}</th>
-                <th className="p-4 font-semibold">{t('class')}</th>
-                <th className="p-4 font-semibold">{t('status')}</th>
-                <th className="p-4 font-semibold text-right">{t('action')}</th>
+                <th className="p-4 font-semibold whitespace-nowrap">{t('name')}</th>
+                <th className="p-4 font-semibold whitespace-nowrap">{t('email')}</th>
+                <th className="p-4 font-semibold whitespace-nowrap">{t('class')}</th>
+                <th className="p-4 font-semibold whitespace-nowrap">{t('status')}</th>
+                <th className="p-4 font-semibold text-right whitespace-nowrap">{t('action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {students.length > 0 ? (
                 students.map((student) => (
                   <tr key={student._id} className="hover:bg-slate-50 transition-colors">
-                    <td className="p-4">
+                    <td className="p-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">
+                        <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold shrink-0">
                           {(student.fullName || student.name || 'S').charAt(0).toUpperCase()}
                         </div>
                         <span className="font-medium text-slate-800">{student.fullName || student.name || t('notRecorded')}</span>
                       </div>
                     </td>
-                    <td className="p-4 text-slate-600">{student.email}</td>
-                    <td className="p-4 text-slate-600">{student.gradeLevel || student.className || t('notAssigned')}</td>
-                    <td className="p-4">
+                    <td className="p-4 text-slate-600 whitespace-nowrap">{student.email}</td>
+                    <td className="p-4 text-slate-600 whitespace-nowrap">{student.gradeLevel || student.className || t('notAssigned')}</td>
+                    <td className="p-4 whitespace-nowrap">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${student.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
                         {student.isActive !== false ? t('active') : 'Pending'}
                       </span>
                     </td>
-                    <td className="p-4 text-right">
+                    <td className="p-4 text-right whitespace-nowrap">
                       <Link to={`/admin/students/${student._id}`} className="text-indigo-600 hover:text-indigo-800 font-medium text-sm">
                         {t('viewDetails')}
                       </Link>

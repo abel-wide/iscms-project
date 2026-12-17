@@ -52,37 +52,37 @@ export default function TeachersList() {
 
       {/* Table */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="always-scrollbar-x pb-1">
+          <table className="w-full min-w-[680px] text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-100 text-slate-500 text-sm">
-                <th className="p-4 font-semibold">ስም (Name)</th>
-                <th className="p-4 font-semibold">ኢሜይል (Email)</th>
-                <th className="p-4 font-semibold">ልዩ ሙያ (Subject)</th>
-                <th className="p-4 font-semibold">ሁኔታ (Status)</th>
-                <th className="p-4 font-semibold text-right">ተግባር (Action)</th>
+                <th className="p-4 font-semibold whitespace-nowrap">ስም (Name)</th>
+                <th className="p-4 font-semibold whitespace-nowrap">ኢሜይል (Email)</th>
+                <th className="p-4 font-semibold whitespace-nowrap">ልዩ ሙያ (Subject)</th>
+                <th className="p-4 font-semibold whitespace-nowrap">ሁኔታ (Status)</th>
+                <th className="p-4 font-semibold text-right whitespace-nowrap">ተግባር (Action)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {teachers.length > 0 ? (
                 teachers.map((teacher) => (
                   <tr key={teacher._id} className="hover:bg-slate-50 transition-colors">
-                    <td className="p-4">
+                    <td className="p-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold">
+                        <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold shrink-0">
                           {(teacher.fullName || teacher.name || 'T').charAt(0).toUpperCase()}
                         </div>
                         <span className="font-medium text-slate-800">{teacher.fullName || teacher.name || 'Not Recorded'}</span>
                       </div>
                     </td>
-                    <td className="p-4 text-slate-600">{teacher.email}</td>
-                    <td className="p-4 text-slate-600">{teacher.subject || 'አልተመዘገበም'}</td>
-                    <td className="p-4">
+                    <td className="p-4 text-slate-600 whitespace-nowrap">{teacher.email}</td>
+                    <td className="p-4 text-slate-600 whitespace-nowrap">{teacher.subject || 'አልተመዘገበም'}</td>
+                    <td className="p-4 whitespace-nowrap">
                       <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
                         {teacher.isActive !== false ? (t('active') || 'Active') : (t('inactive') || 'Inactive')}
                       </span>
                     </td>
-                    <td className="p-4 text-right">
+                    <td className="p-4 text-right whitespace-nowrap">
                       <Link to={`/admin/teachers/${teacher._id}`} className="text-indigo-600 hover:text-indigo-800 font-medium text-sm">
                         ዝርዝር ይመልከቱ
                       </Link>

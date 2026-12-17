@@ -179,8 +179,8 @@ export default function StudentApprovals() {
         {loading ? (
           <div className="text-center py-12 text-gray-500">{t('loading')}</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
+          <div className="always-scrollbar-x pb-1">
+            <table className="w-full min-w-[680px] text-left">
               <thead className="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 <tr>
                   <th className="px-6 py-4">#</th>

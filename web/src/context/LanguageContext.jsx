@@ -78,6 +78,7 @@ const translations = {
     // Dashboard Menu
     dashboard: "Dashboard",
     manageUsers: "Manage Users",
+    searchUser: "Search by name or email...",
     manageClasses: "Manage Classes",
     reports: "Reports",
     payments: "Payments",
@@ -539,6 +540,7 @@ const translations = {
     // Dashboard Menu
     dashboard: "ዳሽቦርድ",
     manageUsers: "ተጠቃሚዎችን ያስተዳድሩ",
+    searchUser: "በስም ወይም በኢሜይል ይፈልጉ...",
     manageClasses: "ክፍሎችን ያስተዳድሩ",
     reports: "ሪፖርቶች",
     payments: "ክፍያዎች",

@@ -180,7 +180,7 @@ export default function ManageUsers() {
   });
 
   return (
-    <div className="p-6">
+    <div className="p-1 sm:p-4 max-w-full">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">{t('manageUsers')}</h1>
@@ -195,7 +195,7 @@ export default function ManageUsers() {
       </div>
 
       {/* 👇 የሮል መለያያ Tabs */}
-      <div className="flex space-x-2 border-b border-slate-200 mb-6 overflow-x-auto pb-2">
+      <div className="flex space-x-2 border-b border-slate-200 mb-6 always-scrollbar-x pb-2">
         <button
           onClick={() => setActiveTab('student')}
           className={`px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
@@ -283,109 +283,111 @@ export default function ManageUsers() {
       {loading ? (
         <div className="text-center py-8 text-gray-500">{t('loading')}</div>
       ) : (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('name')}</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('email')}</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('role')}</th>
-                {activeTab === 'student' && (
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('linkedParent') || 'Parent'}</th>
-                )}
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('status')}</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('action')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
+        <div className="bg-white rounded-lg shadow border border-slate-100 overflow-hidden">
+          <div className="always-scrollbar-x pb-1">
+            <table className="w-full min-w-[780px] border-collapse">
+              <thead className="bg-gray-50 border-b">
                 <tr>
-                  <td colSpan={activeTab === 'student' ? "6" : "5"} className="px-4 py-8 text-center text-gray-500">
-                    በዚህ ምድብ ውስጥ ምንም ተጠቃሚ አልተገኘም።
-                  </td>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">{t('name')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">{t('email')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">{t('role')}</th>
+                  {activeTab === 'student' && (
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">{t('linkedParent') || 'Parent'}</th>
+                  )}
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">{t('status')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">{t('action')}</th>
                 </tr>
-              ) : (
-                filtered.map((u) => (
-                  <tr key={u._id} className="border-b hover:bg-gray-50">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs ${
-                          u.role === 'student' ? 'bg-indigo-500' :
-                          u.role === 'teacher' ? 'bg-purple-500' :
-                          u.role === 'parent' ? 'bg-amber-500' :
-                          u.role === 'head' ? 'bg-rose-500' :
-                          'bg-teal-500'
-                        }`}>
-                          {u.fullName ? u.fullName.charAt(0).toUpperCase() : 'U'}
-                        </div>
-                        <div>
-                          <span className="text-sm font-medium block">{u.fullName}</span>
-                          {u.gradeLevel && (
-                            <span className="text-[11px] text-gray-500 font-medium">{u.gradeLevel}</span>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-sm">{u.email}</td>
-                    <td className="px-4 py-3">
-                      <RoleBadge role={u.role} />
-                    </td>
-                    {activeTab === 'student' && (
-                      <td className="px-4 py-3 text-sm">
-                        {u.parent ? (
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md font-medium">
-                              👨‍👦 {u.parent.fullName || u.parent.email || 'Linked'}
-                            </span>
-                            <button
-                              onClick={() => handleOpenLinkParent(u)}
-                              className="text-xs text-blue-600 hover:underline"
-                            >
-                              Edit
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => handleOpenLinkParent(u)}
-                            className="text-xs px-2.5 py-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition"
-                          >
-                            + {t('linkParent') || 'Link Parent'}
-                          </button>
-                        )}
-                      </td>
-                    )}
-                    <td className="px-4 py-3 text-sm">
-                      {u.isActive ? (
-                        <span className="text-green-600 text-xs font-medium">● {t('active') || 'Active'}</span>
-                      ) : (
-                        <span className="text-gray-400 text-xs font-medium">● {t('inactive') || 'Inactive'}</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-sm whitespace-nowrap">
-                      <button
-                        onClick={() => openEditForm(u)}
-                        className="text-blue-600 hover:underline mr-3"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleToggleActive(u)}
-                        className="text-amber-600 hover:underline mr-3"
-                      >
-                        {u.isActive ? 'Deactivate' : 'Activate'}
-                      </button>
-                      <button
-                        onClick={() => handleDelete(u)}
-                        className="text-red-600 hover:underline"
-                      >
-                        Delete
-                      </button>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={activeTab === 'student' ? "6" : "5"} className="px-4 py-8 text-center text-gray-500">
+                      በዚህ ምድብ ውስጥ ምንም ተጠቃሚ አልተገኘም።
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  filtered.map((u) => (
+                    <tr key={u._id} className="border-b hover:bg-gray-50">
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0 ${
+                            u.role === 'student' ? 'bg-indigo-500' :
+                            u.role === 'teacher' ? 'bg-purple-500' :
+                            u.role === 'parent' ? 'bg-amber-500' :
+                            u.role === 'head' ? 'bg-rose-500' :
+                            'bg-teal-500'
+                          }`}>
+                            {u.fullName ? u.fullName.charAt(0).toUpperCase() : 'U'}
+                          </div>
+                          <div>
+                            <span className="text-sm font-medium block">{u.fullName}</span>
+                            {u.gradeLevel && (
+                              <span className="text-[11px] text-gray-500 font-medium">{u.gradeLevel}</span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-sm whitespace-nowrap">{u.email}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <RoleBadge role={u.role} />
+                      </td>
+                      {activeTab === 'student' && (
+                        <td className="px-4 py-3 text-sm whitespace-nowrap">
+                          {u.parent ? (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md font-medium">
+                                👨‍👦 {u.parent.fullName || u.parent.email || 'Linked'}
+                              </span>
+                              <button
+                                onClick={() => handleOpenLinkParent(u)}
+                                className="text-xs text-blue-600 hover:underline"
+                              >
+                                Edit
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              onClick={() => handleOpenLinkParent(u)}
+                              className="text-xs px-2.5 py-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition"
+                            >
+                              + {t('linkParent') || 'Link Parent'}
+                            </button>
+                          )}
+                        </td>
+                      )}
+                      <td className="px-4 py-3 text-sm whitespace-nowrap">
+                        {u.isActive ? (
+                          <span className="text-green-600 text-xs font-medium">● {t('active') || 'Active'}</span>
+                        ) : (
+                          <span className="text-gray-400 text-xs font-medium">● {t('inactive') || 'Inactive'}</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-sm whitespace-nowrap">
+                        <button
+                          onClick={() => openEditForm(u)}
+                          className="text-blue-600 hover:underline mr-3"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleToggleActive(u)}
+                          className="text-amber-600 hover:underline mr-3"
+                        >
+                          {u.isActive ? 'Deactivate' : 'Activate'}
+                        </button>
+                        <button
+                          onClick={() => handleDelete(u)}
+                          className="text-red-600 hover:underline"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

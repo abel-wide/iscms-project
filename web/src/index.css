@@ -33,6 +33,29 @@ html, body {
   scrollbar-width: none;
 }
 
+/* Always-visible horizontal scrollbar for scrollable tables & tabs */
+.always-scrollbar-x {
+  overflow-x: auto;
+  scrollbar-width: auto;
+  scrollbar-color: #64748b #f1f5f9;
+}
+.always-scrollbar-x::-webkit-scrollbar {
+  height: 10px;
+  -webkit-appearance: none;
+}
+.always-scrollbar-x::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 9999px;
+}
+.always-scrollbar-x::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border-radius: 9999px;
+  border: 2px solid #f1f5f9;
+}
+.always-scrollbar-x::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
 /* Disable browser default password reveal & clear buttons (Edge, IE) */
 input::-ms-reveal,
 input::-ms-clear {
