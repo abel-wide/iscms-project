@@ -421,6 +421,21 @@ export default function LandingPage({ defaultSection }) {
                   </p>
                 </div>
               </div>
+
+              {/* Floating Stat Badge */}
+              <div className="absolute -bottom-6 -right-2 sm:-bottom-8 sm:-right-6 bg-white p-4 sm:p-5 rounded-2xl shadow-2xl border border-slate-100 flex items-center gap-4">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-indigo-50 rounded-xl flex items-center justify-center text-2xl sm:text-3xl border border-indigo-100">
+                  🎓
+                </div>
+                <div>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                    {t('studentsEnrolledCount') || '500+'}
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-500 font-semibold">
+                    {t('studentsEnrolled') || 'Students Accept'}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Info Points */}
