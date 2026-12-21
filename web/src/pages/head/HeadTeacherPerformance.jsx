@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
+import { TrendingUpIcon } from '../../components/DashboardIcons';
 
 export default function HeadTeacherPerformance() {
   const [performance, setPerformance] = useState([]);
@@ -20,7 +21,12 @@ export default function HeadTeacherPerformance() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-800 mb-2">📈 Teacher Performance</h2>
+      <h2 className="text-2xl font-bold text-gray-800 mb-2 flex items-center gap-2.5">
+        <span className="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
+          <TrendingUpIcon className="w-5 h-5" />
+        </span>
+        <span>Teacher Performance</span>
+      </h2>
       <p className="text-gray-500 text-sm mb-6">Overview of teacher activity across classes, attendance, grades, and resources</p>
 
       {performance.length === 0 ? (

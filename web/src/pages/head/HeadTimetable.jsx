@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
+import { CalendarIcon } from '../../components/DashboardIcons';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const PERIODS = [1, 2, 3, 4, 5, 6];
@@ -57,7 +58,12 @@ export default function HeadTimetable() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">📅 School Timetables</h2>
+      <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2.5">
+        <span className="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
+          <CalendarIcon className="w-5 h-5" />
+        </span>
+        <span>School Timetables</span>
+      </h2>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-6 flex flex-col sm:flex-row gap-3">
         <select

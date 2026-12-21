@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // 👈 ለመሄድ የሚያገለግል
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import {
+  ChartBarIcon,
+  CalendarIcon,
+  CurrencyIcon,
+  AlertTriangleIcon,
+  DocumentTextIcon,
+  MegaphoneIcon,
+} from '../../components/DashboardIcons';
 
 export default function ParentOverview() {
   const { t } = useLanguage();
@@ -148,33 +156,33 @@ export default function ParentOverview() {
 
       {/* 👇 Stats Grid (Clickable) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard 
-          title={t('overallAverage') || 'Overall Average'} 
-          value={`${overallAvg}%`} 
-          color="bg-blue-500" 
-          icon="📊" 
-          onClick={() => navigate('/parent/grades')} // 👈 ሲነካ ወደ ውጤት ገጽ ይሄዳል
+        <StatCard
+          title={t('overallAverage') || 'Overall Average'}
+          value={`${overallAvg}%`}
+          color="bg-blue-500"
+          icon={<ChartBarIcon className="w-6 h-6" />}
+          onClick={() => navigate('/parent/grades')}
         />
-        <StatCard 
-          title={t('attendanceRate') || 'Attendance Rate'} 
-          value={attendanceRate} 
-          color="bg-emerald-500" 
-          icon="📅" 
-          onClick={() => navigate('/parent/attendance')} // 👈 ሲነካ ወደ ክትትል ገጽ ይሄዳል
+        <StatCard
+          title={t('attendanceRate') || 'Attendance Rate'}
+          value={attendanceRate}
+          color="bg-emerald-500"
+          icon={<CalendarIcon className="w-6 h-6" />}
+          onClick={() => navigate('/parent/attendance')}
         />
-        <StatCard 
-          title={t('totalPaid') || 'Total Paid'} 
-          value={`${totalPaid} Birr`} 
-          color="bg-teal-500" 
-          icon="💰" 
-          onClick={() => navigate('/parent/history')} // 👈 ሲነካ ወደ ክፍያ ታሪክ ገጽ ይሄዳል
+        <StatCard
+          title={t('totalPaid') || 'Total Paid'}
+          value={`${totalPaid} Birr`}
+          color="bg-teal-500"
+          icon={<CurrencyIcon className="w-6 h-6" />}
+          onClick={() => navigate('/parent/history')}
         />
-        <StatCard 
-          title={t('penalties') || 'Penalties'} 
-          value={`${totalPenalty} Birr`} 
-          color="bg-red-500" 
-          icon="⚠️" 
-          onClick={() => navigate('/parent/history')} // 👈 ሲነካ ወደ ክፍያ ታሪክ ገጽ ይሄዳል
+        <StatCard
+          title={t('penalties') || 'Penalties'}
+          value={`${totalPenalty} Birr`}
+          color="bg-red-500"
+          icon={<AlertTriangleIcon className="w-6 h-6" />}
+          onClick={() => navigate('/parent/history')}
         />
       </div>
 
@@ -183,7 +191,8 @@ export default function ParentOverview() {
         {/* Recent Grades */}
         <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
           <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <span>📝</span> {t('recentGrades') || 'Recent Grades'}
+            <DocumentTextIcon className="w-5 h-5 text-indigo-600" />
+            <span>{t('recentGrades') || 'Recent Grades'}</span>
           </h3>
           {childData.grades?.subjectSummary?.length > 0 ? (
             <ul className="space-y-3">
@@ -206,7 +215,8 @@ export default function ParentOverview() {
         {/* Recent Payments */}
         <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
           <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <span>💰</span> {t('recentPayments') || 'Recent Payments'}
+            <CurrencyIcon className="w-5 h-5 text-emerald-600" />
+            <span>{t('recentPayments') || 'Recent Payments'}</span>
           </h3>
           {childData.payments?.payments?.length > 0 ? (
             <ul className="space-y-3">
@@ -235,7 +245,8 @@ export default function ParentOverview() {
         <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-              <span>📢</span> {t('notifications') || 'Notifications & Updates'}
+              <MegaphoneIcon className="w-5 h-5 text-purple-600" />
+              <span>{t('notifications') || 'Notifications & Updates'}</span>
             </h3>
             <button
               onClick={() => navigate('/parent/notifications')}
