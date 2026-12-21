@@ -1,6 +1,18 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../context/useLanguage';
+import {
+  AcademicCapIcon,
+  ChartBarIcon,
+  BuildingIcon,
+  CreditCardIcon,
+  ChatBubbleIcon,
+  MapPinIcon,
+  SparklesIcon,
+  LightBulbIcon,
+  PhoneIcon,
+  MailIcon,
+} from '../components/DashboardIcons';
 
 export default function LandingPage({ defaultSection }) {
   const { t, language, toggleLanguage } = useLanguage();
@@ -424,8 +436,8 @@ export default function LandingPage({ defaultSection }) {
 
               {/* Floating Stat Badge */}
               <div className="absolute -bottom-6 -right-2 sm:-bottom-8 sm:-right-6 bg-white p-4 sm:p-5 rounded-2xl shadow-2xl border border-slate-100 flex items-center gap-4">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-indigo-50 rounded-xl flex items-center justify-center text-2xl sm:text-3xl border border-indigo-100">
-                  🎓
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center border border-indigo-100">
+                  <AcademicCapIcon className="w-7 h-7 sm:w-8 sm:h-8" />
                 </div>
                 <div>
                   <p className="text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -442,8 +454,8 @@ export default function LandingPage({ defaultSection }) {
             <div className="space-y-6 mt-6 lg:mt-0">
               
               <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/50 transition border border-slate-100">
-                <div className="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
-                  📍
+                <div className="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
+                  <MapPinIcon className="w-6 h-6" />
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-bold text-slate-900">
@@ -456,8 +468,8 @@ export default function LandingPage({ defaultSection }) {
               </div>
 
               <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 hover:bg-green-50/50 transition border border-slate-100">
-                <div className="w-11 h-11 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
-                  🌱
+                <div className="w-11 h-11 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center flex-shrink-0">
+                  <SparklesIcon className="w-6 h-6" />
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-bold text-slate-900">
@@ -470,8 +482,8 @@ export default function LandingPage({ defaultSection }) {
               </div>
 
               <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 hover:bg-amber-50/50 transition border border-slate-100">
-                <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
-                  🏫
+                <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
+                  <BuildingIcon className="w-6 h-6" />
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-bold text-slate-900">
@@ -486,7 +498,7 @@ export default function LandingPage({ defaultSection }) {
               {/* Callout Box */}
               <div className="mt-8 p-6 bg-gradient-to-r from-indigo-700 to-indigo-900 rounded-3xl shadow-xl text-white">
                 <h3 className="text-lg sm:text-xl font-bold mb-2 flex items-center gap-2">
-                  <span>💡</span>
+                  <LightBulbIcon className="w-6 h-6 text-amber-300 flex-shrink-0" />
                   <span>{t('whySystemTitle') || 'Why the ISCMS Platform?'}</span>
                 </h3>
                 <p className="text-indigo-100 leading-relaxed text-sm sm:text-base">
@@ -522,8 +534,8 @@ export default function LandingPage({ defaultSection }) {
             {/* Service 1 */}
             <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 hover:-translate-y-1.5 flex flex-col justify-between">
               <div>
-                <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl font-bold mb-5 border border-indigo-100">
-                  👨‍🎓
+                <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5 border border-indigo-100">
+                  <AcademicCapIcon className="w-7 h-7" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mb-2.5">
                   {t('serviceStudentTitle') || 'Student & Academic Management'}
@@ -541,8 +553,8 @@ export default function LandingPage({ defaultSection }) {
             {/* Service 2 */}
             <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 hover:-translate-y-1.5 flex flex-col justify-between">
               <div>
-                <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-bold mb-5 border border-emerald-100">
-                  📊
+                <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5 border border-emerald-100">
+                  <ChartBarIcon className="w-7 h-7" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mb-2.5">
                   {t('serviceAttendanceTitle') || 'Attendance & Grade Tracking'}
@@ -560,8 +572,8 @@ export default function LandingPage({ defaultSection }) {
             {/* Service 3 */}
             <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 hover:-translate-y-1.5 flex flex-col justify-between">
               <div>
-                <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl font-bold mb-5 border border-amber-100">
-                  💳
+                <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5 border border-amber-100">
+                  <CreditCardIcon className="w-7 h-7" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mb-2.5">
                   {t('serviceChapaTitle') || 'Seamless Chapa Fee Payments'}
@@ -579,8 +591,8 @@ export default function LandingPage({ defaultSection }) {
             {/* Service 4 */}
             <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 hover:-translate-y-1.5 flex flex-col justify-between">
               <div>
-                <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl font-bold mb-5 border border-blue-100">
-                  💬
+                <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5 border border-blue-100">
+                  <ChatBubbleIcon className="w-7 h-7" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mb-2.5">
                   {t('serviceCommTitle') || 'Direct Parent-Teacher Hub'}
@@ -620,8 +632,8 @@ export default function LandingPage({ defaultSection }) {
             
             {/* Address */}
             <div className="p-8 bg-slate-50 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-lg transition hover:-translate-y-1">
-              <div className="w-14 h-14 mx-auto bg-indigo-100 text-indigo-700 rounded-2xl flex items-center justify-center mb-5 text-2xl font-bold">
-                📍
+              <div className="w-14 h-14 mx-auto bg-indigo-100 text-indigo-700 rounded-2xl flex items-center justify-center mb-5">
+                <MapPinIcon className="w-7 h-7" />
               </div>
               <h3 className="font-bold text-slate-900 mb-2 text-lg">
                 {t('addressLabel') || 'Address'}
@@ -636,8 +648,8 @@ export default function LandingPage({ defaultSection }) {
               href="tel:+251911000000"
               className="p-8 bg-slate-50 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-lg transition hover:-translate-y-1 block"
             >
-              <div className="w-14 h-14 mx-auto bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mb-5 text-2xl font-bold">
-                📞
+              <div className="w-14 h-14 mx-auto bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mb-5">
+                <PhoneIcon className="w-7 h-7" />
               </div>
               <h3 className="font-bold text-slate-900 mb-2 text-lg">
                 {t('phoneLabel') || 'Phone'}
@@ -650,8 +662,8 @@ export default function LandingPage({ defaultSection }) {
               href="mailto:info@wachemoschool.edu.et"
               className="p-8 bg-slate-50 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-lg transition hover:-translate-y-1 block"
             >
-              <div className="w-14 h-14 mx-auto bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mb-5 text-2xl font-bold">
-                ✉️
+              <div className="w-14 h-14 mx-auto bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mb-5">
+                <MailIcon className="w-7 h-7" />
               </div>
               <h3 className="font-bold text-slate-900 mb-2 text-lg">
                 {t('emailLabel') || 'Email'}
