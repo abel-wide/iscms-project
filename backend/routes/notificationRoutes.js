@@ -69,18 +69,18 @@ router.put(
   markAllAsRead
 );
 
+// Clear all mine (must be before /:id)
+router.delete(
+  '/clear-all',
+  protect,
+  clearAllMine
+);
+
 // Delete one
 router.delete(
   '/:id',
   protect,
   deleteNotification
-);
-
-// Clear all mine
-router.delete(
-  '/clear-all',
-  protect,
-  clearAllMine
 );
 
 module.exports = router;

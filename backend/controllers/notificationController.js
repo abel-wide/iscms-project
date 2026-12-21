@@ -234,7 +234,7 @@ exports.markAllAsRead = async (req, res) => {
 };
 
 // ==========================================
-// 7. DELETE ONE NOTIFICATION
+// 7. DELETE ONE NOTIFICATION (Recipient only - does not affect other users)
 // DELETE /api/notifications/:id
 // ==========================================
 exports.deleteNotification = async (req, res) => {
@@ -245,17 +245,15 @@ exports.deleteNotification = async (req, res) => {
       return res.status(404).json({ message: 'Notification not found' });
     }
 
-    // Only the recipient or admin can delete
+    // Strictly allow only the recipient to remove their own notification
     const isOwner = notification.recipient.toString() === req.user._id.toString();
-    const isAdmin = req.user.role === 'admin';
-
-    if (!isOwner && !isAdmin) {
+    if (!isOwner) {
       return res.status(403).json({
         message: 'You can only delete your own notifications'
       });
     }
 
-    await notification.deleteOne();
+    await Notification.deleteOne({ _id: notification._id, recipient: req.user._id });
 
     res.json({ message: 'Notification deleted' });
   } catch (error) {
