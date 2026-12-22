@@ -430,8 +430,11 @@ exports.login = async (req, res) => {
 // POST /api/auth/google
 // ==========================================
 
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '387633284085-ab7jv3b1utg5p9420d1jn2dbm3jcvjab.apps.googleusercontent.com';
+
 async function verifyGoogleCredentials({ credential, accessToken }) {
-  const configuredClientId = process.env.GOOGLE_CLIENT_ID;
+  const configuredClientId = process.env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
 
   if (credential) {
     const { data } = await axios.get(

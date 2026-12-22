@@ -6,6 +6,9 @@ import { useLanguage } from '../context/useLanguage';
 import PasswordToggleButton from './PasswordToggleButton';
 import { GRADES, validatePassword } from '../utils/passwordValidation';
 
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '387633284085-ab7jv3b1utg5p9420d1jn2dbm3jcvjab.apps.googleusercontent.com';
+
 const ROLE_ROUTES = {
   admin: '/admin',
   teacher: '/teacher',
@@ -40,7 +43,7 @@ export default function GoogleAuthButton({ onError, onSuccessMessage }) {
 
   const handleGoogleClick = () => {
     onError?.('');
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
 
     if (!clientId) {
       onError?.(
