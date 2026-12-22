@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import API from '../../services/api';
 import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage';
+import CompactStatCard from '../../components/CompactStatCard';
 import {
   BuildingIcon,
   AcademicCapIcon,
@@ -54,40 +54,37 @@ export default function TeacherOverview() {
   const totalStudents = classes.reduce((sum, c) => sum + (c.students?.length || 0), 0);
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">{t('teacherDashboard') || 'Teacher Dashboard'}</h1>
-        <p className="text-sm text-gray-500 mt-1">
+    <div className="max-w-7xl mx-auto space-y-5">
+      <div>
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">{t('teacherDashboard') || 'Teacher Dashboard'}</h1>
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
           {t('teacherOverviewSubtitle') || 'Overview of your classes and activities'}
         </p>
       </div>
 
-      {/* Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-        <Link to="/teacher/attendance" className="block">
-          <StatCard
-            title={t('myClasses') || 'My Classes'}
-            value={classes.length}
-            color="bg-blue-500"
-            icon={<BuildingIcon className="w-6 h-6" />}
-          />
-        </Link>
-        <Link to="/teacher/grades" className="block">
-          <StatCard
-            title={t('totalStudents') || 'Total Students'}
-            value={totalStudents}
-            color="bg-green-500"
-            icon={<AcademicCapIcon className="w-6 h-6" />}
-          />
-        </Link>
-        <Link to="/teacher/announcements" className="block">
-          <StatCard
-            title={t('announcements') || 'Announcements'}
-            value={announcements.length}
-            color="bg-orange-500"
-            icon={<MegaphoneIcon className="w-6 h-6" />}
-          />
-        </Link>
+      {/* Compact 3-Column Stat Cards */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <CompactStatCard
+          to="/teacher/attendance"
+          title={t('myClasses') || 'My Classes'}
+          value={classes.length}
+          iconBg="bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
+          icon={<BuildingIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
+        />
+        <CompactStatCard
+          to="/teacher/grades"
+          title={t('totalStudents') || 'Total Students'}
+          value={totalStudents}
+          iconBg="bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white"
+          icon={<AcademicCapIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
+        />
+        <CompactStatCard
+          to="/teacher/announcements"
+          title={t('announcements') || 'Announcements'}
+          value={announcements.length}
+          iconBg="bg-orange-50 text-orange-600 group-hover:bg-orange-600 group-hover:text-white"
+          icon={<MegaphoneIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
+        />
       </div>
 
       {/* My Classes */}
@@ -148,23 +145,6 @@ export default function TeacherOverview() {
           </div>
         )}
       </section>
-    </div>
-  );
-}
-
-function StatCard({ title, value, color, icon }) {
-  return (
-    <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group">
-      <div className="flex items-center justify-between mb-4">
-        <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm text-white`}>
-          {icon}
-        </div>
-        <svg className="w-4 h-4 text-gray-300 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </div>
-      <div className="text-3xl font-bold text-gray-800 mb-1">{value ?? 0}</div>
-      <div className="text-sm text-gray-500 font-medium">{title}</div>
     </div>
   );
 }

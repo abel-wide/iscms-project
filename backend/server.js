@@ -4,6 +4,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const mongoSanitize = require('express-mongo-sanitize');
 const path = require('path'); 
+const fs = require('fs');
 const authRoutes = require('./routes/authRoutes');
 const attendanceRoutes = require('./routes/attendanceRoutes');
 const classRoutes = require('./routes/classRoutes');
@@ -95,6 +96,15 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/timetable', timetableRoutes);
 app.use('/api/exams', examRoutes);
 app.use('/api/jobs', jobRoutes);
+
+// Direct Android APK download endpoint
+app.get('/api/download-app', (req, res) => {
+  const apkPath = path.join(__dirname, 'downloads', 'wachemo-iscms.apk');
+  if (!fs.existsSync(apkPath)) {
+    return res.status(404).json({ message: 'Android APK is not available yet.' });
+  }
+  return res.download(apkPath, 'Wachemo-ISCMS.apk');
+});
 
 app.get('/', (req, res) => {
   res.json({ message: 'ISCMS Backend is running!' });

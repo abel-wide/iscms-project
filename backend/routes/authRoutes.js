@@ -4,6 +4,8 @@ const rateLimit = require('express-rate-limit'); // 👈 ተጨምሯል
 
 const {
   register,
+  verifyEmail,
+  resendVerification,
   login,
   googleAuth,
   getAllUsers,
@@ -15,7 +17,8 @@ const {
   getMyChildren,
   changePassword,
   forgotPassword,
-  resetPassword 
+  resetPassword,
+  resetPasswordWithCode
 } = require('../controllers/authController');
 
 const { protect, allow } = require('../middleware/auth');
@@ -44,12 +47,26 @@ const loginLimiter = rateLimit({
   }
 });
 
+const emailActionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: {
+    message: 'Too many requests. Please try again after 15 minutes.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
 // ==========================================
 // PUBLIC ROUTES
 // ==========================================
 
 // Register a new user
 router.post('/register', register);
+
+// Verify email address & resend verification code
+router.post('/verify-email', emailActionLimiter, verifyEmail);
+router.post('/resend-verification', emailActionLimiter, resendVerification);
 
 // Google OAuth Sign In / Sign Up
 router.post('/google', googleAuth);
@@ -58,8 +75,9 @@ router.post('/google', googleAuth);
 router.post('/login', loginLimiter, login);
 
 // Forgot & Reset Password (Public routes)
-router.post('/forgot-password', forgotPassword);
+router.post('/forgot-password', emailActionLimiter, forgotPassword);
 router.put('/reset-password/:token', resetPassword);
+router.post('/reset-password-code', emailActionLimiter, resetPasswordWithCode);
 
 // ==========================================
 // PROTECTED ROUTES (require login)

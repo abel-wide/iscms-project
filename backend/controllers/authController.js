@@ -2,8 +2,48 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
 const axios = require('axios');
+const {
+  resolveClientBaseUrl,
+  sendVerificationEmail,
+  sendPasswordResetEmail
+} = require('../utils/emailService');
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const normalizeEmail = (email) => {
+  if (typeof email !== 'string') return '';
+  const trimmed = email.trim().toLowerCase();
+  if (!trimmed) return '';
+  return trimmed.includes('@') ? trimmed : `${trimmed}@gmail.com`;
+};
+
+const hashValue = (val) =>
+  crypto.createHash('sha256').update(String(val)).digest('hex');
+
+const generateSixDigitCode = () =>
+  String(crypto.randomInt(100000, 1000000));
+
+const findUserByEmail = (email) => {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return null;
+  return User.findOne({
+    email: new RegExp(`^${escapeRegex(normalized)}$`, 'i')
+  });
+};
+
+const isAdminCreator = async (req) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+    const token = authHeader.split(' ')[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const creator = await User.findById(decoded.userId).select('role isActive');
+    return Boolean(creator && creator.isActive && (creator.role === 'admin' || creator.role === 'registrar'));
+  } catch {
+    return false;
+  }
+};
 
 // ==========================================
 // 👇 የፓስወርድ ጥንካሬ መፈተሻ
@@ -24,7 +64,8 @@ const validatePasswordStrength = (password) => {
 // ==========================================
 exports.register = async (req, res) => {
   try {
-    const { fullName, email, password, role, gradeLevel } = req.body;
+    const { fullName, email: rawEmail, password, role, gradeLevel } = req.body;
+    const email = normalizeEmail(rawEmail);
 
     if (!fullName || !email || !password || !role) {
       return res.status(400).json({
@@ -32,9 +73,9 @@ exports.register = async (req, res) => {
       });
     }
 
-    const existing = await User.findOne({ email });
-    if (existing) {
-      return res.status(400).json({ message: 'Email already in use' });
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ message: 'Please enter a valid email address' });
     }
 
     const validRoles = ['admin', 'teacher', 'student', 'parent', 'registrar', 'head'];
@@ -49,6 +90,20 @@ exports.register = async (req, res) => {
       });
     }
 
+    const adminCreating = await isAdminCreator(req);
+
+    // Public signup can only create student/teacher/parent
+    if (!adminCreating && !['student', 'teacher', 'parent'].includes(role)) {
+      return res.status(403).json({
+        message: 'Admin and Registrar accounts can only be created by administrators.'
+      });
+    }
+
+    const existing = await findUserByEmail(email);
+    if (existing && existing.isEmailVerified !== false) {
+      return res.status(400).json({ message: 'Email already in use' });
+    }
+
     // 👇 የፓስወርድ ጥንካሬ አረጋግጥ
     const passwordErrors = validatePasswordStrength(password);
     if (passwordErrors.length > 0) {
@@ -60,17 +115,101 @@ exports.register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await User.create({
-      fullName,
-      email,
-      password: hashedPassword,
-      role,
-      isActive: role === 'student' ? false : true,
-      ...(role === 'student' && { gradeLevel })
-    });
+    // Admin-created users bypass email OTP verification
+    if (adminCreating) {
+      let user;
+      if (existing) {
+        existing.fullName = fullName.trim();
+        existing.email = email;
+        existing.password = hashedPassword;
+        existing.role = role;
+        existing.gradeLevel = role === 'student' ? gradeLevel : undefined;
+        existing.isActive = true;
+        existing.isEmailVerified = true;
+        existing.emailVerificationCode = null;
+        existing.emailVerificationToken = null;
+        existing.emailVerificationExpire = null;
+        user = await existing.save();
+      } else {
+        user = await User.create({
+          fullName: fullName.trim(),
+          email,
+          password: hashedPassword,
+          role,
+          isActive: true,
+          isEmailVerified: true,
+          ...(role === 'student' && { gradeLevel })
+        });
+      }
+
+      return res.status(201).json({
+        message: 'User created successfully',
+        userId: user._id
+      });
+    }
+
+    // Public self-registration: require real email verification + keep student pending registrar approval
+    const verifyCode = generateSixDigitCode();
+    const verifyToken = crypto.randomBytes(20).toString('hex');
+    const verifyExpire = Date.now() + 30 * 60 * 1000;
+
+    let user;
+    let createdNew = false;
+
+    if (existing) {
+      existing.fullName = fullName.trim();
+      existing.email = email;
+      existing.password = hashedPassword;
+      existing.role = role;
+      existing.gradeLevel = role === 'student' ? gradeLevel : undefined;
+      existing.isActive = role === 'student' ? false : true;
+      existing.isEmailVerified = false;
+      existing.emailVerificationCode = hashValue(verifyCode);
+      existing.emailVerificationToken = hashValue(verifyToken);
+      existing.emailVerificationExpire = verifyExpire;
+      user = await existing.save();
+    } else {
+      user = await User.create({
+        fullName: fullName.trim(),
+        email,
+        password: hashedPassword,
+        role,
+        isActive: role === 'student' ? false : true,
+        isEmailVerified: false,
+        emailVerificationCode: hashValue(verifyCode),
+        emailVerificationToken: hashValue(verifyToken),
+        emailVerificationExpire: verifyExpire,
+        ...(role === 'student' && { gradeLevel })
+      });
+      createdNew = true;
+    }
+
+    const baseUrl = resolveClientBaseUrl(req);
+    const verifyUrl = `${baseUrl}/verify-email?token=${verifyToken}&email=${encodeURIComponent(email)}`;
+
+    try {
+      await sendVerificationEmail({
+        email: user.email,
+        fullName: user.fullName,
+        code: verifyCode,
+        verifyUrl
+      });
+    } catch (mailError) {
+      console.error('Verification email send failed:', mailError);
+      if (createdNew) {
+        await User.deleteOne({ _id: user._id }).catch(() => {});
+      }
+      return res.status(400).json({
+        message: 'Could not send verification email. Please check your email address and try again.'
+      });
+    }
 
     res.status(201).json({
-      message: 'User created successfully',
+      requiresVerification: true,
+      pendingApproval: !user.isActive,
+      email: user.email,
+      role: user.role,
+      message: 'Verification code sent to your email. Please verify your email to continue.',
       userId: user._id
     });
   } catch (error) {
@@ -84,12 +223,116 @@ exports.register = async (req, res) => {
 };
 
 // ==========================================
+// VERIFY EMAIL (6-digit code OR URL token)
+// POST /api/auth/verify-email
+// ==========================================
+exports.verifyEmail = async (req, res) => {
+  try {
+    const { email: rawEmail, code, token } = req.body;
+    let user = null;
+
+    if (token) {
+      user = await User.findOne({
+        emailVerificationToken: hashValue(String(token).trim()),
+        emailVerificationExpire: { $gt: Date.now() }
+      });
+    } else if (rawEmail && code) {
+      const email = normalizeEmail(rawEmail);
+      const found = await findUserByEmail(email);
+      if (
+        found &&
+        found.emailVerificationCode === hashValue(String(code).trim()) &&
+        found.emailVerificationExpire &&
+        found.emailVerificationExpire > Date.now()
+      ) {
+        user = found;
+      }
+    } else {
+      return res.status(400).json({ message: 'Email and verification code (or token) are required' });
+    }
+
+    if (!user) {
+      return res.status(400).json({ message: 'Invalid or expired verification code' });
+    }
+
+    user.isEmailVerified = true;
+    user.emailVerificationCode = null;
+    user.emailVerificationToken = null;
+    user.emailVerificationExpire = null;
+    await user.save();
+
+    res.json({
+      message: !user.isActive && user.role === 'student'
+        ? 'Email verified! Your student registration is waiting for registrar approval.'
+        : 'Email verified successfully! You can now log in.',
+      pendingApproval: !user.isActive,
+      role: user.role,
+      email: user.email
+    });
+  } catch (error) {
+    console.error('=== verifyEmail ERROR ===');
+    console.error(error.stack);
+    res.status(500).json({ message: 'Error verifying email', error: error.message });
+  }
+};
+
+// ==========================================
+// RESEND EMAIL VERIFICATION CODE
+// POST /api/auth/resend-verification
+// ==========================================
+exports.resendVerification = async (req, res) => {
+  try {
+    const email = normalizeEmail(req.body.email);
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+
+    const user = await findUserByEmail(email);
+    if (!user) {
+      return res.status(404).json({ message: 'No account found with this email' });
+    }
+
+    if (user.isEmailVerified !== false) {
+      return res.status(400).json({ message: 'This email is already verified. You can log in.' });
+    }
+
+    const verifyCode = generateSixDigitCode();
+    const verifyToken = crypto.randomBytes(20).toString('hex');
+
+    user.emailVerificationCode = hashValue(verifyCode);
+    user.emailVerificationToken = hashValue(verifyToken);
+    user.emailVerificationExpire = Date.now() + 30 * 60 * 1000;
+    await user.save();
+
+    const baseUrl = resolveClientBaseUrl(req);
+    const verifyUrl = `${baseUrl}/verify-email?token=${verifyToken}&email=${encodeURIComponent(user.email)}`;
+
+    await sendVerificationEmail({
+      email: user.email,
+      fullName: user.fullName,
+      code: verifyCode,
+      verifyUrl
+    });
+
+    res.json({
+      message: 'A new verification code has been sent to your email.',
+      email: user.email
+    });
+  } catch (error) {
+    console.error('=== resendVerification ERROR ===');
+    console.error(error.stack);
+    res.status(500).json({ message: 'Could not resend verification email', error: error.message });
+  }
+};
+
+// ==========================================
 // LOGIN
 // POST /api/auth/login
 // ==========================================
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = normalizeEmail(req.body.email);
+    const { password } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({
@@ -97,7 +340,7 @@ exports.login = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ email });
+    const user = await findUserByEmail(email);
     if (!user) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
@@ -108,15 +351,6 @@ exports.login = async (req, res) => {
       return res.status(403).json({
         message: `Account is locked. Try again in ${minutesLeft} minute(s).`
       });
-    }
-
-    if (!user.isActive) {
-      if (user.role === 'student') {
-        return res.status(403).json({
-          message: 'የተማሪነት ምዝገባዎ በሬጅስትራር እስኪጸድቅ ድረስ በመጠባበቅ ላይ ነው። እባክዎ ትንሽ ይጠብቁ። (Registration pending approval by registrar)'
-        });
-      }
-      return res.status(403).json({ message: 'Account is deactivated' });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -139,6 +373,24 @@ exports.login = async (req, res) => {
       return res.status(400).json({ 
         message: `Invalid credentials. ${5 - user.loginAttempts} attempt(s) remaining.` 
       });
+    }
+
+    // Require email verification for newly registered unverified accounts
+    if (user.isEmailVerified === false) {
+      return res.status(403).json({
+        requiresVerification: true,
+        email: user.email,
+        message: 'እባክዎ መጀመሪያ ወደ ኢሜይልዎ በተላከው ኮድ አካውንትዎን ያረጋግጡ (Verify Email)። (Please verify your email address before logging in.)'
+      });
+    }
+
+    if (!user.isActive) {
+      if (user.role === 'student') {
+        return res.status(403).json({
+          message: 'የተማሪነት ምዝገባዎ በሬጅስትራር እስኪጸድቅ ድረስ በመጠባበቅ ላይ ነው። እባክዎ ትንሽ ይጠብቁ። (Registration pending approval by registrar)'
+        });
+      }
+      return res.status(403).json({ message: 'Account is deactivated' });
     }
 
     // 👇 ስኬታማ ከሆነ ሙከራዎችን አጥፋ
@@ -177,7 +429,6 @@ exports.login = async (req, res) => {
 // GOOGLE AUTH (Sign In / Sign Up with Password)
 // POST /api/auth/google
 // ==========================================
-const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 async function verifyGoogleCredentials({ credential, accessToken }) {
   const configuredClientId = process.env.GOOGLE_CLIENT_ID;
@@ -274,6 +525,10 @@ exports.googleAuth = async (req, res) => {
       if (!existingUser.googleId) {
         existingUser.googleId = googleProfile.sub;
       }
+      existingUser.isEmailVerified = true;
+      existingUser.emailVerificationCode = null;
+      existingUser.emailVerificationToken = null;
+      existingUser.emailVerificationExpire = null;
       existingUser.loginAttempts = 0;
       existingUser.lockUntil = null;
       await existingUser.save();
@@ -332,6 +587,7 @@ exports.googleAuth = async (req, res) => {
       role,
       googleId: googleProfile.sub,
       authProvider: 'google',
+      isEmailVerified: true,
       isActive: role === 'student' ? false : true,
       ...(role === 'student' && { gradeLevel })
     });
@@ -672,70 +928,53 @@ exports.changePassword = async (req, res) => {
 };
 
 // ==========================================
-// FORGOT PASSWORD (Send Email)
+// FORGOT PASSWORD (Send Email with 6-digit code & reset link)
 // POST /api/auth/forgot-password
 // ==========================================
 exports.forgotPassword = async (req, res) => {
+  const email = normalizeEmail(req.body.email);
   try {
-    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
 
-    const user = await User.findOne({ email });
+    const user = await findUserByEmail(email);
     if (!user) {
       return res.status(404).json({ message: 'No user with that email' });
     }
 
-    // Generate a random token
     const resetToken = crypto.randomBytes(20).toString('hex');
+    const resetCode = generateSixDigitCode();
 
-    // Hash token and save to DB (expires in 15 mins)
-    user.resetPasswordToken = crypto
-      .createHash('sha256')
-      .update(resetToken)
-      .digest('hex');
+    user.resetPasswordToken = hashValue(resetToken);
+    user.resetPasswordCode = hashValue(resetCode);
     user.resetPasswordExpire = Date.now() + 15 * 60 * 1000; // 15 minutes
 
     await user.save();
 
-    // Create reset URL (points to Frontend)
-    const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
+    const baseUrl = resolveClientBaseUrl(req);
+    const resetUrl = `${baseUrl}/reset-password/${resetToken}`;
 
-    // Setup email transporter
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      }
+    await sendPasswordResetEmail({
+      email: user.email,
+      fullName: user.fullName,
+      code: resetCode,
+      resetUrl
     });
 
-    // Email content
-    const message = `
-      <h2>Password Reset Request</h2>
-      <p>You requested a password reset for your ISCMS account.</p>
-      <p>Please click the link below to reset your password:</p>
-      <a href="${resetUrl}" clicktracking="off">${resetUrl}</a>
-      <p>This link expires in 15 minutes.</p>
-      <p>If you did not request this, please ignore this email.</p>
-    `;
-
-    // Send email
-    await transporter.sendMail({
-      from: `"ISCMS Support" <${process.env.EMAIL_USER}>`,
-      to: user.email,
-      subject: 'ISCMS - Password Reset Request',
-      html: message
+    res.json({
+      message: 'Password reset code and link sent to your email',
+      email: user.email
     });
-
-    res.json({ message: 'Email sent successfully' });
   } catch (error) {
     console.error('=== forgotPassword ERROR ===');
     console.error(error.stack);
-    
-    // If email fails, reset the token fields
-    if (req.body.email) {
-      const user = await User.findOne({ email: req.body.email });
+
+    if (email) {
+      const user = await findUserByEmail(email);
       if (user) {
         user.resetPasswordToken = null;
+        user.resetPasswordCode = null;
         user.resetPasswordExpire = null;
         await user.save();
       }
@@ -746,6 +985,16 @@ exports.forgotPassword = async (req, res) => {
       error: error.message
     });
   }
+};
+
+const applyPasswordReset = async (user, password) => {
+  user.password = await bcrypt.hash(password, 10);
+  user.resetPasswordToken = null;
+  user.resetPasswordCode = null;
+  user.resetPasswordExpire = null;
+  user.loginAttempts = 0;
+  user.lockUntil = null;
+  await user.save();
 };
 
 // ==========================================
@@ -770,13 +1019,8 @@ exports.resetPassword = async (req, res) => {
       });
     }
 
-    // Hash the token from URL to match DB
-    const resetPasswordToken = crypto
-      .createHash('sha256')
-      .update(token)
-      .digest('hex');
+    const resetPasswordToken = hashValue(token);
 
-    // Find user with this token and check expiry
     const user = await User.findOne({
       resetPasswordToken,
       resetPasswordExpire: { $gt: Date.now() }
@@ -786,16 +1030,55 @@ exports.resetPassword = async (req, res) => {
       return res.status(400).json({ message: 'Invalid or expired token' });
     }
 
-    // Hash new password and save
-    user.password = await bcrypt.hash(password, 10);
-    user.resetPasswordToken = null;
-    user.resetPasswordExpire = null;
-    
-    await user.save();
+    await applyPasswordReset(user, password);
 
     res.json({ message: 'Password reset successful. You can now login.' });
   } catch (error) {
     console.error('=== resetPassword ERROR ===');
+    console.error(error.stack);
+    res.status(500).json({
+      message: 'Error resetting password',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// RESET PASSWORD WITH 6-DIGIT CODE (Web & Mobile APK)
+// POST /api/auth/reset-password-code
+// ==========================================
+exports.resetPasswordWithCode = async (req, res) => {
+  try {
+    const email = normalizeEmail(req.body.email);
+    const { code, password } = req.body;
+
+    if (!email || !code || !password) {
+      return res.status(400).json({ message: 'Email, reset code, and new password are required' });
+    }
+
+    const passwordErrors = validatePasswordStrength(password);
+    if (passwordErrors.length > 0) {
+      return res.status(400).json({
+        message: 'Password is not strong enough',
+        errors: passwordErrors
+      });
+    }
+
+    const user = await findUserByEmail(email);
+    if (
+      !user ||
+      user.resetPasswordCode !== hashValue(String(code).trim()) ||
+      !user.resetPasswordExpire ||
+      user.resetPasswordExpire <= Date.now()
+    ) {
+      return res.status(400).json({ message: 'Invalid or expired reset code' });
+    }
+
+    await applyPasswordReset(user, password);
+
+    res.json({ message: 'Password reset successful. You can now login.' });
+  } catch (error) {
+    console.error('=== resetPasswordWithCode ERROR ===');
     console.error(error.stack);
     res.status(500).json({
       message: 'Error resetting password',

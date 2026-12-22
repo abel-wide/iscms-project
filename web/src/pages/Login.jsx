@@ -5,12 +5,14 @@ import { useLanguage } from '../context/useLanguage';
 import API from '../services/api';
 import PasswordToggleButton from '../components/PasswordToggleButton';
 import GoogleAuthButton from '../components/GoogleAuthButton';
+import EmailInput, { normalizeEmailInput } from '../components/EmailInput';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -21,10 +23,14 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setUnverifiedEmail('');
     setLoading(true);
 
+    const normalizedEmail = normalizeEmailInput(email);
+    setEmail(normalizedEmail);
+
     try {
-      const res = await API.post('/auth/login', { email, password }, { timeout: 10000 });
+      const res = await API.post('/auth/login', { email: normalizedEmail, password }, { timeout: 10000 });
       
       login(res.data.user, res.data.token);
 
@@ -45,6 +51,9 @@ export default function Login() {
       } else if (err.message === 'Network Error') {
         setError(language === 'am' ? 'ሰርቨሩን ማግኘት አልተቻለም፤ እባክዎ ሰርቨሩ እየሰራ መሆኑን ያረጋግጡ።' : 'Could not reach the server. Please make sure the server is running.');
       } else {
+        if (err.response?.data?.requiresVerification) {
+          setUnverifiedEmail(err.response.data.email || normalizedEmail);
+        }
         setError(err.response?.data?.message || (language === 'am' ? 'መግባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።' : 'Login failed. Please try again.'));
       }
     } finally {
@@ -99,21 +108,17 @@ export default function Login() {
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               {t('email') || 'Email'}
             </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <EmailInput
+              value={email}
+              onChange={setEmail}
+              leadingIcon={
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-              </div>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition text-sm text-slate-800"
-                placeholder={t('enterEmail') || 'user@example.com'}
-              />
-            </div>
+              }
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition text-sm text-slate-800"
+              placeholder={language === 'am' ? 'abel12 (→ @gmail.com)' : 'abel12 (→ @gmail.com)'}
+            />
           </div>
 
           {/* Password Input */}
@@ -152,8 +157,16 @@ export default function Login() {
             </div>
           )}
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
-              {error}
+            <div className="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium space-y-2">
+              <p>{error}</p>
+              {unverifiedEmail && (
+                <Link
+                  to={`/verify-email?email=${encodeURIComponent(unverifiedEmail)}`}
+                  className="inline-block text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-lg transition"
+                >
+                  {language === 'am' ? 'ኢሜይል አሁን ያረጋግጡ →' : 'Verify Email Now →'}
+                </Link>
+              )}
             </div>
           )}
 

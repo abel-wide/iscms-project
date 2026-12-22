@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // 👈 ለመሄድ የሚያገለግል
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import CompactStatCard from '../../components/CompactStatCard';
 import {
   ChartBarIcon,
   CalendarIcon,
@@ -9,6 +10,7 @@ import {
   AlertTriangleIcon,
   DocumentTextIcon,
   MegaphoneIcon,
+  ChatBubbleIcon,
 } from '../../components/DashboardIcons';
 
 export default function ParentOverview() {
@@ -105,30 +107,30 @@ export default function ParentOverview() {
   const totalPenalty = childData.payments?.summary?.totalPenalty || 0;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-gray-800">{t('parentDashboard') || 'Parent Dashboard'}</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">{t('parentDashboard') || 'Parent Dashboard'}</h1>
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
           {t('parentOverviewSubtitle') || "Overview of your child's academic progress"}
         </p>
       </div>
 
       {/* Child Selector & Info Card */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 md:p-6 flex flex-col md:flex-row items-center gap-6">
-        <div className="w-20 h-20 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-md shrink-0">
+      <div className="bg-white rounded-2xl shadow-xs border border-slate-100 p-4 sm:p-5 flex flex-col md:flex-row items-center gap-4">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-sm shrink-0">
           {selectedChild?.fullName?.charAt(0) || '?'}
         </div>
         
         <div className="flex-1 text-center md:text-left">
-          <h2 className="text-xl font-bold text-gray-800">{selectedChild?.fullName}</h2>
-          <p className="text-sm text-gray-500">{selectedChild?.email}</p>
+          <h2 className="text-lg sm:text-xl font-bold text-gray-800">{selectedChild?.fullName}</h2>
+          <p className="text-xs sm:text-sm text-gray-500">{selectedChild?.email}</p>
           <div className="mt-2 flex flex-wrap gap-2 justify-center md:justify-start">
             <button
               onClick={() => navigate('/parent/chat')}
               className="inline-flex items-center gap-1.5 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-xl transition shadow-xs"
             >
-              <span>💬</span>
-              <span>ከመምህሩ ጋር ተወያይ (Chat)</span>
+              <ChatBubbleIcon className="w-4 h-4" />
+              <span>{t('chatWithTeacher') || 'Chat with Teacher'}</span>
             </button>
           </div>
         </div>
@@ -144,7 +146,7 @@ export default function ParentOverview() {
                 const c = children.find((k) => k._id === e.target.value);
                 setSelectedChild(c);
               }}
-              className="w-full md:w-48 px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-slate-50 font-medium text-gray-700"
+              className="w-full md:w-48 px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-slate-50 font-medium text-sm text-gray-700"
             >
               {children.map((c) => (
                 <option key={c._id} value={c._id}>{c.fullName}</option>
@@ -154,34 +156,34 @@ export default function ParentOverview() {
         )}
       </div>
 
-      {/* 👇 Stats Grid (Clickable) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
+      {/* Compact 3-Column Stats Grid */}
+      <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
+        <CompactStatCard
           title={t('overallAverage') || 'Overall Average'}
           value={`${overallAvg}%`}
-          color="bg-blue-500"
-          icon={<ChartBarIcon className="w-6 h-6" />}
+          iconBg="bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
+          icon={<ChartBarIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
           onClick={() => navigate('/parent/grades')}
         />
-        <StatCard
+        <CompactStatCard
           title={t('attendanceRate') || 'Attendance Rate'}
           value={attendanceRate}
-          color="bg-emerald-500"
-          icon={<CalendarIcon className="w-6 h-6" />}
+          iconBg="bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white"
+          icon={<CalendarIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
           onClick={() => navigate('/parent/attendance')}
         />
-        <StatCard
+        <CompactStatCard
           title={t('totalPaid') || 'Total Paid'}
-          value={`${totalPaid} Birr`}
-          color="bg-teal-500"
-          icon={<CurrencyIcon className="w-6 h-6" />}
+          value={`${totalPaid} ${t('birr') || 'Birr'}`}
+          iconBg="bg-teal-50 text-teal-600 group-hover:bg-teal-600 group-hover:text-white"
+          icon={<CurrencyIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
           onClick={() => navigate('/parent/history')}
         />
-        <StatCard
+        <CompactStatCard
           title={t('penalties') || 'Penalties'}
-          value={`${totalPenalty} Birr`}
-          color="bg-red-500"
-          icon={<AlertTriangleIcon className="w-6 h-6" />}
+          value={`${totalPenalty} ${t('birr') || 'Birr'}`}
+          iconBg="bg-red-50 text-red-600 group-hover:bg-red-600 group-hover:text-white"
+          icon={<AlertTriangleIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
           onClick={() => navigate('/parent/history')}
         />
       </div>
@@ -285,25 +287,5 @@ export default function ParentOverview() {
         </section>
       </div>
     </div>
-  );
-}
-
-// 👇 StatCard አሁን Clickable ነው
-function StatCard({ title, value, color, icon, onClick }) {
-  return (
-    <button 
-      onClick={onClick}
-      className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-left w-full group focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
-    >
-      <div className="flex items-center justify-between mb-3">
-        <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center text-2xl text-white shadow-sm group-hover:scale-110 transition-transform`}>
-          {icon}
-        </div>
-      </div>
-      <div>
-        <div className="text-3xl font-bold text-gray-800 mb-1 group-hover:text-emerald-600 transition-colors">{value ?? 0}</div>
-        <div className="text-sm font-medium text-gray-500">{title}</div>
-      </div>
-    </button>
   );
 }

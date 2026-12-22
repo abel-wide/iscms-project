@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
 export default function Payments() {
+  const { t, language } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [classes, setClasses] = useState([]);
   const [finance, setFinance] = useState(null);
@@ -111,23 +113,25 @@ export default function Payments() {
   };
 
   if (loading) {
-    return <div className="text-center py-12 text-gray-500">Loading...</div>;
+    return <div className="text-center py-12 text-gray-500">{t('loading') || 'Loading...'}</div>;
   }
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex justify-between items-center mb-6 gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Payments</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Manage payment deadlines, view collections, and track overdue students
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-800">{t('payments') || 'Payments'}</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            {language === 'am'
+              ? 'የክፍያ ጊዜ ገደቦችን ያስተዳድሩ፣ የተሰበሰበውን ክፍያ እና የዘገዩ ተማሪዎችን ይከታተሉ'
+              : 'Manage payment deadlines, view collections, and track overdue students'}
           </p>
         </div>
         <button
           onClick={() => setShowDeadlineForm(!showDeadlineForm)}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium shrink-0"
         >
-          {showDeadlineForm ? 'Cancel' : '+ Set Deadline'}
+          {showDeadlineForm ? (t('cancel') || 'Cancel') : (language === 'am' ? '+ የክፍያ ቀን መድብ' : '+ Set Deadline')}
         </button>
       </div>
 
@@ -245,27 +249,27 @@ export default function Payments() {
       )}
 
       {/* Finance Summary */}
-      <section className="mb-8">
-        <h2 className="text-lg font-bold text-gray-700 mb-3">💰 Finance Summary</h2>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <section className="mb-6">
+        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3">💰 {language === 'am' ? 'የፋይናንስ ማጠቃለያ' : 'Finance Summary'}</h2>
+        <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
           <FinanceCard
-            title="Total Collected"
-            value={`${finance?.summary?.totalPaid || 0} Birr`}
+            title={t('totalCollected') || 'Total Collected'}
+            value={`${finance?.summary?.totalPaid || 0} ${t('birr') || 'Birr'}`}
             color="emerald"
           />
           <FinanceCard
-            title="Paid"
+            title={t('paid') || 'Paid'}
             value={finance?.summary?.paidCount || 0}
             color="green"
           />
           <FinanceCard
-            title="Pending"
+            title={t('pending') || 'Pending'}
             value={finance?.summary?.pendingCount || 0}
             color="yellow"
           />
           <FinanceCard
-            title="Penalties"
-            value={`${finance?.summary?.totalPenalties || 0} Birr`}
+            title={t('penalties') || 'Penalties'}
+            value={`${finance?.summary?.totalPenalties || 0} ${t('birr') || 'Birr'}`}
             color="red"
           />
         </div>
@@ -394,9 +398,9 @@ function FinanceCard({ title, value, color }) {
   };
 
   return (
-    <div className={`bg-white rounded-lg shadow p-5 border-l-4 ${colors[color]}`}>
-      <div className="text-sm text-gray-500 mb-1">{title}</div>
-      <div className="text-2xl font-bold text-gray-800">{value ?? 0}</div>
+    <div className={`bg-white rounded-xl shadow-xs p-2.5 sm:p-4 border border-slate-100 border-l-4 ${colors[color]}`}>
+      <div className="text-[10px] sm:text-xs font-semibold text-gray-500 mb-1 leading-tight line-clamp-2">{title}</div>
+      <div className="text-base sm:text-2xl font-bold text-gray-800 truncate">{value ?? 0}</div>
     </div>
   );
 }

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/useAuth';
+import { useLanguage } from '../../context/useLanguage';
 import API from '../../services/api';
 import PasswordToggleButton from '../../components/PasswordToggleButton';
 
 export default function Settings() {
   const { user, login } = useAuth();
+  const { t, language } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
@@ -117,15 +119,15 @@ export default function Settings() {
   };
 
   if (loading) {
-    return <div className="text-center py-12 text-gray-500">Loading settings...</div>;
+    return <div className="text-center py-12 text-gray-500">{t('loading') || 'Loading settings...'}</div>;
   }
 
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Settings</h1>
+        <h1 className="text-2xl font-bold text-gray-800">{t('settings') || 'Settings'}</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Manage your account and system preferences
+          {language === 'am' ? 'የመለያዎን እና የስርዓቱን ምርጫዎች ያስተዳድሩ' : 'Manage your account and system preferences'}
         </p>
       </div>
 
@@ -146,13 +148,13 @@ export default function Settings() {
         <div className="lg:col-span-2 space-y-6">
           {/* Profile form */}
           <section className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">👤 My Profile</h2>
+            <h2 className="text-lg font-bold text-gray-800 mb-4">👤 {language === 'am' ? 'የእኔ መገለጫ' : 'My Profile'}</h2>
 
             <form onSubmit={handleProfileUpdate} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Full Name
+                    {t('fullName') || 'Full Name'}
                   </label>
                   <input
                     required
@@ -250,7 +252,7 @@ export default function Settings() {
                   disabled={saving}
                   className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white px-6 py-2 rounded-lg"
                 >
-                  {saving ? 'Saving...' : 'Save Changes'}
+                  {saving ? (t('saving') || 'Saving...') : (t('save') || 'Save Changes')}
                 </button>
               </div>
             </form>
@@ -258,28 +260,30 @@ export default function Settings() {
 
           {/* School info */}
           <section className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">🏫 School Information</h2>
+            <h2 className="text-lg font-bold text-gray-800 mb-4">🏫 {language === 'am' ? 'የትምህርት ቤት መረጃ' : 'School Information'}</h2>
             <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className="text-gray-500">School Name</dt>
+                <dt className="text-gray-500">{language === 'am' ? 'የት/ቤት ስም' : 'School Name'}</dt>
                 <dd className="font-medium text-gray-800">
-                  Wachemo Community Excellency School
+                  {t('schoolName') || 'Wachemo Community Excellency School'}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Location</dt>
+                <dt className="text-gray-500">{t('ourLocation') || 'Location'}</dt>
                 <dd className="font-medium text-gray-800">
-                  Hossana, Hadiya Zone, Ethiopia
+                  {t('addressValue') || 'Hossana, Hadiya Zone, Ethiopia'}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">System Name</dt>
+                <dt className="text-gray-500">{language === 'am' ? 'የስርዓቱ ስም' : 'System Name'}</dt>
                 <dd className="font-medium text-gray-800">
-                  Integrated School Community Management System (ISCMS)
+                  {language === 'am'
+                    ? 'የተቀናጀ የትምህርት ቤት ማህበረሰብ አስተዳደር ስርዓት (ISCMS)'
+                    : 'Integrated School Community Management System (ISCMS)'}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Academic Year</dt>
+                <dt className="text-gray-500">{t('academicYear') || 'Academic Year'}</dt>
                 <dd className="font-medium text-gray-800">2025/2026</dd>
               </div>
             </dl>
@@ -290,15 +294,15 @@ export default function Settings() {
         <div className="space-y-6">
           {/* System Status */}
           <section className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">⚙️ System Status</h2>
+            <h2 className="text-lg font-bold text-gray-800 mb-4">⚙️ {language === 'am' ? 'የስርዓት ሁኔታ' : 'System Status'}</h2>
             <ul className="space-y-2 text-sm">
               <li className="flex justify-between">
                 <span className="text-gray-600">Backend</span>
-                <span className="text-green-600 font-medium">● Online</span>
+                <span className="text-green-600 font-medium">● {language === 'am' ? 'በመስመር ላይ' : 'Online'}</span>
               </li>
               <li className="flex justify-between">
-                <span className="text-gray-600">Database</span>
-                <span className="text-green-600 font-medium">● Connected</span>
+                <span className="text-gray-600">{language === 'am' ? 'ዳታቤዝ' : 'Database'}</span>
+                <span className="text-green-600 font-medium">● {language === 'am' ? 'ተገናኝቷል' : 'Connected'}</span>
               </li>
               <li className="flex justify-between">
                 <span className="text-gray-600">API Version</span>
@@ -313,31 +317,31 @@ export default function Settings() {
 
           {/* Users summary */}
           <section className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">👥 Users Overview</h2>
+            <h2 className="text-lg font-bold text-gray-800 mb-4">👥 {language === 'am' ? 'የተጠቃሚዎች ማጠቃለያ' : 'Users Overview'}</h2>
             {stats && (
               <ul className="space-y-2 text-sm">
                 <li className="flex justify-between">
-                  <span className="text-gray-600">Total</span>
+                  <span className="text-gray-600">{t('total') || 'Total'}</span>
                   <span className="font-bold text-gray-800">{stats.total}</span>
                 </li>
                 <li className="flex justify-between">
-                  <span className="text-gray-600">Admins</span>
+                  <span className="text-gray-600">{t('admin') || 'Admins'}</span>
                   <span className="text-purple-600 font-medium">{stats.admins}</span>
                 </li>
                 <li className="flex justify-between">
-                  <span className="text-gray-600">Teachers</span>
+                  <span className="text-gray-600">{t('teachers') || 'Teachers'}</span>
                   <span className="text-blue-600 font-medium">{stats.teachers}</span>
                 </li>
                 <li className="flex justify-between">
-                  <span className="text-gray-600">Students</span>
+                  <span className="text-gray-600">{t('students') || 'Students'}</span>
                   <span className="text-green-600 font-medium">{stats.students}</span>
                 </li>
                 <li className="flex justify-between">
-                  <span className="text-gray-600">Parents</span>
+                  <span className="text-gray-600">{t('parents') || 'Parents'}</span>
                   <span className="text-orange-600 font-medium">{stats.parents}</span>
                 </li>
                 <li className="flex justify-between">
-                  <span className="text-gray-600">Registrars</span>
+                  <span className="text-gray-600">{t('registrar') || 'Registrars'}</span>
                   <span className="text-indigo-600 font-medium">{stats.registrars}</span>
                 </li>
               </ul>
@@ -346,20 +350,20 @@ export default function Settings() {
 
           {/* Danger zone */}
           <section className="bg-red-50 rounded-lg shadow p-6 border border-red-200">
-            <h2 className="text-lg font-bold text-red-800 mb-2">⚠️ Danger Zone</h2>
+            <h2 className="text-lg font-bold text-red-800 mb-2">⚠️ {language === 'am' ? 'የጥንቃቄ ክልል' : 'Danger Zone'}</h2>
             <p className="text-sm text-red-700 mb-4">
-              Actions here cannot be undone. Only use if you're sure.
+              {language === 'am' ? 'እዚህ ያሉ እርምጃዎች ሊመለሱ አይችሉም።' : "Actions here cannot be undone. Only use if you're sure."}
             </p>
             <button
               onClick={() => {
-                if (window.confirm('Logout from all devices? You will need to login again.')) {
+                if (window.confirm(language === 'am' ? 'ከሁሉም መሳሪያዎች ይውጡ?' : 'Logout from all devices? You will need to login again.')) {
                   localStorage.clear();
                   window.location.href = '/login';
                 }
               }}
               className="w-full text-sm bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg"
             >
-              Logout from all devices
+              {language === 'am' ? 'ከሁሉም መሳሪያዎች ውጣ' : 'Logout from all devices'}
             </button>
           </section>
         </div>

@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 import { ChartBarIcon } from '../../components/DashboardIcons';
 
 export default function HeadReports() {
+  const { t } = useLanguage();
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState('');
   const [marks, setMarks] = useState([]);
@@ -61,29 +63,29 @@ export default function HeadReports() {
           <span className="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
             <ChartBarIcon className="w-5 h-5" />
           </span>
-          <span>All Reports</span>
+          <span>{t('allReports') || 'All Reports'}</span>
         </h2>
-        <p className="text-sm text-gray-500 mt-1">Academic performance, attendance, and school finance overview</p>
+        <p className="text-sm text-gray-500 mt-1">{t('reportsSubtitle') || 'Academic performance, attendance, and school finance overview'}</p>
       </div>
 
       {/* School Finance Snapshot */}
       {finance?.summary && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
-            <p className="text-xs text-gray-500">Total Collected</p>
-            <p className="text-xl font-bold text-emerald-600 mt-1">{finance.summary.totalPaid || 0} Birr</p>
+            <p className="text-xs text-gray-500">{t('totalCollected') || 'Total Collected'}</p>
+            <p className="text-xl font-bold text-emerald-600 mt-1">{finance.summary.totalPaid || 0} {t('birr') || 'Birr'}</p>
           </div>
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
-            <p className="text-xs text-gray-500">Paid Payments</p>
+            <p className="text-xs text-gray-500">{t('paidPayments') || 'Paid Payments'}</p>
             <p className="text-xl font-bold text-green-600 mt-1">{finance.summary.paidCount || 0}</p>
           </div>
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
-            <p className="text-xs text-gray-500">Pending Payments</p>
+            <p className="text-xs text-gray-500">{t('pendingPayments') || 'Pending Payments'}</p>
             <p className="text-xl font-bold text-amber-600 mt-1">{finance.summary.pendingCount || 0}</p>
           </div>
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
-            <p className="text-xs text-gray-500">Total Penalties</p>
-            <p className="text-xl font-bold text-red-600 mt-1">{finance.summary.totalPenalties || 0} Birr</p>
+            <p className="text-xs text-gray-500">{t('totalPenalties') || 'Total Penalties'}</p>
+            <p className="text-xl font-bold text-red-600 mt-1">{finance.summary.totalPenalties || 0} {t('birr') || 'Birr'}</p>
           </div>
         </div>
       )}
@@ -95,7 +97,7 @@ export default function HeadReports() {
           onChange={e => setSelectedClass(e.target.value)}
           className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-purple-400 outline-none bg-white"
         >
-          <option value="">Select a class</option>
+          <option value="">{t('selectClass') || 'Select a class'}</option>
           {Array.isArray(classes) && classes.map(c => (
             <option key={c._id} value={c._id}>{c.name || c.className} {c.section} ({c.academicYear})</option>
           ))}
@@ -105,7 +107,7 @@ export default function HeadReports() {
           disabled={!selectedClass || loading}
           className="bg-purple-600 text-white px-6 py-2 rounded-xl text-sm font-medium hover:bg-purple-700 transition disabled:opacity-50"
         >
-          {loading ? 'Loading...' : 'Load Report'}
+          {loading ? (t('loading') || 'Loading...') : (t('loadReport') || 'Load Report')}
         </button>
       </div>
 
@@ -116,26 +118,26 @@ export default function HeadReports() {
       {/* Class Attendance Summary */}
       {attendanceSummary && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <h3 className="font-semibold text-gray-800 mb-3">📅 Class Attendance Summary</h3>
+          <h3 className="font-semibold text-gray-800 mb-3">📅 {t('classAttendanceSummary') || 'Class Attendance Summary'}</h3>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
             <div className="p-3 bg-slate-50 rounded-xl">
-              <p className="text-xs text-gray-500">Total</p>
+              <p className="text-xs text-gray-500">{t('total') || 'Total'}</p>
               <p className="text-lg font-bold text-slate-800">{attendanceSummary.total}</p>
             </div>
             <div className="p-3 bg-emerald-50 rounded-xl">
-              <p className="text-xs text-emerald-600">Present</p>
+              <p className="text-xs text-emerald-600">{t('present') || 'Present'}</p>
               <p className="text-lg font-bold text-emerald-700">{attendanceSummary.present}</p>
             </div>
             <div className="p-3 bg-red-50 rounded-xl">
-              <p className="text-xs text-red-600">Absent</p>
+              <p className="text-xs text-red-600">{t('absent') || 'Absent'}</p>
               <p className="text-lg font-bold text-red-700">{attendanceSummary.absent}</p>
             </div>
             <div className="p-3 bg-amber-50 rounded-xl">
-              <p className="text-xs text-amber-600">Late</p>
+              <p className="text-xs text-amber-600">{t('late') || 'Late'}</p>
               <p className="text-lg font-bold text-amber-700">{attendanceSummary.late}</p>
             </div>
             <div className="p-3 bg-purple-50 rounded-xl">
-              <p className="text-xs text-purple-600">Rate</p>
+              <p className="text-xs text-purple-600">{t('rate') || 'Rate'}</p>
               <p className="text-lg font-bold text-purple-700">{attendanceSummary.attendanceRate}</p>
             </div>
           </div>
@@ -145,7 +147,7 @@ export default function HeadReports() {
       {/* Grade Results */}
       {Object.keys(bySubject).length === 0 && !loading && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">
-          Select a class and click "Load Report" to view grades and attendance.
+          {t('selectClassToLoad') || 'Select a class and click "Load Report" to view grades and attendance.'}
         </div>
       )}
 

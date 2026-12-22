@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
 export default function MyNotifications() {
+  const { t, language } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -61,7 +63,7 @@ export default function MyNotifications() {
   };
 
   const deleteNotification = async (id) => {
-    if (!window.confirm('Delete this notification?')) return;
+    if (!window.confirm(language === 'am' ? 'ይህን ማሳወቂያ መሰረዝ ይፈልጋሉ?' : 'Delete this notification?')) return;
     try {
       await API.delete(`/notifications/${id}`);
       refresh();
@@ -72,7 +74,7 @@ export default function MyNotifications() {
 
   if (loading) {
     return (
-      <div className="text-center py-12 text-gray-500">Loading notifications...</div>
+      <div className="text-center py-12 text-gray-500">{t('loading') || 'Loading notifications...'}</div>
     );
   }
 
@@ -80,9 +82,11 @@ export default function MyNotifications() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Notifications</h1>
+          <h1 className="text-2xl font-bold text-gray-800">{t('notifications') || 'Notifications'}</h1>
           <p className="text-sm text-gray-500 mt-1">
-            {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!'}
+            {unreadCount > 0
+              ? (language === 'am' ? `${unreadCount} ያልተነበበ` : `${unreadCount} unread`)
+              : (language === 'am' ? 'ሁሉም ተነበዋል!' : 'All caught up!')}
           </p>
         </div>
         {unreadCount > 0 && (
@@ -90,14 +94,14 @@ export default function MyNotifications() {
             onClick={markAllAsRead}
             className="text-sm bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg"
           >
-            Mark all as read
+            {t('markAllRead') || 'Mark all as read'}
           </button>
         )}
       </div>
 
       {notifications.length === 0 ? (
         <div className="bg-gray-50 rounded-lg p-6 text-center text-gray-500">
-          No notifications.
+          {t('noNotifications') || 'No notifications.'}
         </div>
       ) : (
         <div className="space-y-3">
@@ -116,7 +120,7 @@ export default function MyNotifications() {
                       onClick={() => markAsRead(n._id)}
                       className="text-xs text-blue-600 hover:underline"
                     >
-                      Mark read
+                      {language === 'am' ? 'ተነቧል' : 'Mark read'}
                     </button>
                   )}
                   <button

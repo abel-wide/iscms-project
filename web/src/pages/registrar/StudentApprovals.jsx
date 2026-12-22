@@ -196,7 +196,7 @@ export default function StudentApprovals() {
                     <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
                       {activeTab === 'pending'
                         ? (t('noPendingStudents') || 'No pending students to approve.')
-                        : 'No approved students found.'}
+                        : (t('noApprovedStudents') || 'No approved students found.')}
                     </td>
                   </tr>
                 ) : (
@@ -225,13 +225,13 @@ export default function StudentApprovals() {
                         {s.parent ? (
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-medium text-emerald-800 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100">
-                              👨‍👦 {s.parent.fullName || s.parent.email || 'Linked'}
+                              👨‍👦 {s.parent.fullName || s.parent.email || t('linked') || 'Linked'}
                             </span>
                             <button
                               onClick={() => handleOpenLinkParent(s)}
                               className="text-xs text-blue-600 hover:underline"
                             >
-                              Edit
+                              {t('edit') || 'Edit'}
                             </button>
                           </div>
                         ) : (

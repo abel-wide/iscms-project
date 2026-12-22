@@ -123,7 +123,7 @@ export default function HeadDashboard() {
           </div>
         </header>
 
-        <div className="p-6 md:p-8 flex-1 overflow-auto">
+        <div className="p-3 sm:p-5 md:p-7 flex-1 overflow-auto min-w-0">
           <Outlet />
         </div>
       </main>

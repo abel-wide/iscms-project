@@ -4,6 +4,7 @@ import API from '../services/api';
 import { useLanguage } from '../context/useLanguage';
 import PasswordToggleButton from '../components/PasswordToggleButton';
 import GoogleAuthButton from '../components/GoogleAuthButton';
+import EmailInput, { normalizeEmailInput } from '../components/EmailInput';
 import { GRADES, validatePassword } from '../utils/passwordValidation';
 
 export default function Signup() {
@@ -56,15 +57,28 @@ export default function Signup() {
     }
 
     setLoading(true);
+    const normalizedEmail = normalizeEmailInput(form.email);
+    setForm((prev) => ({ ...prev, email: normalizedEmail }));
 
     try {
-      await API.post('/auth/register', {
+      const res = await API.post('/auth/register', {
         fullName: form.fullName,
-        email: form.email,
+        email: normalizedEmail,
         password: form.password,
         role: form.role,
         gradeLevel: form.role === 'student' ? form.gradeLevel : undefined
       });
+
+      if (res.data?.requiresVerification) {
+        navigate(`/verify-email?email=${encodeURIComponent(res.data.email || normalizedEmail)}`, {
+          state: {
+            email: res.data.email || normalizedEmail,
+            pendingApproval: Boolean(res.data.pendingApproval),
+            justRegistered: true
+          }
+        });
+        return;
+      }
 
       setMessage({
         type: 'success',
@@ -177,12 +191,10 @@ export default function Signup() {
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               {t('email') || 'Email'}
             </label>
-            <input
-              type="email"
-              required
+            <EmailInput
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="you@example.com"
+              onChange={(val) => setForm({ ...form, email: val })}
+              placeholder={language === 'am' ? 'abel12 (→ abel12@gmail.com)' : 'abel12 (→ abel12@gmail.com)'}
               className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm transition"
             />
           </div>

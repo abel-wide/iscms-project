@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 import { MegaphoneIcon } from '../../components/DashboardIcons';
 
 export default function HeadAnnouncements() {
+  const { t } = useLanguage();
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ title: '', message: '', audience: 'all' });
@@ -46,12 +48,12 @@ export default function HeadAnnouncements() {
         <span className="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
           <MegaphoneIcon className="w-5 h-5" />
         </span>
-        <span>Announcements</span>
+        <span>{t('announcements') || 'Announcements'}</span>
       </h2>
 
       {/* New Announcement Form */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-6">
-        <h3 className="font-semibold text-gray-700 mb-4">Send New Announcement</h3>
+        <h3 className="font-semibold text-gray-700 mb-4">{t('sendNewAnnouncement') || 'Send New Announcement'}</h3>
         {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-sm mb-3">{error}</div>}
         {success && <div className="bg-green-50 border border-green-200 text-green-700 px-3 py-2 rounded-xl text-sm mb-3">{success}</div>}
         <form onSubmit={handleSend} className="space-y-3">
@@ -61,7 +63,7 @@ export default function HeadAnnouncements() {
             value={form.title}
             onChange={e => setForm({ ...form, title: e.target.value })}
             className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-purple-400 outline-none"
-            placeholder="Announcement title..."
+            placeholder={t('announcementTitlePlaceholder') || 'Announcement title...'}
           />
           <textarea
             required
@@ -69,7 +71,7 @@ export default function HeadAnnouncements() {
             value={form.message}
             onChange={e => setForm({ ...form, message: e.target.value })}
             className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-purple-400 outline-none resize-none"
-            placeholder="Announcement message..."
+            placeholder={t('announcementMessagePlaceholder') || 'Announcement message...'}
           />
           <div className="flex items-center gap-3">
             <select
@@ -77,18 +79,18 @@ export default function HeadAnnouncements() {
               onChange={e => setForm({ ...form, audience: e.target.value })}
               className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-purple-400 outline-none bg-white"
             >
-              <option value="all">All Users</option>
-              <option value="teachers">Teachers Only</option>
-              <option value="students">Students Only</option>
-              <option value="parents">Parents Only</option>
-              <option value="staff">Staff Only</option>
+              <option value="all">{t('allUsersAudience') || 'All Users'}</option>
+              <option value="teachers">{t('teachersOnly') || 'Teachers Only'}</option>
+              <option value="students">{t('studentsOnly') || 'Students Only'}</option>
+              <option value="parents">{t('parentsOnly') || 'Parents Only'}</option>
+              <option value="staff">{t('staffOnly') || 'Staff Only'}</option>
             </select>
             <button
               type="submit"
               disabled={sending}
               className="bg-purple-600 text-white px-6 py-2 rounded-xl text-sm font-medium hover:bg-purple-700 transition disabled:opacity-50"
             >
-              {sending ? 'Sending...' : '📤 Send'}
+              {sending ? (t('sending') || 'Sending...') : `📤 ${t('send') || 'Send'}`}
             </button>
           </div>
         </form>
@@ -97,10 +99,10 @@ export default function HeadAnnouncements() {
       {/* Announcement List */}
       <div className="space-y-3">
         {loading ? (
-          <div className="text-center py-8 text-gray-400">Loading...</div>
+          <div className="text-center py-8 text-gray-400">{t('loading') || 'Loading...'}</div>
         ) : announcements.length === 0 ? (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center text-gray-400">
-            No announcements yet.
+            {t('noAnnouncements') || 'No announcements yet.'}
           </div>
         ) : (
           announcements.map(a => (

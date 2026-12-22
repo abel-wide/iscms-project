@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage'; // 👈 ተጨምሯል
+import EmailInput, { normalizeEmailInput } from '../../components/EmailInput';
 
 export default function ManageUsers() {
   const [users, setUsers] = useState([]);
@@ -13,7 +14,7 @@ export default function ManageUsers() {
   // 👇 ንቁ የሆነውን ሮል ለመከታተል (Default: student)
   const [activeTab, setActiveTab] = useState('student');
 
-  const { t } = useLanguage(); // 👈 ተጨምሯል
+  const { t, language } = useLanguage(); // 👈 ተጨምሯል
 
   const [form, setForm] = useState({
     fullName: '',
@@ -118,16 +119,23 @@ export default function ManageUsers() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage(null);
+    const normalizedEmail = normalizeEmailInput(form.email);
 
     try {
       if (editingUser) {
-        const updateData = { ...form };
+        const updateData = { ...form, email: normalizedEmail };
         if (!updateData.password) delete updateData.password;
         await API.put(`/auth/users/${editingUser._id}`, updateData);
-        setMessage({ type: 'success', text: 'User updated successfully' });
+        setMessage({
+          type: 'success',
+          text: language === 'am' ? 'ተጠቃሚው በተሳካ ሁኔታ ተስተካክሏል' : 'User updated successfully'
+        });
       } else {
-        await API.post('/auth/register', form);
-        setMessage({ type: 'success', text: 'User created successfully' });
+        await API.post('/auth/register', { ...form, email: normalizedEmail });
+        setMessage({
+          type: 'success',
+          text: language === 'am' ? 'ተጠቃሚው በተሳካ ሁኔታ ተፈጥሯል' : 'User created successfully'
+        });
       }
 
       setShowForm(false);
@@ -184,13 +192,13 @@ export default function ManageUsers() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">{t('manageUsers')}</h1>
-          <p className="text-sm text-slate-500">ተጠቃሚዎችን በሮል መሰረት እዚህ ማስተዳደር ይችላሉ።</p>
+          <p className="text-sm text-slate-500">{t('manageUsersSubtitle') || 'Manage users by role.'}</p>
         </div>
         <button
           onClick={openCreateForm}
           className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition"
         >
-          + አዲስ ተጠቃሚ ጨምር
+          + {t('addNewUser') || 'Add New User'}
         </button>
       </div>
 
@@ -204,7 +212,7 @@ export default function ManageUsers() {
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          🎓 Students
+          🎓 {t('students') || 'Students'}
         </button>
         <button
           onClick={() => setActiveTab('teacher')}
@@ -214,7 +222,7 @@ export default function ManageUsers() {
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          👩‍🏫 Teachers
+          👩‍🏫 {t('teachers') || 'Teachers'}
         </button>
         <button
           onClick={() => setActiveTab('parent')}
@@ -224,7 +232,7 @@ export default function ManageUsers() {
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          👨‍👩‍👧 Parents
+          👨‍👩‍👧 {t('parents') || 'Parents'}
         </button>
         <button
           onClick={() => setActiveTab('registrar')}
@@ -234,7 +242,7 @@ export default function ManageUsers() {
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          📝 Registrar
+          📝 {t('registrar') || 'Registrar'}
         </button>
         <button
           onClick={() => setActiveTab('head')}
@@ -244,7 +252,7 @@ export default function ManageUsers() {
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          👑 Department Head
+          👑 {t('departmentHead') || 'Department Head'}
         </button>
         <button
           onClick={() => setActiveTab('admin')}
@@ -254,7 +262,7 @@ export default function ManageUsers() {
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          🛡️ Admin
+          🛡️ {t('admin') || 'Admin'}
         </button>
       </div>
 
@@ -302,7 +310,7 @@ export default function ManageUsers() {
                 {filtered.length === 0 ? (
                   <tr>
                     <td colSpan={activeTab === 'student' ? "6" : "5"} className="px-4 py-8 text-center text-gray-500">
-                      በዚህ ምድብ ውስጥ ምንም ተጠቃሚ አልተገኘም።
+                      {t('noUsersInRole') || 'No users found in this category.'}
                     </td>
                   </tr>
                 ) : (
@@ -329,20 +337,20 @@ export default function ManageUsers() {
                       </td>
                       <td className="px-4 py-3 text-sm whitespace-nowrap">{u.email}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <RoleBadge role={u.role} />
+                        <RoleBadge role={u.role} t={t} />
                       </td>
                       {activeTab === 'student' && (
                         <td className="px-4 py-3 text-sm whitespace-nowrap">
                           {u.parent ? (
                             <div className="flex items-center gap-1.5">
                               <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md font-medium">
-                                👨‍👦 {u.parent.fullName || u.parent.email || 'Linked'}
+                                👨‍👦 {u.parent.fullName || u.parent.email || t('linked') || 'Linked'}
                               </span>
                               <button
                                 onClick={() => handleOpenLinkParent(u)}
                                 className="text-xs text-blue-600 hover:underline"
                               >
-                                Edit
+                                {t('edit') || 'Edit'}
                               </button>
                             </div>
                           ) : (
@@ -367,19 +375,19 @@ export default function ManageUsers() {
                           onClick={() => openEditForm(u)}
                           className="text-blue-600 hover:underline mr-3"
                         >
-                          Edit
+                          {t('edit') || 'Edit'}
                         </button>
                         <button
                           onClick={() => handleToggleActive(u)}
                           className="text-amber-600 hover:underline mr-3"
                         >
-                          {u.isActive ? 'Deactivate' : 'Activate'}
+                          {u.isActive ? (t('deactivate') || 'Deactivate') : (t('activate') || 'Activate')}
                         </button>
                         <button
                           onClick={() => handleDelete(u)}
                           className="text-red-600 hover:underline"
                         >
-                          Delete
+                          {t('delete') || 'Delete'}
                         </button>
                       </td>
                     </tr>
@@ -397,7 +405,7 @@ export default function ManageUsers() {
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold text-gray-800">
-                {editingUser ? 'ተጠቃሚ አስተካክል' : 'አዲስ ተጠቃሚ ፍጠር'}
+                {editingUser ? (t('editUser') || 'Edit User') : (t('createNewUser') || 'Create New User')}
               </h2>
               <button
                 onClick={() => setShowForm(false)}
@@ -421,11 +429,10 @@ export default function ManageUsers() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{t('email')}</label>
-                <input
-                  required
-                  type="email"
+                <EmailInput
                   value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  onChange={(val) => setForm({ ...form, email: val })}
+                  placeholder="abel12 (→ @gmail.com)"
                   className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                 />
               </div>
@@ -559,7 +566,7 @@ export default function ManageUsers() {
 }
 
 // 👇 የሮል ባጅ (Role Badge)
-function RoleBadge({ role }) {
+function RoleBadge({ role, t }) {
   const colors = {
     admin: 'bg-purple-100 text-purple-800',
     teacher: 'bg-blue-100 text-blue-800',
@@ -570,12 +577,12 @@ function RoleBadge({ role }) {
   };
 
   const labels = {
-    admin: 'Admin',
-    teacher: 'Teacher',
-    student: 'Student',
-    parent: 'Parent',
-    registrar: 'Registrar',
-    head: 'Head'
+    admin: t ? (t('admin') || 'Admin') : 'Admin',
+    teacher: t ? (t('teacher') || 'Teacher') : 'Teacher',
+    student: t ? (t('student') || 'Student') : 'Student',
+    parent: t ? (t('parents') || 'Parent') : 'Parent',
+    registrar: t ? (t('registrar') || 'Registrar') : 'Registrar',
+    head: t ? (t('headRole') || 'Head') : 'Head'
   };
 
   return (

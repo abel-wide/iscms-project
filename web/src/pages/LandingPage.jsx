@@ -338,6 +338,22 @@ export default function LandingPage({ defaultSection }) {
                 : 'Integrated School Community Management System for students, teachers, and parents within Wachemo University Campus.'}
             </p>
 
+            {/* Mobile App Download Button (Web Browser Only) */}
+            <div className="mt-5 pl-1">
+              <a
+                href={`${(import.meta.env.VITE_API_URL || 'https://iscms-backend.onrender.com/api').replace(/\/api$/, '')}/api/download-app`}
+                download="Wachemo-ISCMS.apk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/95 hover:bg-white text-indigo-800 border border-indigo-200 rounded-xl font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition"
+              >
+                <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                </svg>
+                <span>{t('downloadAndroidApp') || 'Download Android App'}</span>
+              </a>
+            </div>
+
           </div>
 
           {/* Bottom Right Call-to-Action Button (matching the [ 🏠 View Properties > ] button from screenshot) */}
@@ -712,6 +728,18 @@ export default function LandingPage({ defaultSection }) {
               <ul className="space-y-2.5 text-sm text-slate-400">
                 <li><Link to="/login" className="hover:text-amber-400 transition">{language === 'am' ? 'ይግቡ' : 'Log In'}</Link></li>
                 <li><Link to="/signup" className="hover:text-amber-400 transition">{language === 'am' ? 'ይመዝገቡ' : 'Sign up'}</Link></li>
+                <li>
+                  <a
+                    href={`${(import.meta.env.VITE_API_URL || 'https://iscms-backend.onrender.com/api').replace(/\/api$/, '')}/api/download-app`}
+                    download="Wachemo-ISCMS.apk"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-amber-400 transition inline-flex items-center gap-1.5"
+                  >
+                    <span>📱</span>
+                    <span>{t('downloadAndroidApp') || 'Download Android App'}</span>
+                  </a>
+                </li>
                 <li>
                   <button onClick={toggleLanguage} className="hover:text-amber-400 transition">
                     🌐 {language === 'am' ? 'Switch to English' : 'ወደ አማርኛ ቀይር'}

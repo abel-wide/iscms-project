@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import API from '../../services/api';
 import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage';
+import CompactStatCard from '../../components/CompactStatCard';
 import {
   ChartBarIcon,
   BookOpenIcon,
@@ -55,57 +55,57 @@ export default function StudentOverview() {
   const attendanceRate = attendance?.summary?.attendanceRate || '0%';
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-5">
       {/* Student Profile Summary */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col md:flex-row items-center gap-6">
-        <div className="w-20 h-20 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-md shrink-0">
+      <div className="bg-white rounded-2xl shadow-xs border border-slate-100 p-4 sm:p-5 flex flex-col md:flex-row items-center gap-4">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-sm shrink-0">
           {user?.name?.charAt(0) || 'S'}
         </div>
         <div className="text-center md:text-left flex-1">
-          <h1 className="text-2xl font-bold text-gray-800">{user?.name || 'Student'}</h1>
-          <p className="text-sm text-gray-500">{user?.email}</p>
-          <div className="flex flex-wrap gap-2 mt-3 justify-center md:justify-start">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-sm font-semibold border border-indigo-100">
-              <AcademicCapIcon className="w-4 h-4" />
-              <span>{user?.gradeLevel || 'Not Assigned'}</span>
+          <h1 className="text-lg sm:text-xl font-bold text-gray-800">{user?.name || t('student') || 'Student'}</h1>
+          <p className="text-xs sm:text-sm text-gray-500">{user?.email}</p>
+          <div className="flex flex-wrap gap-2 mt-2 justify-center md:justify-start">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold border border-indigo-100">
+              <AcademicCapIcon className="w-3.5 h-3.5" />
+              <span>{user?.gradeLevel || t('notAssigned') || 'Not Assigned'}</span>
             </span>
-            <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-sm font-semibold border border-emerald-100">
+            <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-semibold border border-emerald-100">
               {t('student') || 'Student'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
+      {/* Compact 3-Column Stats */}
+      <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
+        <CompactStatCard
           to="/student/grades"
           title={t('overallAverage') || 'Overall Average'}
           value={`${overallAverage}%`}
-          subValue={`${t('total') || 'Total'}: ${totalMarks} / ${subjectSummary.length * 100}`}
-          color="bg-blue-500"
-          icon={<ChartBarIcon className="w-6 h-6" />}
+          subValue={`${t('total') || 'Total'}: ${totalMarks}/${subjectSummary.length * 100}`}
+          iconBg="bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
+          icon={<ChartBarIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
         />
-        <StatCard
+        <CompactStatCard
           to="/student/resources"
           title={t('subjects') || 'Subjects'}
           value={subjectSummary.length}
-          color="bg-purple-500"
-          icon={<BookOpenIcon className="w-6 h-6" />}
+          iconBg="bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white"
+          icon={<BookOpenIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
         />
-        <StatCard
+        <CompactStatCard
           to="/student/attendance"
           title={t('attendance') || 'Attendance'}
           value={attendanceRate}
-          color="bg-emerald-500"
-          icon={<CalendarIcon className="w-6 h-6" />}
+          iconBg="bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white"
+          icon={<CalendarIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
         />
-        <StatCard
+        <CompactStatCard
           to="/student/notifications"
           title={t('announcements') || 'Announcements'}
           value={announcements.length}
-          color="bg-orange-500"
-          icon={<MegaphoneIcon className="w-6 h-6" />}
+          iconBg="bg-orange-50 text-orange-600 group-hover:bg-orange-600 group-hover:text-white"
+          icon={<MegaphoneIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
         />
       </div>
 
@@ -198,28 +198,5 @@ export default function StudentOverview() {
         )}
       </section>
     </div>
-  );
-}
-
-function StatCard({ to, title, value, subValue, color, icon }) {
-  return (
-    <Link
-      to={to}
-      className="bg-white rounded-xl shadow-sm border border-slate-100 p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 block group"
-    >
-      <div className="flex items-center justify-between mb-3">
-        <div className={`w-11 h-11 ${color} rounded-xl flex items-center justify-center text-white shadow-sm group-hover:scale-110 transition-transform`}>
-          {icon}
-        </div>
-        <svg className="w-4 h-4 text-gray-300 group-hover:text-indigo-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </div>
-      <div className="text-2xl font-bold text-gray-800">{value ?? 0}</div>
-      <div className="text-sm text-gray-500 font-medium mt-1">{title}</div>
-      {subValue && (
-        <div className="text-xs text-gray-400 mt-2 font-medium border-t pt-2 border-gray-100">{subValue}</div>
-      )}
-    </Link>
   );
 }

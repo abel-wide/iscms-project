@@ -143,7 +143,7 @@ export default function AdminDashboard() {
           </div>
         </header>
         
-        <div className="p-4 sm:p-6 md:p-8 flex-1 overflow-auto min-w-0">
+        <div className="p-3 sm:p-5 md:p-7 flex-1 overflow-auto min-w-0">
           <Outlet />
         </div>
       </main>
