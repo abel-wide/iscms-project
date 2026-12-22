@@ -4,6 +4,13 @@ import { useAuth } from '../context/useAuth';
 import ChangePasswordModal from '../components/ChangePasswordModal';
 import { useLanguage } from '../context/useLanguage';
 import NotificationBell from '../components/NotificationBell';
+import {
+  HomeIcon,
+  CheckCircleIcon,
+  DocumentTextIcon,
+  CalendarIcon,
+  ChartBarIcon,
+} from '../components/DashboardIcons';
 
 export default function RegistrarDashboard() {
   const { user, logout } = useAuth();
@@ -49,19 +56,19 @@ export default function RegistrarDashboard() {
         <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-2">
           <p className="px-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">{t('mainMenu') || 'Main Menu'}</p>
           
-          <SidebarLink to="/registrar" icon="📊" active={location.pathname === '/registrar'} onClick={() => setIsMobileMenuOpen(false)}>
+          <SidebarLink to="/registrar" icon={<HomeIcon className="w-5 h-5" />} active={location.pathname === '/registrar'} onClick={() => setIsMobileMenuOpen(false)}>
             {t('dashboard')}
           </SidebarLink>
-          <SidebarLink to="/registrar/approvals" icon="✅" active={location.pathname === '/registrar/approvals'} onClick={() => setIsMobileMenuOpen(false)}>
+          <SidebarLink to="/registrar/approvals" icon={<CheckCircleIcon className="w-5 h-5" />} active={location.pathname === '/registrar/approvals'} onClick={() => setIsMobileMenuOpen(false)}>
             {t('studentApprovals') || 'Student Approvals'}
           </SidebarLink>
-          <SidebarLink to="/registrar/rules" icon="📜" active={location.pathname === '/registrar/rules'} onClick={() => setIsMobileMenuOpen(false)}>
+          <SidebarLink to="/registrar/rules" icon={<DocumentTextIcon className="w-5 h-5" />} active={location.pathname === '/registrar/rules'} onClick={() => setIsMobileMenuOpen(false)}>
             {t('academicRules') || 'Academic Rules'}
           </SidebarLink>
-          <SidebarLink to="/registrar/timetable" icon="🗓️" active={location.pathname === '/registrar/timetable'} onClick={() => setIsMobileMenuOpen(false)}>
+          <SidebarLink to="/registrar/timetable" icon={<CalendarIcon className="w-5 h-5" />} active={location.pathname === '/registrar/timetable'} onClick={() => setIsMobileMenuOpen(false)}>
             {t('timetable') || 'Timetable'}
           </SidebarLink>
-          <SidebarLink to="/registrar/reports" icon="📈" active={location.pathname === '/registrar/reports'} onClick={() => setIsMobileMenuOpen(false)}>
+          <SidebarLink to="/registrar/reports" icon={<ChartBarIcon className="w-5 h-5" />} active={location.pathname === '/registrar/reports'} onClick={() => setIsMobileMenuOpen(false)}>
             {t('reports')}
           </SidebarLink>
         </nav>
@@ -133,7 +140,7 @@ export default function RegistrarDashboard() {
 function SidebarLink({ to, icon, children, active, onClick }) {
   return (
     <Link to={to} onClick={onClick} className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${active ? 'bg-blue-50 text-blue-700 shadow-sm border border-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'}`}>
-      <span className="text-lg">{icon}</span>
+      <div className={`transition-colors ${active ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'}`}>{icon}</div>
       <span>{children}</span>
       {active && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-blue-600"></div>}
     </Link>

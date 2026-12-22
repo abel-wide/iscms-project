@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import { ClockIcon, CheckCircleIcon, UsersIcon } from '../../components/DashboardIcons';
 
 export default function StudentApprovals() {
   const { t } = useLanguage();
@@ -134,7 +135,8 @@ export default function StudentApprovals() {
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
-          <span>⏳ {t('pendingApprovals') || 'Pending Approvals'}</span>
+          <ClockIcon className="w-4 h-4 shrink-0" />
+          <span>{t('pendingApprovals') || 'Pending Approvals'}</span>
           <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
             pendingStudents.length > 0 ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600'
           }`}>
@@ -150,7 +152,8 @@ export default function StudentApprovals() {
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
-          <span>✅ {t('approvedStudents') || 'Active / Approved Students'}</span>
+          <CheckCircleIcon className="w-4 h-4 shrink-0" />
+          <span>{t('approvedStudents') || 'Active / Approved Students'}</span>
           <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-800">
             {approvedStudents.length}
           </span>
@@ -224,8 +227,9 @@ export default function StudentApprovals() {
                       <td className="px-6 py-4 text-sm">
                         {s.parent ? (
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-medium text-emerald-800 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100">
-                              👨‍👦 {s.parent.fullName || s.parent.email || t('linked') || 'Linked'}
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-800 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100">
+                              <UsersIcon className="w-3.5 h-3.5" />
+                              <span>{s.parent.fullName || s.parent.email || t('linked') || 'Linked'}</span>
                             </span>
                             <button
                               onClick={() => handleOpenLinkParent(s)}

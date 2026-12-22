@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage'; // 👈 ተጨምሯል
 import EmailInput, { normalizeEmailInput } from '../../components/EmailInput';
+import {
+  AcademicCapIcon,
+  UserGroupIcon,
+  UsersIcon,
+  ClipboardEditIcon,
+  AwardIcon,
+  ShieldCheckIcon,
+} from '../../components/DashboardIcons';
 
 export default function ManageUsers() {
   const [users, setUsers] = useState([]);
@@ -206,63 +214,69 @@ export default function ManageUsers() {
       <div className="flex space-x-2 border-b border-slate-200 mb-6 always-scrollbar-x pb-2">
         <button
           onClick={() => setActiveTab('student')}
-          className={`px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
             activeTab === 'student' 
               ? 'bg-indigo-50 text-indigo-700 border-b-2 border-indigo-600' 
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          🎓 {t('students') || 'Students'}
+          <AcademicCapIcon className="w-4 h-4 shrink-0" />
+          <span>{t('students') || 'Students'}</span>
         </button>
         <button
           onClick={() => setActiveTab('teacher')}
-          className={`px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
             activeTab === 'teacher' 
               ? 'bg-purple-50 text-purple-700 border-b-2 border-purple-600' 
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          👩‍🏫 {t('teachers') || 'Teachers'}
+          <UserGroupIcon className="w-4 h-4 shrink-0" />
+          <span>{t('teachers') || 'Teachers'}</span>
         </button>
         <button
           onClick={() => setActiveTab('parent')}
-          className={`px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
             activeTab === 'parent' 
               ? 'bg-amber-50 text-amber-700 border-b-2 border-amber-600' 
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          👨‍👩‍👧 {t('parents') || 'Parents'}
+          <UsersIcon className="w-4 h-4 shrink-0" />
+          <span>{t('parents') || 'Parents'}</span>
         </button>
         <button
           onClick={() => setActiveTab('registrar')}
-          className={`px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
             activeTab === 'registrar' 
               ? 'bg-teal-50 text-teal-700 border-b-2 border-teal-600' 
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          📝 {t('registrar') || 'Registrar'}
+          <ClipboardEditIcon className="w-4 h-4 shrink-0" />
+          <span>{t('registrar') || 'Registrar'}</span>
         </button>
         <button
           onClick={() => setActiveTab('head')}
-          className={`px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
             activeTab === 'head' 
               ? 'bg-rose-50 text-rose-700 border-b-2 border-rose-600' 
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          👑 {t('departmentHead') || 'Department Head'}
+          <AwardIcon className="w-4 h-4 shrink-0" />
+          <span>{t('departmentHead') || 'Department Head'}</span>
         </button>
         <button
           onClick={() => setActiveTab('admin')}
-          className={`px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-t-lg font-medium transition-colors whitespace-nowrap ${
             activeTab === 'admin' 
               ? 'bg-slate-100 text-slate-800 border-b-2 border-slate-700' 
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          🛡️ {t('admin') || 'Admin'}
+          <ShieldCheckIcon className="w-4 h-4 shrink-0" />
+          <span>{t('admin') || 'Admin'}</span>
         </button>
       </div>
 
@@ -343,8 +357,9 @@ export default function ManageUsers() {
                         <td className="px-4 py-3 text-sm whitespace-nowrap">
                           {u.parent ? (
                             <div className="flex items-center gap-1.5">
-                              <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md font-medium">
-                                👨‍👦 {u.parent.fullName || u.parent.email || t('linked') || 'Linked'}
+                              <span className="inline-flex items-center gap-1 text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md font-medium">
+                                <UsersIcon className="w-3.5 h-3.5" />
+                                <span>{u.parent.fullName || u.parent.email || t('linked') || 'Linked'}</span>
                               </span>
                               <button
                                 onClick={() => handleOpenLinkParent(u)}
