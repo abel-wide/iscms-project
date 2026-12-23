@@ -265,7 +265,7 @@ export default function ManageUsers() {
           }`}
         >
           <AwardIcon className="w-4 h-4 shrink-0" />
-          <span>{t('departmentHead') || 'Department Head'}</span>
+          <span>{t('departmentHead') || 'School Principal'}</span>
         </button>
         <button
           onClick={() => setActiveTab('admin')}
@@ -476,7 +476,7 @@ export default function ManageUsers() {
                   <option value="teacher"> መምህር (Teacher)</option>
                   <option value="parent"> ወላጅ (Parent)</option>
                   <option value="registrar"> ሬጅስትራር (Registrar)</option>
-                  <option value="head"> የትምህርት ክፍል ኃላፊ (Department Head)</option>
+                  <option value="head"> የት/ቤት ርእሰ መምህር (School Principal)</option>
                   <option value="admin"> አድሚን (Admin)</option>
                 </select>
               </div>

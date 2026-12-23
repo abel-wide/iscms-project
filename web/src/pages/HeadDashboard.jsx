@@ -39,7 +39,7 @@ export default function HeadDashboard() {
               />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-800 tracking-tight">{t('headPortal') || 'Head Portal'}</h2>
+              <h2 className="text-base font-bold text-slate-800 tracking-tight">{t('headPortal') || 'Principal Portal'}</h2>
             </div>
             <button onClick={() => setIsMobileMenuOpen(false)} className="md:hidden ml-auto text-slate-400 hover:text-slate-600">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -51,7 +51,7 @@ export default function HeadDashboard() {
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-1">
-          <p className="px-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">{t('headMenu') || 'Head Menu'}</p>
+          <p className="px-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">{t('headMenu') || 'Principal Menu'}</p>
 
           <SidebarLink to="/head" icon={<OverviewIcon />} active={location.pathname === '/head'} onClick={() => setIsMobileMenuOpen(false)}>
             {t('overview') || 'Overview'}
@@ -102,7 +102,7 @@ export default function HeadDashboard() {
               </svg>
             </button>
             <div>
-              <h1 className="text-xl font-bold text-slate-800">{t('headDashboard') || 'Head Dashboard'}</h1>
+              <h1 className="text-xl font-bold text-slate-800">{t('headDashboard') || 'Principal Dashboard'}</h1>
               <p className="text-sm text-slate-500 hidden sm:block">{t('welcomeBack') || 'Welcome'}, {user?.name || user?.fullName}</p>
             </div>
           </div>

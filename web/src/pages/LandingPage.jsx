@@ -752,7 +752,7 @@ export default function LandingPage({ defaultSection }) {
 
           <div className="border-t border-slate-900 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
             <p>© {new Date().getFullYear()} Wachemo University Community Excellency School. {t('allRightsReserved') || 'All rights reserved.'}</p>
-            <p className="text-slate-500">ISCMS v2.0 • Modern School Management System</p>
+            <p className="text-slate-500">ISCMS • {t('modernSchoolManagementSystem') || 'Modern School Management System'}</p>
           </div>
 
         </div>

@@ -100,13 +100,13 @@ const translations = {
 
     // Portal Titles & Menus
     mainMenu: "Main Menu",
-    headMenu: "Head Menu",
+    headMenu: "Principal Menu",
     teacherPortal: "Teacher Portal",
     studentPortal: "Student Portal",
     parentPortal: "Parent Portal",
     adminPortal: "Admin Portal",
     registrarPortal: "Registrar Portal",
-    headPortal: "Head Portal",
+    headPortal: "Principal Portal",
 
     // Navigation & Features
     teachingSchedule: "Teaching Schedule",
@@ -151,7 +151,7 @@ const translations = {
     studentDashboard: "Student Dashboard",
     parentDashboard: "Parent Dashboard",
     adminDashboard: "Admin Dashboard",
-    headDashboard: "Head Dashboard",
+    headDashboard: "Principal Dashboard",
     registrarDashboard: "Registrar Dashboard",
     welcomeBack: "Welcome back",
 
@@ -499,11 +499,11 @@ const translations = {
     announcementTitlePlaceholder: "Announcement title...",
     announcementMessagePlaceholder: "Announcement message...",
     chatWithTeacher: "Chat with Teacher",
-    departmentHead: "Department Head",
+    departmentHead: "School Principal",
     parents: "Parents",
     registrar: "Registrar",
     admin: "Admin",
-    headRole: "Head",
+    headRole: "Principal",
     edit: "Edit",
     activate: "Activate",
     linked: "Linked",
@@ -627,13 +627,13 @@ const translations = {
 
     // Portal Titles & Menus
     mainMenu: "ዋና ማውጫ",
-    headMenu: "የኃላፊ ማውጫ",
+    headMenu: "የርእሰ መምህር ማውጫ",
     teacherPortal: "የመምህራን ፖርታል",
     studentPortal: "የተማሪዎች ፖርታል",
     parentPortal: "የወላጆች ፖርታል",
     adminPortal: "የአድሚን ፖርታል",
     registrarPortal: "የሬጅስትራር ፖርታል",
-    headPortal: "የት/ቤት ኃላፊ ፖርታል",
+    headPortal: "የርእሰ መምህር ፖርታል",
 
     // Navigation & Features
     teachingSchedule: "የማስተማሪያ መርሃ-ግብር",
@@ -678,7 +678,7 @@ const translations = {
     studentDashboard: "የተማሪ ዳሽቦርድ",
     parentDashboard: "የወላጅ ዳሽቦርድ",
     adminDashboard: "የአድሚን ዳሽቦርድ",
-    headDashboard: "የት/ቤት ኃላፊ ዳሽቦርድ",
+    headDashboard: "የርእሰ መምህር ዳሽቦርድ",
     registrarDashboard: "የሬጅስትራር ዳሽቦርድ",
     welcomeBack: "እንኳን ደህና መጡ",
 
@@ -1028,11 +1028,11 @@ const translations = {
     announcementTitlePlaceholder: "የማስታወቂያ ርዕስ...",
     announcementMessagePlaceholder: "የማስታወቂያ መልእክት...",
     chatWithTeacher: "ከመምህሩ ጋር ተወያይ",
-    departmentHead: "የትምህርት ክፍል ኃላፊ",
+    departmentHead: "የት/ቤት ርእሰ መምህር",
     parents: "ወላጆች",
     registrar: "ሬጅስትራር",
     admin: "አድሚን",
-    headRole: "ኃላፊ",
+    headRole: "ርእሰ መምህር",
     edit: "አስተካክል",
     activate: "አንቃ",
     linked: "ተገናኝቷል",
