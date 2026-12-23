@@ -410,9 +410,13 @@ exports.login = async (req, res) => {
       user: {
         id: user._id,
         name: user.fullName,
+        fullName: user.fullName,
         email: user.email,
         role: user.role,
-        gradeLevel: user.gradeLevel
+        gradeLevel: user.gradeLevel,
+        phone: user.phone || '',
+        subject: user.subject || '',
+        address: user.address || ''
       }
     });
   } catch (error) {
@@ -789,6 +793,114 @@ exports.getMe = async (req, res) => {
     console.error(error.stack);
     res.status(500).json({
       message: 'Error fetching profile',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// UPDATE CURRENT USER OWN PROFILE & ACCOUNT
+// PUT /api/auth/me
+// ==========================================
+exports.updateMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const {
+      fullName,
+      email: rawEmail,
+      phone,
+      address,
+      subject,
+      gradeLevel,
+      currentPassword,
+      newPassword
+    } = req.body;
+
+    if (fullName !== undefined) {
+      const trimmedName = String(fullName).trim();
+      if (!trimmedName) {
+        return res.status(400).json({ message: 'Full name cannot be empty' });
+      }
+      user.fullName = trimmedName;
+    }
+
+    if (rawEmail !== undefined) {
+      const email = normalizeEmail(rawEmail);
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ message: 'Please enter a valid email address' });
+      }
+
+      if (email !== user.email.toLowerCase()) {
+        const duplicate = await User.findOne({
+          _id: { $ne: user._id },
+          email: new RegExp(`^${escapeRegex(email)}$`, 'i')
+        });
+        if (duplicate) {
+          return res.status(400).json({ message: 'Email already in use by another account' });
+        }
+        user.email = email;
+      }
+    }
+
+    if (phone !== undefined) user.phone = String(phone).trim();
+    if (address !== undefined) user.address = String(address).trim();
+    if (subject !== undefined && user.role === 'teacher') {
+      user.subject = String(subject).trim();
+    }
+    if (gradeLevel !== undefined && user.role === 'student') {
+      const validGrades = ['KG', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'];
+      if (!validGrades.includes(gradeLevel)) {
+        return res.status(400).json({ message: 'Invalid grade level' });
+      }
+      user.gradeLevel = gradeLevel;
+    }
+
+    if (newPassword) {
+      if (!currentPassword) {
+        return res.status(400).json({
+          message: 'Current password is required to set a new password'
+        });
+      }
+      const isMatch = await bcrypt.compare(currentPassword, user.password);
+      if (!isMatch) {
+        return res.status(400).json({ message: 'Current password is incorrect' });
+      }
+      const passwordErrors = validatePasswordStrength(newPassword);
+      if (passwordErrors.length > 0) {
+        return res.status(400).json({
+          message: passwordErrors.join(', '),
+          errors: passwordErrors
+        });
+      }
+      user.password = await bcrypt.hash(newPassword, 10);
+    }
+
+    await user.save();
+
+    res.json({
+      message: 'Account updated successfully',
+      user: {
+        id: user._id,
+        name: user.fullName,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+        gradeLevel: user.gradeLevel,
+        phone: user.phone || '',
+        subject: user.subject || '',
+        address: user.address || ''
+      }
+    });
+  } catch (error) {
+    console.error('=== updateMe ERROR ===');
+    console.error(error.stack);
+    res.status(500).json({
+      message: 'Error updating account',
       error: error.message
     });
   }

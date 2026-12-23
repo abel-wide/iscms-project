@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth';
 import ChangePasswordModal from '../components/ChangePasswordModal';
 import { useLanguage } from '../context/useLanguage'; 
 import NotificationBell from '../components/NotificationBell';
+import { UserCircleIcon } from '../components/DashboardIcons';
 
 export default function TeacherDashboard() {
   const { user, logout } = useAuth();
@@ -75,18 +76,25 @@ export default function TeacherDashboard() {
           <SidebarLink to="/teacher/chat" icon={<ChatIcon />} active={location.pathname === '/teacher/chat'} onClick={() => setIsMobileMenuOpen(false)}>
             {t('directChat') || 'Direct Chat'}
           </SidebarLink>
+          <SidebarLink to="/teacher/account" icon={<UserCircleIcon className="w-5 h-5" />} active={location.pathname === '/teacher/account'} onClick={() => setIsMobileMenuOpen(false)}>
+            {t('myAccount') || 'My Account'}
+          </SidebarLink>
         </nav>
 
         <div className="p-4 border-t border-slate-100">
-          <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold">
+          <Link
+            to="/teacher/account"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="bg-slate-50 hover:bg-emerald-50/70 rounded-xl p-4 flex items-center gap-3 mb-4 transition border border-transparent hover:border-emerald-100"
+          >
+            <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold shrink-0">
               {user?.name?.charAt(0) || 'T'}
             </div>
             <div className="overflow-hidden">
               <p className="text-sm font-semibold text-slate-800 truncate">{user?.name}</p>
               <p className="text-xs text-slate-500 truncate">{user?.email}</p>
             </div>
-          </div>
+          </Link>
           <div className="flex gap-2">
             <button
               onClick={() => setShowPasswordModal(true)}

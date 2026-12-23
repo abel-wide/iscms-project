@@ -13,6 +13,7 @@ const {
   updateUser,
   deleteUser,
   getMe,
+  updateMe,
   linkParent,
   getMyChildren,
   changePassword,
@@ -83,8 +84,9 @@ router.post('/reset-password-code', emailActionLimiter, resetPasswordWithCode);
 // PROTECTED ROUTES (require login)
 // ==========================================
 
-// Get current user profile
+// Get & update current user profile (any logged-in user)
 router.get('/me', protect, getMe);
+router.put('/me', protect, updateMe);
 
 // Change own password (any logged-in user)
 router.put('/change-password', protect, changePassword);

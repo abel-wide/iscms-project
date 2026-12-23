@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth';
 import ChangePasswordModal from '../components/ChangePasswordModal';
 import { useLanguage } from '../context/useLanguage';
 import NotificationBell from '../components/NotificationBell'; // 👈 ተጨምሯል
+import { UserCircleIcon } from '../components/DashboardIcons';
 
 export default function ParentDashboard() {
   const { user, logout } = useAuth();
@@ -68,18 +69,25 @@ export default function ParentDashboard() {
           <SidebarLink to="/parent/chat" icon={<ChatIcon />} active={location.pathname === '/parent/chat'} onClick={() => setIsMobileMenuOpen(false)}>
             {t('directChat') || 'Direct Chat'}
           </SidebarLink>
+          <SidebarLink to="/parent/account" icon={<UserCircleIcon className="w-5 h-5" />} active={location.pathname === '/parent/account'} onClick={() => setIsMobileMenuOpen(false)}>
+            {t('myAccount') || 'My Account'}
+          </SidebarLink>
         </nav>
 
         <div className="p-4 border-t border-slate-100">
-          <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold">
+          <Link
+            to="/parent/account"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="bg-slate-50 hover:bg-purple-50/70 rounded-xl p-4 flex items-center gap-3 mb-4 transition border border-transparent hover:border-purple-100"
+          >
+            <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold shrink-0">
               {user?.name?.charAt(0) || 'P'}
             </div>
             <div className="overflow-hidden">
               <p className="text-sm font-semibold text-slate-800 truncate">{user?.name}</p>
               <p className="text-xs text-slate-500 truncate">{user?.email}</p>
             </div>
-          </div>
+          </Link>
           <div className="flex gap-2">
             <button onClick={() => setShowPasswordModal(true)} className="flex-1 text-xs bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 py-2 rounded-lg transition font-medium">
               {t('password') || 'Password'}

@@ -62,6 +62,7 @@ import HeadTeacherPerformance from './pages/head/HeadTeacherPerformance';
 import HeadAnnouncements from './pages/head/HeadAnnouncements';
 import AdminJobPostings from './pages/admin/AdminJobPostings';
 import JobBoard from './pages/JobBoard';
+import AccountSettings from './pages/AccountSettings';
 import { useMobileApp } from './hooks/useMobileApp';
 
 function MobileAppHandler() {
@@ -106,6 +107,7 @@ export default function App() {
             <Route path="notifications" element={<MyNotifications />} />
             <Route path="chat" element={<ChatHub title="School Communication Hub" />} />
             <Route path="jobs" element={<AdminJobPostings />} />
+            <Route path="account" element={<AccountSettings />} />
           </Route>
 
           {/* Teacher routes */}
@@ -128,6 +130,7 @@ export default function App() {
             <Route path="exams/:id/results" element={<ExamResults />} />
             <Route path="notifications" element={<MyNotifications />} />
             <Route path="chat" element={<ChatHub title="Teacher-Parent Communication Hub" />} />
+            <Route path="account" element={<AccountSettings />} />
           </Route>
 
           {/* Student routes */}
@@ -147,6 +150,7 @@ export default function App() {
             <Route path="exams" element={<StudentExamList />} />
             <Route path="exams/:id" element={<OnlineExam />} />
             <Route path="notifications" element={<MyNotifications />} />
+            <Route path="account" element={<AccountSettings />} />
           </Route>
 
           {/* Registrar routes */}
@@ -165,6 +169,7 @@ export default function App() {
             <Route path="timetable" element={<TimetableManagement />} />
             <Route path="notifications" element={<MyNotifications />} />
             <Route path="users" element={<StudentApprovals />} />
+            <Route path="account" element={<AccountSettings />} />
           </Route>
 
           {/* Parent routes */}
@@ -184,6 +189,7 @@ export default function App() {
             <Route path="timetable" element={<ChildTimetable />} />
             <Route path="notifications" element={<MyNotifications />} />
             <Route path="chat" element={<ChatHub title="Parent-Teacher Communication Hub" />} />
+            <Route path="account" element={<AccountSettings />} />
           </Route>
           
           {/* Payment Callback Route */}
@@ -208,6 +214,7 @@ export default function App() {
             <Route path="teachers" element={<HeadTeacherPerformance />} />
             <Route path="announcements" element={<HeadAnnouncements />} />
             <Route path="notifications" element={<MyNotifications />} />
+            <Route path="account" element={<AccountSettings />} />
           </Route>
 
           <Route path="/" element={<LandingPage />} />

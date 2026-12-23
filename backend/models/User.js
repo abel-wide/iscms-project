@@ -48,6 +48,9 @@ const userSchema = new mongoose.Schema({
     enum: ['KG', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'],
     required: function() { return this.role === 'student'; } 
   },
+  phone: { type: String, default: '' },
+  subject: { type: String, default: '' },
+  address: { type: String, default: '' },
   isActive: { type: Boolean, default: true },
   googleId: { type: String, default: null },
   authProvider: {

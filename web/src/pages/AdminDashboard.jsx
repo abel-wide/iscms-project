@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import ChangePasswordModal from '../components/ChangePasswordModal';
 import { useLanguage } from '../context/useLanguage';
-import NotificationBell from '../components/NotificationBell'; 
+import NotificationBell from '../components/NotificationBell';
+import { UserCircleIcon } from '../components/DashboardIcons';
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
@@ -71,8 +72,11 @@ export default function AdminDashboard() {
             {t('announcements')}
           </SidebarLink>
 
-          <div className="pt-6 mt-6 border-t border-slate-100">
+          <div className="pt-6 mt-6 border-t border-slate-100 space-y-2">
             <p className="px-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">{t('settings') || 'Settings'}</p>
+            <SidebarLink to="/admin/account" icon={<UserCircleIcon className="w-5 h-5" />} active={location.pathname === '/admin/account'} onClick={() => setIsMobileMenuOpen(false)}>
+              {t('myAccount') || 'My Account'}
+            </SidebarLink>
             <SidebarLink to="/admin/settings" icon={<SettingsIcon />} active={location.pathname === '/admin/settings'} onClick={() => setIsMobileMenuOpen(false)}>
               {t('settings')}
             </SidebarLink>
@@ -80,15 +84,19 @@ export default function AdminDashboard() {
         </nav>
 
         <div className="p-4 border-t border-slate-100">
-          <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">
+          <Link
+            to="/admin/account"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="bg-slate-50 hover:bg-indigo-50/70 rounded-xl p-4 flex items-center gap-3 mb-4 transition border border-transparent hover:border-indigo-100"
+          >
+            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold shrink-0">
               {user?.name?.charAt(0) || 'A'}
             </div>
             <div className="overflow-hidden">
               <p className="text-sm font-semibold text-slate-800 truncate">{user?.name}</p>
               <p className="text-xs text-slate-500 truncate">{user?.email}</p>
             </div>
-          </div>
+          </Link>
           <div className="flex gap-2">
             <button
               onClick={() => setShowPasswordModal(true)}
@@ -198,9 +206,6 @@ function PaymentsIcon() {
 }
 function AnnouncementsIcon() {
   return <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>;
-}
-function JobsIcon() {
-  return <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>;
 }
 function SettingsIcon() {
   return <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>;

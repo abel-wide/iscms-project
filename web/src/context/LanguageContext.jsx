@@ -527,6 +527,11 @@ const translations = {
     noTimetableGenerated: "No timetable has been generated for this class yet.",
     selectClassAndView: "Select a class and click \"View Timetable\".",
     allUsers: "All",
+    myAccount: "My Account",
+    myAccountSubtitle: "Update your name, email, phone, and password",
+    personalInfo: "Personal Information",
+    leavePasswordBlank: "Leave blank if you do not want to change your current password.",
+    saveChanges: "Save Changes",
     or: "Or",
   },
   am: {
@@ -1056,6 +1061,11 @@ const translations = {
     noTimetableGenerated: "ለዚህ ክፍል እስካሁን የክፍለ ጊዜ ሰሌዳ አልተዘጋጀም።",
     selectClassAndView: "ክፍል ይምረጡ እና 'ሰሌዳ አሳይ' የሚለውን ይጫኑ።",
     allUsers: "ሁሉም",
+    myAccount: "የእኔ መለያ",
+    myAccountSubtitle: "ስምዎን፣ ኢሜይልዎን፣ ስልክዎን እና የይለፍ ቃልዎን ያስተካክሉ",
+    personalInfo: "የግል መረጃ",
+    leavePasswordBlank: "የይለፍ ቃልዎን መቀየር ካልፈለጉ ባዶ ይተውት።",
+    saveChanges: "ለውጦችን አስቀምጥ",
     or: "ወይም",
   }
 };

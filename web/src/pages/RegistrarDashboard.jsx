@@ -10,6 +10,7 @@ import {
   DocumentTextIcon,
   CalendarIcon,
   ChartBarIcon,
+  UserCircleIcon,
 } from '../components/DashboardIcons';
 
 export default function RegistrarDashboard() {
@@ -71,18 +72,25 @@ export default function RegistrarDashboard() {
           <SidebarLink to="/registrar/reports" icon={<ChartBarIcon className="w-5 h-5" />} active={location.pathname === '/registrar/reports'} onClick={() => setIsMobileMenuOpen(false)}>
             {t('reports')}
           </SidebarLink>
+          <SidebarLink to="/registrar/account" icon={<UserCircleIcon className="w-5 h-5" />} active={location.pathname === '/registrar/account'} onClick={() => setIsMobileMenuOpen(false)}>
+            {t('myAccount') || 'My Account'}
+          </SidebarLink>
         </nav>
 
         <div className="p-4 border-t border-slate-100">
-          <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+          <Link
+            to="/registrar/account"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="bg-slate-50 hover:bg-blue-50/70 rounded-xl p-4 flex items-center gap-3 mb-4 transition border border-transparent hover:border-blue-100"
+          >
+            <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold shrink-0">
               {user?.name?.charAt(0) || 'R'}
             </div>
             <div className="overflow-hidden">
               <p className="text-sm font-semibold text-slate-800 truncate">{user?.name}</p>
               <p className="text-xs text-slate-500 truncate">{user?.email}</p>
             </div>
-          </div>
+          </Link>
           <div className="flex gap-2">
             <button onClick={() => setShowPasswordModal(true)} className="flex-1 text-xs bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 py-2 rounded-lg transition font-medium">
               {t('password')}
