@@ -99,13 +99,13 @@ app.use('/api/jobs', jobRoutes);
 
 // Direct Android APK download endpoint
 app.get('/api/download-app', (req, res) => {
-  const apkPath = path.join(__dirname, 'downloads', 'ISCMS.app.apk');
-  const fallbackPath = path.join(__dirname, 'downloads', 'wachemo-iscms.apk');
+  const apkPath = path.join(__dirname, 'downloads', 'ISCMS.apk');
+  const fallbackPath = path.join(__dirname, 'downloads', 'ISCMS.app.apk');
   const fileToSend = fs.existsSync(apkPath) ? apkPath : fallbackPath;
   if (!fs.existsSync(fileToSend)) {
     return res.status(404).json({ message: 'Android APK is not available yet.' });
   }
-  return res.download(fileToSend, 'ISCMS.app.apk');
+  return res.download(fileToSend, 'ISCMS.apk');
 });
 
 app.get('/', (req, res) => {
