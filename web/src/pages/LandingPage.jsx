@@ -342,7 +342,7 @@ export default function LandingPage({ defaultSection }) {
             <div className="mt-5 pl-1">
               <a
                 href={`${(import.meta.env.VITE_API_URL || 'https://iscms-backend.onrender.com/api').replace(/\/api$/, '')}/api/download-app`}
-                download="Wachemo-ISCMS.apk"
+                download="ISCMS.app.apk"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/95 hover:bg-white text-indigo-800 border border-indigo-200 rounded-xl font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition"
@@ -731,7 +731,7 @@ export default function LandingPage({ defaultSection }) {
                 <li>
                   <a
                     href={`${(import.meta.env.VITE_API_URL || 'https://iscms-backend.onrender.com/api').replace(/\/api$/, '')}/api/download-app`}
-                    download="Wachemo-ISCMS.apk"
+                    download="ISCMS.app.apk"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-amber-400 transition inline-flex items-center gap-1.5"
