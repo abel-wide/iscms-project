@@ -2,6 +2,10 @@ const express = require('express');
 const router = express.Router();
 const {
   setDeadline,
+  getPaymentPeriods,
+  closeDeadline,
+  getSchoolRules,
+  publishSchoolRules,
   getDeadline,
   checkPaymentStatus,
   initiatePayment,
@@ -15,6 +19,35 @@ const {
   sendPaymentReminders
 } = require('../controllers/paymentController');
 const { protect, allow } = require('../middleware/auth');
+
+// School Rules & Monthly Payment Policy (Admin + Parent + Student + Head)
+router.get(
+  '/school-rules',
+  protect,
+  getSchoolRules
+);
+
+router.post(
+  '/school-rules/publish',
+  protect,
+  allow('admin', 'registrar'),
+  publishSchoolRules
+);
+
+// Admin/Registrar: list active/closed payment periods & close period
+router.get(
+  '/periods',
+  protect,
+  allow('admin', 'registrar', 'head'),
+  getPaymentPeriods
+);
+
+router.put(
+  '/deadline/:id/close',
+  protect,
+  allow('admin', 'registrar'),
+  closeDeadline
+);
 
 // Admin/Registrar/Head: get all payment records
 router.get(

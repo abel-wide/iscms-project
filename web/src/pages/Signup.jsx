@@ -14,6 +14,7 @@ export default function Signup() {
   const [form, setForm] = useState({
     fullName: '',
     email: '',
+    phone: '',
     password: '',
     confirmPassword: '',
     role: 'student',
@@ -33,6 +34,26 @@ export default function Signup() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage(null);
+
+    const trimmedName = form.fullName.trim();
+    if (trimmedName.length < 2 || !/[a-zA-Z\u1200-\u137F]{2,}/.test(trimmedName)) {
+      setMessage({
+        type: 'error',
+        text: language === 'am' ? 'እባክዎ ትክክለኛ ሙሉ ስም ያስገቡ (ቢያንስ 2 ፊደላት)' : 'Please enter a valid full name (at least 2 letters)'
+      });
+      return;
+    }
+
+    if (form.phone.trim()) {
+      const cleanedPhone = form.phone.trim().replace(/[\s-]/g, '');
+      if (!/^(\+?[1-9]\d{7,14}|0[79]\d{8})$/.test(cleanedPhone)) {
+        setMessage({
+          type: 'error',
+          text: language === 'am' ? 'እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ (ለምሳሌ 0912345678)' : 'Please enter a valid phone number (e.g. 0912345678)'
+        });
+        return;
+      }
+    }
 
     if (form.password !== form.confirmPassword) {
       setMessage({
@@ -62,8 +83,9 @@ export default function Signup() {
 
     try {
       const res = await API.post('/auth/register', {
-        fullName: form.fullName,
+        fullName: trimmedName,
         email: normalizedEmail,
+        phone: form.phone.trim() || undefined,
         password: form.password,
         role: form.role,
         gradeLevel: form.role === 'student' ? form.gradeLevel : undefined
@@ -194,7 +216,21 @@ export default function Signup() {
             <EmailInput
               value={form.email}
               onChange={(val) => setForm({ ...form, email: val })}
-              placeholder={language === 'am' ? 'abel12 (→ abel12@gmail.com)' : 'abel12 (→ abel12@gmail.com)'}
+              placeholder="abel12 (→ abel12@gmail.com)"
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm transition"
+            />
+          </div>
+
+          {/* Phone (optional) */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              {language === 'am' ? 'ስልክ ቁጥር (አማራጭ)' : 'Phone Number (Optional)'}
+            </label>
+            <input
+              type="tel"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="0912345678"
               className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm transition"
             />
           </div>
@@ -210,11 +246,12 @@ export default function Signup() {
               className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm transition"
             >
               <option value="student">{language === 'am' ? 'ተማሪ' : 'Student'}</option>
-              <option value="teacher">{language === 'am' ? 'መምህር' : 'Teacher'}</option>
               <option value="parent">{language === 'am' ? 'ወላጅ' : 'Parent'}</option>
             </select>
             <p className="text-[11px] text-slate-500 mt-1">
-              {language === 'am' ? 'የአስተዳዳሪ እና ሬጅስትራር መለያዎች በአድሚን ብቻ ይፈጠራሉ።' : 'Admin and Registrar accounts are created by administrators.'}
+              {language === 'am'
+                ? 'የመምህር፣ የአስተዳዳሪ እና የሬጅስትራር መለያዎች በአድሚን ብቻ ይፈጠራሉ።'
+                : 'Teacher, Admin, and Registrar accounts are created by school administrators only.'}
             </p>
           </div>
 

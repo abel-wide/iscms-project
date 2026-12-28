@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
 const STANDARD_PERIODS = [
   { period: 1, time: '08:30 - 09:15' },
@@ -10,9 +11,18 @@ const STANDARD_PERIODS = [
   { period: 6, time: '01:50 - 02:35' }
 ];
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const DAYS = [
+  { en: 'Monday', am: 'ሰኞ' },
+  { en: 'Tuesday', am: 'ማክሰኞ' },
+  { en: 'Wednesday', am: 'ረቡዕ' },
+  { en: 'Thursday', am: 'ሐሙስ' },
+  { en: 'Friday', am: 'አርብ' }
+];
 
 export default function TimetableManagement() {
+  const { t, language } = useLanguage();
+  const isAm = language === 'am';
+
   const [classes, setClasses] = useState([]);
   const [selectedClassId, setSelectedClassId] = useState('');
   const [timetable, setTimetable] = useState(null);
@@ -57,7 +67,7 @@ export default function TimetableManagement() {
         if (err.response?.status === 404) {
           setTimetable(null);
         } else {
-          setError('Failed to load timetable for this class');
+          setError(isAm ? 'ለዚህ ክፍል የክፍለ-ጊዜ ሰሌዳ ማምጣት አልተቻለም' : 'Failed to load timetable for this class');
         }
       } finally {
         setLoading(false);
@@ -65,7 +75,7 @@ export default function TimetableManagement() {
     };
 
     fetchTimetable();
-  }, [selectedClassId]);
+  }, [selectedClassId, isAm]);
 
   // Auto-generate timetable
   const handleAutoGenerate = async () => {
@@ -78,11 +88,18 @@ export default function TimetableManagement() {
       const res = await API.post(`/timetable/generate/${selectedClassId}`);
       if (res.data?.success) {
         setTimetable(res.data.data);
-        setMessage('✨ Balanced, clash-free timetable generated successfully!');
+        setMessage(
+          isAm
+            ? '✨ ግጭት የሌለው ሳምንታዊ የክፍለ-ጊዜ ሰሌዳ በተሳካ ሁኔታ ተፈጥሯል!'
+            : '✨ Balanced, clash-free timetable generated successfully!'
+        );
       }
     } catch (err) {
       console.error('Error generating timetable:', err);
-      setError(err.response?.data?.message || 'Failed to auto-generate timetable');
+      setError(
+        err.response?.data?.message ||
+          (isAm ? 'የክፍለ-ጊዜ ሰሌዳውን በራስ-ሰር መፍጠር አልተቻለም' : 'Failed to auto-generate timetable')
+      );
     } finally {
       setGenerating(false);
     }
@@ -97,7 +114,6 @@ export default function TimetableManagement() {
       const response = await API.get(`/timetable/class/${selectedClassId}/pdf`, {
         responseType: 'blob'
       });
-      // Check if the response is actually an error JSON (not a PDF)
       const contentType = response.headers['content-type'] || '';
       if (contentType.includes('application/json')) {
         const text = await response.data.text();
@@ -115,7 +131,7 @@ export default function TimetableManagement() {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Download error:', err);
-      alert('Could not download timetable PDF.');
+      alert(isAm ? 'የክፍለ-ጊዜ ሰሌዳ PDF ማውረድ አልተቻለም።' : 'Could not download timetable PDF.');
     }
   };
 
@@ -126,10 +142,12 @@ export default function TimetableManagement() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-              <span>📅</span> Automated Timetable Generation
+              <span>📅</span> {isAm ? 'ራስ-ሰር የክፍለ-ጊዜ ሰሌዳ ዝግጅት' : 'Automated Timetable Generation'}
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Generate clash-free weekly class schedules with balanced subject distribution
+              {isAm
+                ? 'ግጭት የሌለው እና የተመጣጠነ ሳምንታዊ የትምህርት ሰሌዳ ይፍጠሩ'
+                : 'Generate clash-free weekly class schedules with balanced subject distribution'}
             </p>
           </div>
 
@@ -154,7 +172,9 @@ export default function TimetableManagement() {
               className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-medium text-sm rounded-xl transition shadow-sm flex items-center gap-2"
             >
               <span>{generating ? '⚙️' : '⚡'}</span>
-              {generating ? 'Generating Schedule...' : 'Auto-Generate Timetable'}
+              {generating
+                ? (isAm ? 'በመፍጠር ላይ...' : 'Generating Schedule...')
+                : (isAm ? 'ሰሌዳ በራስ-ሰር ፍጠር' : 'Auto-Generate Timetable')}
             </button>
 
             {/* Download PDF Button */}
@@ -163,7 +183,7 @@ export default function TimetableManagement() {
                 onClick={handleDownloadPDF}
                 className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl transition shadow-sm flex items-center gap-1.5"
               >
-                <span>📄</span> Download PDF
+                <span>📄</span> {t('downloadPDF') || (isAm ? 'PDF አውርድ' : 'Download PDF')}
               </button>
             )}
           </div>
@@ -185,23 +205,27 @@ export default function TimetableManagement() {
       {/* Timetable Grid View */}
       {loading ? (
         <div className="bg-white rounded-2xl p-12 text-center text-slate-400 border border-slate-200">
-          Loading timetable...
+          {t('loading')}
         </div>
       ) : !timetable ? (
         <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
           <div className="w-16 h-16 mx-auto mb-3 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-2xl font-bold">
             📅
           </div>
-          <h3 className="text-base font-bold text-slate-800">No Timetable Generated Yet</h3>
+          <h3 className="text-base font-bold text-slate-800">
+            {isAm ? 'እስካሁን የተዘጋጀ የክፍለ-ጊዜ ሰሌዳ የለም' : 'No Timetable Generated Yet'}
+          </h3>
           <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
-            Click <strong>"Auto-Generate Timetable"</strong> above to instantly create a collision-free weekly schedule for {selectedClass?.className || 'this class'}.
+            {isAm
+              ? `ለ${selectedClass?.className || 'ዚህ ክፍል'} ሳምንታዊ ሰሌዳ ለመፍጠር "ሰሌዳ በራስ-ሰር ፍጠር" የሚለውን ይጫኑ።`
+              : `Click "Auto-Generate Timetable" above to create a weekly schedule for ${selectedClass?.className || 'this class'}.`}
           </p>
           <button
             onClick={handleAutoGenerate}
             disabled={generating}
             className="mt-4 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition shadow-sm"
           >
-            Generate Now
+            {isAm ? 'አሁን ፍጠር' : 'Generate Now'}
           </button>
         </div>
       ) : (
@@ -209,14 +233,14 @@ export default function TimetableManagement() {
           <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <div>
               <span className="text-sm font-bold text-slate-800">
-                Weekly Schedule: {timetable.classroom?.className}
+                {isAm ? 'ሳምንታዊ ሰሌዳ፡' : 'Weekly Schedule:'} {timetable.classroom?.className}
               </span>
               <span className="text-xs text-slate-500 ml-2">
-                Room: {timetable.classroom?.roomNumber || 'Main Block'} • Academic Year: {timetable.academicYear}
+                {isAm ? 'ክፍል፡' : 'Room:'} {timetable.classroom?.roomNumber || (isAm ? 'ዋና ህንፃ' : 'Main Block')} • {t('academicYear')}: {timetable.academicYear}
               </span>
             </div>
             <span className="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2.5 py-1 rounded-full">
-              6 Periods / Day
+              {isAm ? '6 ክፍለ-ጊዜ / ቀን' : '6 Periods / Day'}
             </span>
           </div>
 
@@ -225,10 +249,10 @@ export default function TimetableManagement() {
             <table className="w-full border-collapse min-w-[750px]">
               <thead>
                 <tr className="bg-slate-100/70 border-b border-slate-200 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
-                  <th className="p-3.5 w-28">Day</th>
+                  <th className="p-3.5 w-28">{isAm ? 'ቀን' : 'Day'}</th>
                   {STANDARD_PERIODS.map((p) => (
                     <th key={p.period} className="p-3.5 text-center">
-                      <div>Period {p.period}</div>
+                      <div>{isAm ? `ክፍለ-ጊዜ ${p.period}` : `Period ${p.period}`}</div>
                       <div className="text-[10px] font-normal text-slate-500 lowercase">{p.time}</div>
                     </th>
                   ))}
@@ -236,11 +260,11 @@ export default function TimetableManagement() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {DAYS.map((day) => {
-                  const dayData = timetable.schedule?.find((d) => d.day === day);
+                  const dayData = timetable.schedule?.find((d) => d.day === day.en);
                   return (
-                    <tr key={day} className="hover:bg-slate-50/50 transition">
+                    <tr key={day.en} className="hover:bg-slate-50/50 transition">
                       <td className="p-3.5 font-bold text-slate-700 bg-slate-50/60 text-sm whitespace-nowrap">
-                        {day}
+                        {isAm ? day.am : day.en}
                       </td>
                       {STANDARD_PERIODS.map((periodInfo) => {
                         const slot = dayData?.slots?.find((s) => s.period === periodInfo.period);
@@ -252,12 +276,12 @@ export default function TimetableManagement() {
                                   {slot.subject}
                                 </p>
                                 <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-                                  👨‍🏫 {slot.teacher?.fullName || 'Teacher Assigned'}
+                                  👨‍🏫 {slot.teacher?.fullName || (isAm ? 'የተመደበ መምህር' : 'Teacher Assigned')}
                                 </p>
                               </div>
                             ) : (
                               <div className="p-2.5 text-xs text-slate-300 rounded-xl bg-slate-50">
-                                Free
+                                {isAm ? 'ነጻ' : 'Free'}
                               </div>
                             )}
                           </td>

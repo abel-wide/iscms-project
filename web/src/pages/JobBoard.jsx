@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import API from '../services/api';
+import { useLanguage } from '../context/useLanguage';
 
 export default function JobBoard() {
+  const { language, toggleLanguage } = useLanguage();
+  const isAm = language === 'am';
+
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
@@ -33,10 +37,10 @@ export default function JobBoard() {
     setSubmitting(true); setApplyError(''); setApplySuccess('');
     try {
       await API.post(`/jobs/${selected._id}/apply`, applyForm);
-      setApplySuccess('✅ Your application has been submitted successfully!');
+      setApplySuccess(isAm ? '✅ ማመልከቻዎ በተሳካ ሁኔታ ተልኳል!' : '✅ Your application has been submitted successfully!');
       setShowApply(false);
     } catch (err) {
-      setApplyError(err.response?.data?.message || 'Failed to submit application.');
+      setApplyError(err.response?.data?.message || (isAm ? 'ማመልከቻውን መላክ አልተቻለም።' : 'Failed to submit application.'));
     } finally { setSubmitting(false); }
   };
 
@@ -50,23 +54,34 @@ export default function JobBoard() {
               <img src="/school-logo.png" alt="Wachemo" className="w-full h-full object-contain" />
             </div>
             <div>
-              <h1 className="font-bold text-gray-800">Wachemo University</h1>
-              <p className="text-xs text-gray-500">Career Opportunities</p>
+              <h1 className="font-bold text-gray-800">{isAm ? 'ዋቸሞ ዩኒቨርሲቲ' : 'Wachemo University'}</h1>
+              <p className="text-xs text-gray-500">{isAm ? 'የስራ ዕድሎች' : 'Career Opportunities'}</p>
             </div>
           </div>
-          <Link to="/login" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
-            Staff Login →
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={toggleLanguage}
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
+            >
+              {isAm ? 'Eng' : 'አማ'}
+            </button>
+            <Link to="/login" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+              {isAm ? 'የሰራተኞች መግቢያ →' : 'Staff Login →'}
+            </Link>
+          </div>
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-10">
         {/* Hero */}
         <div className="text-center mb-10">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-3">💼 Join Our Team</h2>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-3">
+            💼 {isAm ? 'ቡድናችንን ይቀላቀሉ' : 'Join Our Team'}
+          </h2>
           <p className="text-gray-500 max-w-xl mx-auto">
-            Explore exciting career opportunities at Wachemo University Community School. 
-            We are looking for passionate educators and staff to shape the future.
+            {isAm
+              ? 'በዋቸሞ ዩኒቨርሲቲ ማህበረሰብ ልህቀት ትምህርት ቤት ክፍት የስራ ዕድሎችን ይመልከቱ።'
+              : 'Explore career opportunities at Wachemo University Community Excellency School.'}
           </p>
         </div>
 
@@ -77,8 +92,12 @@ export default function JobBoard() {
         ) : jobs.length === 0 ? (
           <div className="bg-white rounded-2xl shadow-sm p-16 text-center">
             <div className="text-5xl mb-4">🔍</div>
-            <p className="text-gray-500 text-lg">No open positions at the moment.</p>
-            <p className="text-gray-400 text-sm mt-2">Check back soon for new opportunities!</p>
+            <p className="text-gray-500 text-lg">
+              {isAm ? 'በአሁኑ ጊዜ ክፍት የስራ መደብ የለም።' : 'No open positions at the moment.'}
+            </p>
+            <p className="text-gray-400 text-sm mt-2">
+              {isAm ? 'ለአዳዲስ ዕድሎች በቅርቡ እንደገና ይጎብኙ!' : 'Check back soon for new opportunities!'}
+            </p>
           </div>
         ) : selected ? (
           /* Job Detail View */
@@ -87,12 +106,14 @@ export default function JobBoard() {
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
-              Back to All Jobs
+              {isAm ? 'ወደ ሁሉም ስራዎች ተመለስ' : 'Back to All Jobs'}
             </button>
 
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-5">
               <div className="flex flex-wrap gap-2 mb-4">
-                <span className="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-medium">🟢 Open</span>
+                <span className="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-medium">
+                  {isAm ? '🟢 ክፍት' : '🟢 Open'}
+                </span>
                 <span className="bg-blue-50 text-blue-600 text-xs px-3 py-1 rounded-full">{selected.type}</span>
               </div>
               <h2 className="text-2xl font-bold text-gray-800 mb-2">{selected.title}</h2>
@@ -100,15 +121,15 @@ export default function JobBoard() {
                 <span>🏢 {selected.department}</span>
                 <span>📍 {selected.location}</span>
                 <span>💰 {selected.salary}</span>
-                <span>📅 Deadline: {new Date(selected.deadline).toLocaleDateString()}</span>
+                <span>📅 {isAm ? 'ማብቂያ፡' : 'Deadline:'} {new Date(selected.deadline).toLocaleDateString()}</span>
               </div>
 
               <div className="mb-5">
-                <h3 className="font-semibold text-gray-700 mb-2">About the Role</h3>
+                <h3 className="font-semibold text-gray-700 mb-2">{isAm ? 'ስለ ስራው' : 'About the Role'}</h3>
                 <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">{selected.description}</p>
               </div>
               <div className="mb-6">
-                <h3 className="font-semibold text-gray-700 mb-2">Requirements</h3>
+                <h3 className="font-semibold text-gray-700 mb-2">{isAm ? 'መስፈርቶች' : 'Requirements'}</h3>
                 <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">{selected.requirements}</p>
               </div>
 
@@ -117,7 +138,7 @@ export default function JobBoard() {
               ) : (
                 <button onClick={() => setShowApply(!showApply)}
                   className="w-full bg-indigo-600 text-white py-3 rounded-2xl font-semibold hover:bg-indigo-700 transition shadow-md">
-                  {showApply ? '✕ Cancel Application' : '🚀 Apply Now'}
+                  {showApply ? (isAm ? '✕ ማመልከቻ ሰርዝ' : '✕ Cancel Application') : (isAm ? '🚀 አሁን ያመልክቱ' : '🚀 Apply Now')}
                 </button>
               )}
             </div>
@@ -125,38 +146,40 @@ export default function JobBoard() {
             {/* Apply Form */}
             {showApply && !applySuccess && (
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h3 className="font-semibold text-gray-800 mb-4 text-lg">📋 Application Form</h3>
+                <h3 className="font-semibold text-gray-800 mb-4 text-lg">
+                  📋 {isAm ? 'የማመልከቻ ቅጽ' : 'Application Form'}
+                </h3>
                 {applyError && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-sm mb-3">{applyError}</div>}
                 <form onSubmit={handleApply} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-xs font-medium text-gray-500 mb-1 block">Full Name *</label>
+                      <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'ሙሉ ስም *' : 'Full Name *'}</label>
                       <input required value={applyForm.name} onChange={e => setApplyForm({...applyForm, name: e.target.value})}
                         className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none"
-                        placeholder="Your full name" />
+                        placeholder={isAm ? 'ሙሉ ስምዎ' : 'Your full name'} />
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-gray-500 mb-1 block">Email *</label>
+                      <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'ኢሜይል *' : 'Email *'}</label>
                       <input type="email" required value={applyForm.email} onChange={e => setApplyForm({...applyForm, email: e.target.value})}
                         className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none"
                         placeholder="your@email.com" />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="text-xs font-medium text-gray-500 mb-1 block">Phone Number</label>
+                      <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'ስልክ ቁጥር' : 'Phone Number'}</label>
                       <input value={applyForm.phone} onChange={e => setApplyForm({...applyForm, phone: e.target.value})}
                         className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none"
                         placeholder="+251 9XX XXX XXX" />
                     </div>
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-500 mb-1 block">Cover Letter / Motivation</label>
+                    <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'የማመልከቻ ደብዳቤ' : 'Cover Letter / Motivation'}</label>
                     <textarea rows={4} value={applyForm.coverLetter} onChange={e => setApplyForm({...applyForm, coverLetter: e.target.value})}
                       className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none resize-none"
-                      placeholder="Tell us why you're a great fit for this role..." />
+                      placeholder={isAm ? 'ለዚህ የስራ መደብ ብቁ የሆኑበትን ምክንያት ይግለጹ...' : "Tell us why you're a great fit for this role..."} />
                   </div>
                   <button type="submit" disabled={submitting}
                     className="w-full bg-indigo-600 text-white py-3 rounded-2xl font-semibold hover:bg-indigo-700 transition disabled:opacity-50">
-                    {submitting ? 'Submitting...' : '📤 Submit Application'}
+                    {submitting ? (isAm ? 'በመላክ ላይ...' : 'Submitting...') : (isAm ? '📤 ማመልከቻ ላክ' : '📤 Submit Application')}
                   </button>
                 </form>
               </div>
@@ -173,7 +196,7 @@ export default function JobBoard() {
                   <div>
                     <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">{job.type}</span>
                   </div>
-                  <span className="text-xs text-green-600 font-semibold">🟢 Open</span>
+                  <span className="text-xs text-green-600 font-semibold">{isAm ? '🟢 ክፍት' : '🟢 Open'}</span>
                 </div>
                 <h3 className="font-bold text-gray-800 text-lg mb-1 group-hover:text-indigo-600 transition">{job.title}</h3>
                 <p className="text-sm text-indigo-600 font-medium mb-3">{job.department}</p>
@@ -184,7 +207,9 @@ export default function JobBoard() {
                 </div>
                 <p className="text-sm text-gray-500 line-clamp-2 mb-4">{job.description}</p>
                 <div className="flex justify-end">
-                  <span className="text-sm text-indigo-600 font-medium group-hover:underline">View & Apply →</span>
+                  <span className="text-sm text-indigo-600 font-medium group-hover:underline">
+                    {isAm ? 'ይመልከቱና ያመልክቱ →' : 'View & Apply →'}
+                  </span>
                 </div>
               </div>
             ))}
@@ -194,7 +219,7 @@ export default function JobBoard() {
 
       {/* Footer */}
       <div className="text-center py-8 text-xs text-gray-400">
-        © {new Date().getFullYear()} Wachemo University Community School — All rights reserved
+        © {new Date().getFullYear()} {isAm ? 'ዋቸሞ ዩኒቨርሲቲ ማህበረሰብ ልህቀት ትምህርት ቤት' : 'Wachemo University Community Excellency School'}
       </div>
     </div>
   );

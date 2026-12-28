@@ -39,12 +39,30 @@ export default function StudentApprovals() {
   };
 
   useEffect(() => {
-    fetchAllData();
+    let cancelled = false;
+    Promise.all([
+      API.get('/auth/users?role=student&isActive=false'),
+      API.get('/auth/users?role=student&isActive=true'),
+      API.get('/auth/users?role=parent')
+    ])
+      .then(([pendingRes, approvedRes, parentsRes]) => {
+        if (cancelled) return;
+        setPendingStudents(pendingRes.data.users || []);
+        setApprovedStudents(approvedRes.data.users || []);
+        setParents(parentsRes.data.users || []);
+      })
+      .catch((err) => {
+        console.error('Failed to load student approvals data:', err);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
   }, []);
 
   const handleToggleStatus = async (student, newStatus) => {
     if (!newStatus) {
-      const confirmMsg = t('confirmDeactivateStudent') || `እርግጠኛ ነዎት ${student.fullName} ን ማገድ (Deactivate ማድረግ) ይፈልጋሉ? ተማሪው አካውንቱ ታግዶ ወደ 'ማጽደቂያ የሚጠብቁ' ዝርዝር ይዛወራል።`;
+      const confirmMsg = t('confirmDeactivateStudent');
       if (!window.confirm(confirmMsg)) return;
     }
 
@@ -53,7 +71,7 @@ export default function StudentApprovals() {
       await API.put(`/auth/users/${student._id}`, { isActive: newStatus });
       setMessage({
         type: 'success',
-        text: `${student.fullName} ${newStatus ? (t('approvedSuccess') || 'has been approved') : 'ታግዷል (Deactivated)'}`
+        text: `${student.fullName} ${newStatus ? (t('approvedSuccess') || 'has been approved') : (t('deactivatedSuccess') || 'has been deactivated')}`
       });
       await fetchAllData();
     } catch (err) {
@@ -285,7 +303,7 @@ export default function StudentApprovals() {
                   {t('linkParent') || 'Link Parent'}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  ተማሪ: {linkingStudent.fullName} ({linkingStudent.gradeLevel || 'Student'})
+                  {t('student')}: {linkingStudent.fullName} ({linkingStudent.gradeLevel || t('student')})
                 </p>
               </div>
               <button

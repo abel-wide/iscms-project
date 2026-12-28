@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
 export default function AdminJobPostings() {
-  const navigate = useNavigate();
+  const { language } = useLanguage();
+  const isAm = language === 'am';
+
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [viewApplications, setViewApplications] = useState(null); // { title, applications }
+  const [viewApplications, setViewApplications] = useState(null);
 
   const emptyForm = {
     title: '', department: '', description: '', requirements: '',
@@ -33,12 +35,12 @@ export default function AdminJobPostings() {
     setSubmitting(true); setError(''); setSuccess('');
     try {
       await API.post('/jobs', form);
-      setSuccess('✅ Job posted successfully!');
+      setSuccess(isAm ? '✅ የስራ ማስታወቂያው በተሳካ ሁኔታ ተለጥፏል!' : '✅ Job posted successfully!');
       setForm(emptyForm);
       setShowForm(false);
       fetchJobs();
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to post job.');
+      setError(err.response?.data?.message || (isAm ? 'የስራ ማስታወቂያ መለጠፍ አልተቻለም።' : 'Failed to post job.'));
     } finally { setSubmitting(false); }
   };
 
@@ -46,19 +48,28 @@ export default function AdminJobPostings() {
     try {
       await API.put(`/jobs/${job._id}`, { status: job.status === 'open' ? 'closed' : 'open' });
       fetchJobs();
-    } catch {}
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const deleteJob = async (id) => {
-    if (!window.confirm('Delete this job posting?')) return;
-    try { await API.delete(`/jobs/${id}`); fetchJobs(); } catch {}
+    if (!window.confirm(isAm ? 'ይህን የስራ ማስታወቂያ መሰረዝ ይፈልጋሉ?' : 'Delete this job posting?')) return;
+    try {
+      await API.delete(`/jobs/${id}`);
+      fetchJobs();
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const loadApplications = async (job) => {
     try {
       const res = await API.get(`/jobs/${job._id}/applications`);
       setViewApplications(res.data);
-    } catch {}
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   if (loading) return (
@@ -71,12 +82,14 @@ export default function AdminJobPostings() {
     <div className="max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">💼 Job Postings</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage vacancies and view applications</p>
+          <h1 className="text-2xl font-bold text-gray-800">💼 {isAm ? 'የስራ ማስታወቂያዎች' : 'Job Postings'}</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            {isAm ? 'ክፍት የስራ ቦታዎችን ያስተዳድሩ እና ማመልከቻዎችን ይመልከቱ' : 'Manage vacancies and view applications'}
+          </p>
         </div>
         <button onClick={() => { setShowForm(!showForm); setError(''); setSuccess(''); }}
           className="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-indigo-700 transition shadow-md">
-          {showForm ? '✕ Cancel' : '+ Post Job'}
+          {showForm ? (isAm ? '✕ ይቅር' : '✕ Cancel') : (isAm ? '+ ስራ ለጥፍ' : '+ Post Job')}
         </button>
       </div>
 
@@ -86,60 +99,62 @@ export default function AdminJobPostings() {
       {/* Create Job Form */}
       {showForm && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
-          <h2 className="font-semibold text-gray-700 mb-4 text-lg">📝 New Job Posting</h2>
+          <h2 className="font-semibold text-gray-700 mb-4 text-lg">
+            📝 {isAm ? 'አዲስ የስራ ማስታወቂያ' : 'New Job Posting'}
+          </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Job Title *</label>
+                <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'የስራ መደብ *' : 'Job Title *'}</label>
                 <input required value={form.title} onChange={e => setForm({...form, title: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none"
-                  placeholder="e.g. Mathematics Teacher" />
+                  placeholder={isAm ? 'ለምሳሌ፡ የሂሳብ መምህር' : 'e.g. Mathematics Teacher'} />
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Department *</label>
+                <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'የትምህርት ክፍል *' : 'Department *'}</label>
                 <input required value={form.department} onChange={e => setForm({...form, department: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none"
-                  placeholder="e.g. Science Department" />
+                  placeholder={isAm ? 'ለምሳሌ፡ የሳይንስ ክፍል' : 'e.g. Science Department'} />
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Job Type</label>
+                <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'የስራ አይነት' : 'Job Type'}</label>
                 <select value={form.type} onChange={e => setForm({...form, type: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none bg-white">
                   {['Full-time','Part-time','Contract','Internship'].map(t => <option key={t}>{t}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Deadline *</label>
+                <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'የማመልከቻ ማብቂያ ቀን *' : 'Deadline *'}</label>
                 <input type="datetime-local" required value={form.deadline} onChange={e => setForm({...form, deadline: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none" />
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Salary</label>
+                <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'ደመወዝ' : 'Salary'}</label>
                 <input value={form.salary} onChange={e => setForm({...form, salary: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none"
-                  placeholder="e.g. 8,000 ETB / month" />
+                  placeholder={isAm ? 'ለምሳሌ፡ በስምምነት' : 'e.g. 8,000 ETB / month'} />
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500 mb-1 block">Location</label>
+                <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'ቦታ' : 'Location'}</label>
                 <input value={form.location} onChange={e => setForm({...form, location: e.target.value})}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none" />
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-500 mb-1 block">Job Description *</label>
+              <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'የስራ ዝርዝር *' : 'Job Description *'}</label>
               <textarea required rows={3} value={form.description} onChange={e => setForm({...form, description: e.target.value})}
                 className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none resize-none"
-                placeholder="Describe the role and responsibilities..." />
+                placeholder={isAm ? 'የስራውን ኃላፊነትና ዝርዝር ይጻፉ...' : 'Describe the role and responsibilities...'} />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-500 mb-1 block">Requirements *</label>
+              <label className="text-xs font-medium text-gray-500 mb-1 block">{isAm ? 'መስፈርቶች *' : 'Requirements *'}</label>
               <textarea required rows={3} value={form.requirements} onChange={e => setForm({...form, requirements: e.target.value})}
                 className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 outline-none resize-none"
-                placeholder="List qualifications, experience, skills..." />
+                placeholder={isAm ? 'የሚፈለገውን የትምህርት ደረጃና ልምድ ይጻፉ...' : 'List qualifications, experience, skills...'} />
             </div>
             <button type="submit" disabled={submitting}
               className="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-medium hover:bg-indigo-700 transition disabled:opacity-50">
-              {submitting ? 'Posting...' : '🚀 Publish Job'}
+              {submitting ? (isAm ? 'በመለጠፍ ላይ...' : 'Posting...') : (isAm ? '🚀 የስራ ማስታወቂያ ለጥፍ' : '🚀 Publish Job')}
             </button>
           </form>
         </div>
@@ -150,11 +165,13 @@ export default function AdminJobPostings() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setViewApplications(null)}>
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-gray-800 text-lg">Applications — {viewApplications.title}</h3>
+              <h3 className="font-bold text-gray-800 text-lg">
+                {isAm ? 'ማመልከቻዎች' : 'Applications'} — {viewApplications.title}
+              </h3>
               <button onClick={() => setViewApplications(null)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
             </div>
             {viewApplications.applications.length === 0 ? (
-              <p className="text-gray-400 text-center py-8">No applications yet.</p>
+              <p className="text-gray-400 text-center py-8">{isAm ? 'እስካሁን ምንም ማመልከቻ የለም።' : 'No applications yet.'}</p>
             ) : (
               <div className="space-y-3">
                 {viewApplications.applications.map((app, idx) => (
@@ -179,7 +196,9 @@ export default function AdminJobPostings() {
       {jobs.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
           <div className="text-5xl mb-4">💼</div>
-          <p className="text-gray-500">No job postings yet. Click "+ Post Job" to create one.</p>
+          <p className="text-gray-500">
+            {isAm ? 'እስካሁን ምንም የስራ ማስታወቂያ የለም። ለመለጠፍ "+ ስራ ለጥፍ" ይጫኑ።' : 'No job postings yet. Click "+ Post Job" to create one.'}
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -190,7 +209,7 @@ export default function AdminJobPostings() {
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <h3 className="font-semibold text-gray-800 text-lg">{job.title}</h3>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${job.status === 'open' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
-                      {job.status === 'open' ? '🟢 Open' : '🔴 Closed'}
+                      {job.status === 'open' ? (isAm ? '🟢 ክፍት' : '🟢 Open') : (isAm ? '🔴 ዝግ' : '🔴 Closed')}
                     </span>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">{job.type}</span>
                   </div>
@@ -198,22 +217,22 @@ export default function AdminJobPostings() {
                     <span>🏢 {job.department}</span>
                     <span>📍 {job.location}</span>
                     <span>💰 {job.salary}</span>
-                    <span>📅 Deadline: {new Date(job.deadline).toLocaleDateString()}</span>
-                    <span>👥 {job.applications?.length || 0} applicants</span>
+                    <span>📅 {isAm ? 'ማብቂያ፡' : 'Deadline:'} {new Date(job.deadline).toLocaleDateString()}</span>
+                    <span>👥 {job.applications?.length || 0} {isAm ? 'አመልካቾች' : 'applicants'}</span>
                   </div>
                 </div>
                 <div className="flex gap-2 flex-shrink-0">
                   <button onClick={() => loadApplications(job)}
                     className="text-xs bg-indigo-50 text-indigo-600 px-3 py-1.5 rounded-lg hover:bg-indigo-100 transition font-medium">
-                    View Apps ({job.applications?.length || 0})
+                    {isAm ? `ማመልከቻዎች (${job.applications?.length || 0})` : `View Apps (${job.applications?.length || 0})`}
                   </button>
                   <button onClick={() => toggleStatus(job)}
                     className={`text-xs px-3 py-1.5 rounded-lg transition font-medium ${job.status === 'open' ? 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100' : 'bg-green-50 text-green-700 hover:bg-green-100'}`}>
-                    {job.status === 'open' ? 'Close' : 'Reopen'}
+                    {job.status === 'open' ? (isAm ? 'ዝጋ' : 'Close') : (isAm ? 'ድጋሚ ክፈት' : 'Reopen')}
                   </button>
                   <button onClick={() => deleteJob(job._id)}
                     className="text-xs bg-red-50 text-red-600 px-3 py-1.5 rounded-lg hover:bg-red-100 transition font-medium">
-                    Delete
+                    {isAm ? 'ሰርዝ' : 'Delete'}
                   </button>
                 </div>
               </div>

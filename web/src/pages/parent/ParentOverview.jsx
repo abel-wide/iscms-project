@@ -14,7 +14,8 @@ import {
 } from '../../components/DashboardIcons';
 
 export default function ParentOverview() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isAm = language === 'am';
   const navigate = useNavigate(); // 👈 ለመሄድ የሚያገለግል
   const [loading, setLoading] = useState(true);
   const [children, setChildren] = useState([]);
@@ -25,17 +26,25 @@ export default function ParentOverview() {
     payments: null
   });
   const [recentNotifications, setRecentNotifications] = useState([]);
+  const [policy, setPolicy] = useState(null);
+  const [showPolicy, setShowPolicy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     const fetchChildren = async () => {
       try {
-        const res = await API.get('/auth/my-children');
+        const [res, rulesRes] = await Promise.all([
+          API.get('/auth/my-children'),
+          API.get('/payments/school-rules').catch(() => ({ data: { policy: null } }))
+        ]);
         if (!cancelled) {
           const kids = res.data.children || [];
           setChildren(kids);
           if (kids.length > 0) setSelectedChild(kids[0]);
+          if (rulesRes.data?.policy?.isPublishedToParents) {
+            setPolicy(rulesRes.data.policy);
+          }
         }
       } catch (err) {
         console.error('Failed to load children:', err);
@@ -286,6 +295,43 @@ export default function ParentOverview() {
           )}
         </section>
       </div>
+
+      {/* School Rules & Payment Business Rule Notice */}
+      {policy && (
+        <section className="bg-amber-50/90 border border-amber-200 rounded-2xl overflow-hidden shadow-xs">
+          <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 bg-amber-100/70">
+            <h3 className="text-sm sm:text-base font-bold text-amber-950 flex items-center gap-2">
+              <span>📜</span>
+              <span>
+                {isAm
+                  ? 'የትምህርት ቤታችን ህግና ደንብ እንዲሁም የወርሃዊ ክፍያ ስርዓት'
+                  : 'School Rules, Regulations & Monthly Payment System'}
+              </span>
+            </h3>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/parent/payments')}
+                className="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition"
+              >
+                {isAm ? 'ክፍያ ይፈጽሙ' : 'Go to Payments'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPolicy(!showPolicy)}
+                className="text-xs font-semibold text-amber-900 bg-white/80 hover:bg-white border border-amber-300 px-3 py-1.5 rounded-lg transition"
+              >
+                {showPolicy ? (isAm ? 'ደብቅ ▲' : 'Hide ▲') : (isAm ? 'ሙሉውን ያንብቡ ▼' : 'Read Full Notice ▼')}
+              </button>
+            </div>
+          </div>
+          {showPolicy && (
+            <div className="p-5 text-xs sm:text-sm text-amber-950 whitespace-pre-line leading-relaxed">
+              {isAm ? policy.policyAm : policy.policyEn}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

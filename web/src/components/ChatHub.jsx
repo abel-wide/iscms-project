@@ -42,17 +42,29 @@ export default function ChatHub({ title = 'Communication Hub' }) {
     }
   };
 
-  // Load available contacts
-  const fetchContacts = async () => {
-    try {
-      const res = await API.get('/messages/contacts');
-      if (res.data?.success) {
-        setContacts(Array.isArray(res.data.data) ? res.data.data : []);
-      }
-    } catch (err) {
-      console.error('Error fetching contacts:', err);
-    }
-  };
+  useEffect(() => {
+    let cancelled = false;
+    API.get('/messages/conversations')
+      .then((res) => {
+        if (!cancelled && res.data?.success) {
+          setConversations(Array.isArray(res.data.data) ? res.data.data : []);
+        }
+      })
+      .catch((err) => console.error('Error fetching conversations:', err))
+      .finally(() => {
+        if (!cancelled) setLoadingConv(false);
+      });
+
+    API.get('/messages/contacts')
+      .then((res) => {
+        if (!cancelled && res.data?.success) {
+          setContacts(Array.isArray(res.data.data) ? res.data.data : []);
+        }
+      })
+      .catch((err) => console.error('Error fetching contacts:', err));
+
+    return () => { cancelled = true; };
+  }, []);
 
   // Load message history with selected user
   const fetchMessages = async (otherUserId) => {
@@ -69,25 +81,25 @@ export default function ChatHub({ title = 'Communication Hub' }) {
     }
   };
 
-  useEffect(() => {
-    fetchConversations();
-    fetchContacts();
-  }, []);
-
   // Poll for messages when a chat is open
   useEffect(() => {
     const otherId = getUserId(selectedUser);
     if (!otherId) return;
 
-    setLoadingMessages(true);
-    fetchMessages(otherId);
+    const timer = setTimeout(() => {
+      setLoadingMessages(true);
+      fetchMessages(otherId);
+    }, 0);
 
     const interval = setInterval(() => {
       fetchMessages(otherId);
       fetchConversations();
     }, 3000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, [selectedUser]);
 
   useEffect(() => {
@@ -196,7 +208,7 @@ export default function ChatHub({ title = 'Communication Hub' }) {
 
                 return (
                   <button
-                    key={convUserId || Math.random()}
+                    key={convUserId || conv.user?.email || conv.lastMessage?._id}
                     onClick={() => setSelectedUser(conv.user)}
                     className={`w-full text-left p-3.5 transition flex items-start gap-3 ${
                       isSelected ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-100/70'
@@ -229,7 +241,7 @@ export default function ChatHub({ title = 'Communication Hub' }) {
                       {conv.user?.role === 'teacher' && conv.user?.isChildHomeroomTeacher && (
                         <div className="mt-0.5 mb-1">
                           <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded">
-                            🌟 የልጅዎ ክፍል ተጠሪ
+                            🌟 {language === 'am' ? 'የልጅዎ ክፍል ተጠሪ' : "Child's Homeroom Teacher"}
                           </span>
                         </div>
                       )}
@@ -242,22 +254,28 @@ export default function ChatHub({ title = 'Communication Hub' }) {
                                 ? 'bg-emerald-100 text-emerald-800 font-bold'
                                 : 'bg-slate-200 text-slate-700'
                             }`}
-                            title={conv.lastMessage?.read ? 'ተነቧል (Read)' : 'ደርሷል (Delivered)'}
+                            title={
+                              conv.lastMessage?.read
+                                ? (language === 'am' ? 'ተነቧል' : 'Read')
+                                : (language === 'am' ? 'ደርሷል' : 'Delivered')
+                            }
                           >
-                            {conv.lastMessage?.read ? '✓✓ ተነቧል' : '✓ ደርሷል'}
+                            {conv.lastMessage?.read
+                              ? (language === 'am' ? '✓✓ ተነቧል' : '✓✓ Read')
+                              : (language === 'am' ? '✓ ደርሷል' : '✓ Delivered')}
                           </span>
                         )}
-                        <span className="truncate">{conv.lastMessage?.text || 'No messages'}</span>
+                        <span className="truncate">{conv.lastMessage?.text || (language === 'am' ? 'ምንም መልዕክት የለም' : 'No messages')}</span>
                       </div>
 
                       <span className="inline-block mt-1 text-[10px] font-medium uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">
-                        {conv.user?.role}
+                        {t(conv.user?.role) || conv.user?.role}
                       </span>
                     </div>
 
                     {conv.unreadCount > 0 && (
                       <span className="shrink-0 bg-emerald-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm animate-pulse">
-                        {conv.unreadCount} አዲስ
+                        {conv.unreadCount} {language === 'am' ? 'አዲስ' : 'new'}
                       </span>
                     )}
                   </button>
@@ -292,19 +310,19 @@ export default function ChatHub({ title = 'Communication Hub' }) {
                             key={i}
                             className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md"
                           >
-                            🎓 {c.studentName} • ክፍል {c.className} ({c.gradeLevel})
+                            🎓 {c.studentName} • {language === 'am' ? 'ክፍል' : 'Class'} {c.className} ({c.gradeLevel})
                           </span>
                         ))}
                         {selectedUser.hasHomeroomChildWithMe && (
                           <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-md">
-                            🌟 እርስዎ የክፍል ተጠሪ ነዎት
+                            🌟 {language === 'am' ? 'እርስዎ የክፍል ተጠሪ ነዎት' : 'You are Homeroom Teacher'}
                           </span>
                         )}
                       </div>
                     ) : selectedUser.role === 'teacher' && selectedUser.isChildHomeroomTeacher ? (
                       <div className="mt-0.5">
                         <span className="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
-                          🌟 የልጅዎ ክፍል ተጠሪ መምህር{' '}
+                          🌟 {language === 'am' ? 'የልጅዎ ክፍል ተጠሪ መምህር' : "Child's Homeroom Teacher"}{' '}
                           {selectedUser.homeroomFor
                             ?.map((h) => `(${h.studentName} - ${h.className})`)
                             .join(', ')}
@@ -312,7 +330,7 @@ export default function ChatHub({ title = 'Communication Hub' }) {
                       </div>
                     ) : (
                       <p className="text-[11px] text-slate-500 capitalize">
-                        {selectedUser.role} • {selectedUser.email}
+                        {t(selectedUser.role) || selectedUser.role} • {selectedUser.email}
                       </p>
                     )}
                   </div>
@@ -322,11 +340,19 @@ export default function ChatHub({ title = 'Communication Hub' }) {
               {/* Messages Scroll Area */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {loadingMessages ? (
-                  <div className="text-center py-8 text-xs text-slate-400">Loading chat history...</div>
+                  <div className="text-center py-8 text-xs text-slate-400">
+                    {language === 'am' ? 'የውይይት ታሪክ በመጫን ላይ...' : 'Loading chat history...'}
+                  </div>
                 ) : messages.length === 0 ? (
                   <div className="text-center py-12 text-slate-400">
-                    <p className="text-xs">No messages yet with {selectedUser.fullName}.</p>
-                    <p className="text-[11px] mt-1 text-indigo-600">Send a greeting to start chatting!</p>
+                    <p className="text-xs">
+                      {language === 'am'
+                        ? `ከ${selectedUser.fullName} ጋር እስካሁን መልዕክት የለም።`
+                        : `No messages yet with ${selectedUser.fullName}.`}
+                    </p>
+                    <p className="text-[11px] mt-1 text-indigo-600">
+                      {language === 'am' ? 'ውይይት ለመጀመር ሰላምታ ይላኩ!' : 'Send a greeting to start chatting!'}
+                    </p>
                   </div>
                 ) : (
                   messages.map((msg) => {
@@ -364,23 +390,22 @@ export default function ChatHub({ title = 'Communication Hub' }) {
                                   className="inline-flex items-center gap-1 font-bold text-[10px] px-2 py-0.5 rounded-full shadow-xs bg-emerald-500 text-white"
                                   title={
                                     msg.readAt
-                                      ? `ተነቧል በ ${new Date(msg.readAt).toLocaleTimeString([], {
-                                          hour: '2-digit',
-                                          minute: '2-digit',
-                                        })}`
-                                      : 'ተነቧል (Read)'
+                                      ? (language === 'am'
+                                        ? `ተነቧል በ ${new Date(msg.readAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                                        : `Read at ${new Date(msg.readAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
+                                      : (language === 'am' ? 'ተነቧል' : 'Read')
                                   }
                                 >
                                   <span>✓✓</span>
-                                  <span>ተነቧል</span>
+                                  <span>{language === 'am' ? 'ተነቧል' : 'Read'}</span>
                                 </span>
                               ) : (
                                 <span
                                   className="inline-flex items-center gap-1 font-semibold text-[10px] px-2 py-0.5 rounded-full bg-indigo-700/60 text-indigo-100 border border-indigo-400/30"
-                                  title="ደርሷል ግን እስካሁን አልተነበበም (Delivered)"
+                                  title={language === 'am' ? 'ደርሷል ግን እስካሁን አልተነበበም' : 'Delivered, not yet read'}
                                 >
                                   <span className="font-bold">✓</span>
-                                  <span>ደርሷል</span>
+                                  <span>{language === 'am' ? 'ደርሷል' : 'Delivered'}</span>
                                 </span>
                               )
                             )}
@@ -462,9 +487,9 @@ export default function ChatHub({ title = 'Communication Hub' }) {
               {filteredContacts.length === 0 ? (
                 <p className="py-6 text-center text-xs text-slate-400">{t('noContactsFound') || 'No contacts found'}</p>
               ) : (
-                filteredContacts.map((contact) => (
+                filteredContacts.map((contact, idx) => (
                   <button
-                    key={getUserId(contact) || Math.random()}
+                    key={getUserId(contact) || contact.email || `contact-${idx}`}
                     onClick={() => {
                       setSelectedUser(contact);
                       setShowNewChatModal(false);
@@ -479,30 +504,32 @@ export default function ChatHub({ title = 'Communication Hub' }) {
                         <p className="text-sm font-semibold text-slate-800 truncate">{contact.fullName}</p>
                         {contact.isChildHomeroomTeacher && (
                           <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
-                            🌟 ክፍል ተጠሪ
+                            🌟 {language === 'am' ? 'ክፍል ተጠሪ' : 'Homeroom'}
                           </span>
                         )}
                         {contact.hasHomeroomChildWithMe && (
                           <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
-                            🌟 የክፍልዎ ተማሪ ወላጅ
+                            🌟 {language === 'am' ? 'የክፍልዎ ተማሪ ወላጅ' : 'Homeroom Student Parent'}
                           </span>
                         )}
                       </div>
 
                       {contact.role === 'parent' && contact.children?.length > 0 && (
                         <p className="text-xs font-semibold text-emerald-700 mt-0.5">
-                          🎓 ልጅ: {contact.children.map((c) => `${c.studentName} (ክፍል ${c.className})`).join(', ')}
+                          🎓 {language === 'am' ? 'ልጅ:' : 'Child:'} {contact.children.map((c) => `${c.studentName} (${language === 'am' ? 'ክፍል' : 'Class'} ${c.className})`).join(', ')}
                         </p>
                       )}
 
                       {contact.role === 'teacher' && contact.homeroomFor?.length > 0 && (
                         <p className="text-xs text-amber-700 mt-0.5">
-                          የ{contact.homeroomFor.map((h) => `${h.studentName} (${h.className})`).join(', ')} ክፍል ተጠሪ
+                          {language === 'am'
+                            ? `የ${contact.homeroomFor.map((h) => `${h.studentName} (${h.className})`).join(', ')} ክፍል ተጠሪ`
+                            : `Homeroom teacher for ${contact.homeroomFor.map((h) => `${h.studentName} (${h.className})`).join(', ')}`}
                         </p>
                       )}
 
                       <p className="text-xs text-slate-400 capitalize">
-                        {contact.role} • {contact.email}
+                        {t(contact.role) || contact.role} • {contact.email}
                       </p>
                     </div>
                   </button>

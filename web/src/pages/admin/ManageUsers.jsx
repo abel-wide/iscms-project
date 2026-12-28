@@ -29,7 +29,9 @@ export default function ManageUsers() {
     email: '',
     password: '',
     role: 'student',
-    gradeLevel: 'Grade 1'
+    gradeLevel: 'Grade 1',
+    phone: '',
+    subject: ''
   });
 
   // Parent Linking Modal state
@@ -72,7 +74,7 @@ export default function ManageUsers() {
 
   const openCreateForm = () => {
     setEditingUser(null);
-    setForm({ fullName: '', email: '', password: '', role: activeTab, gradeLevel: 'Grade 1' }); // 👈 አሁን ባለው Tab መሰረት ይፈጥራል
+    setForm({ fullName: '', email: '', password: '', role: activeTab, gradeLevel: 'Grade 1', phone: '', subject: '' });
     setShowForm(true);
     setMessage(null);
   };
@@ -84,7 +86,9 @@ export default function ManageUsers() {
       email: user.email,
       password: '',
       role: user.role,
-      gradeLevel: user.gradeLevel || 'Grade 1'
+      gradeLevel: user.gradeLevel || 'Grade 1',
+      phone: user.phone || '',
+      subject: user.subject || ''
     });
     setShowForm(true);
     setMessage(null);
@@ -148,7 +152,7 @@ export default function ManageUsers() {
 
       setShowForm(false);
       setEditingUser(null);
-      setForm({ fullName: '', email: '', password: '', role: 'student' });
+      setForm({ fullName: '', email: '', password: '', role: 'student', gradeLevel: 'Grade 1', phone: '', subject: '' });
       refreshUsers();
     } catch (err) {
       setMessage({
@@ -454,7 +458,8 @@ export default function ManageUsers() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  ፓስወርድ {editingUser && '(ባዶ ከሆነ አይቀየርም)'}
+                  {t('password') || (language === 'am' ? 'የይለፍ ቃል' : 'Password')}
+                  {editingUser ? (language === 'am' ? ' (ባዶ ከሆነ አይቀየርም)' : ' (leave blank to keep current)') : ''}
                 </label>
                 <input
                   type="password"
@@ -472,14 +477,50 @@ export default function ManageUsers() {
                   onChange={(e) => setForm({ ...form, role: e.target.value })}
                   className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                 >
-                  <option value="student"> ተማሪ (Student)</option>
-                  <option value="teacher"> መምህር (Teacher)</option>
-                  <option value="parent"> ወላጅ (Parent)</option>
-                  <option value="registrar"> ሬጅስትራር (Registrar)</option>
-                  <option value="head"> የት/ቤት ርእሰ መምህር (School Principal)</option>
-                  <option value="admin"> አድሚን (Admin)</option>
+                  <option value="student">{language === 'am' ? 'ተማሪ' : 'Student'}</option>
+                  <option value="teacher">{language === 'am' ? 'መምህር' : 'Teacher'}</option>
+                  <option value="parent">{language === 'am' ? 'ወላጅ' : 'Parent'}</option>
+                  <option value="registrar">{language === 'am' ? 'ሬጅስትራር' : 'Registrar'}</option>
+                  <option value="head">{language === 'am' ? 'የት/ቤት ርእሰ መምህር' : 'School Principal'}</option>
+                  <option value="admin">{language === 'am' ? 'አድሚን' : 'Admin'}</option>
                 </select>
+                {form.role === 'teacher' && !editingUser && (
+                  <p className="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg px-2.5 py-1.5 mt-1.5">
+                    {language === 'am'
+                      ? 'መምህሩ በዚህ ኢሜይልና የይለፍ ቃል ገብቶ በራሱ ፖርታል መረጃውንና የይለፍ ቃሉን ማስተካከል ይችላል።'
+                      : 'Share this email & password with the hired teacher so they can sign in and customize their account.'}
+                  </p>
+                )}
               </div>
+
+              {form.role === 'teacher' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      {language === 'am' ? 'የትምህርት ዘርፍ' : 'Subject'}
+                    </label>
+                    <input
+                      type="text"
+                      value={form.subject}
+                      onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                      placeholder={language === 'am' ? 'ለምሳሌ፡ ሂሳብ' : 'e.g., Mathematics'}
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      {language === 'am' ? 'ስልክ ቁጥር' : 'Phone'}
+                    </label>
+                    <input
+                      type="tel"
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      placeholder="0912345678"
+                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                    />
+                  </div>
+                </div>
+              )}
 
               {form.role === 'student' && (
                 <div>
@@ -501,14 +542,14 @@ export default function ManageUsers() {
                   type="submit"
                   className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg"
                 >
-                  {editingUser ? 'አስቀምጥ' : 'ፍጠር'}
+                  {editingUser ? (t('save') || (language === 'am' ? 'አስቀምጥ' : 'Save')) : (t('create') || (language === 'am' ? 'ፍጠር' : 'Create'))}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
                   className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  ሰርዝ
+                  {t('cancel') || (language === 'am' ? 'ሰርዝ' : 'Cancel')}
                 </button>
               </div>
             </form>
@@ -526,7 +567,7 @@ export default function ManageUsers() {
                   {t('linkParent') || 'Link Parent'}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  ተማሪ: {linkingStudent.fullName} ({linkingStudent.gradeLevel || 'Student'})
+                  {t('student') || (language === 'am' ? 'ተማሪ' : 'Student')}: {linkingStudent.fullName} ({linkingStudent.gradeLevel || (t('student') || 'Student')})
                 </p>
               </div>
               <button

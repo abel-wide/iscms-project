@@ -21,7 +21,7 @@ const notificationSchema = new mongoose.Schema({
   message: {
     type: String,
     required: [true, 'Message is required'],
-    maxlength: 1000
+    maxlength: 5000
   },
   type: {
     type: String,

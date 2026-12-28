@@ -2,45 +2,109 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
 
+const defaultDueDateStr = () => {
+  const d = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  return d.toISOString().split('T')[0];
+};
+
+const defaultPeriodLabel = () => {
+  return new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+};
+
 export default function Payments() {
   const { t, language } = useLanguage();
+  const isAm = language === 'am';
+
   const [loading, setLoading] = useState(true);
   const [classes, setClasses] = useState([]);
   const [finance, setFinance] = useState(null);
+  const [periods, setPeriods] = useState([]);
   const [selectedClass, setSelectedClass] = useState('');
   const [overdueData, setOverdueData] = useState(null);
   const [showDeadlineForm, setShowDeadlineForm] = useState(false);
+  const [showRulesPanel, setShowRulesPanel] = useState(false);
   const [message, setMessage] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [savingRules, setSavingRules] = useState(false);
 
   const [form, setForm] = useState({
-    classroomId: '',
-    currentDueDate: '',
-    periodLabel: '',
-    baseAmount: 500,
-    penaltyRules: { 1: 100, 2: 300, 3: 500 },
-    blockAfterDays: 4
+    classroomId: 'all',
+    currentDueDate: defaultDueDateStr(),
+    periodLabel: defaultPeriodLabel(),
+    baseAmount: 1500,
+    penaltyRules: { 1: 200, 2: 400, 3: 500, 4: 500 },
+    blockAfterDays: 5,
+    notifyParents: true
   });
 
-  // Initial load
+  const [policyForm, setPolicyForm] = useState({
+    policyAm: '',
+    policyEn: '',
+    isPublishedToParents: true
+  });
+
+  const loadData = async (isCancelled = () => false) => {
+    try {
+      const [classesRes, financeRes, periodsRes, rulesRes] = await Promise.all([
+        API.get('/classes'),
+        API.get('/reports/finance/summary'),
+        API.get('/payments/periods').catch(() => ({ data: { periods: [] } })),
+        API.get('/payments/school-rules').catch(() => ({ data: { policy: null } }))
+      ]);
+
+      if (!isCancelled()) {
+        setClasses(classesRes.data.classes || []);
+        setFinance(financeRes.data);
+        setPeriods(periodsRes.data.periods || []);
+        if (rulesRes.data?.policy) {
+          setPolicyForm({
+            policyAm: rulesRes.data.policy.policyAm || '',
+            policyEn: rulesRes.data.policy.policyEn || '',
+            isPublishedToParents: Boolean(rulesRes.data.policy.isPublishedToParents)
+          });
+        }
+      }
+    } catch (err) {
+      if (!isCancelled()) {
+        setMessage({
+          type: 'error',
+          text: err.response?.data?.message || (isAm ? 'መረጃውን ማምጣት አልተቻለም' : 'Failed to load data')
+        });
+      }
+    } finally {
+      if (!isCancelled()) setLoading(false);
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
 
-    const fetchAll = async () => {
+    const init = async () => {
       try {
-        const [classesRes, financeRes] = await Promise.all([
+        const [classesRes, financeRes, periodsRes, rulesRes] = await Promise.all([
           API.get('/classes'),
-          API.get('/reports/finance/summary')
+          API.get('/reports/finance/summary'),
+          API.get('/payments/periods').catch(() => ({ data: { periods: [] } })),
+          API.get('/payments/school-rules').catch(() => ({ data: { policy: null } }))
         ]);
 
         if (!cancelled) {
           setClasses(classesRes.data.classes || []);
           setFinance(financeRes.data);
+          setPeriods(periodsRes.data.periods || []);
+          if (rulesRes.data?.policy) {
+            setPolicyForm({
+              policyAm: rulesRes.data.policy.policyAm || '',
+              policyEn: rulesRes.data.policy.policyEn || '',
+              isPublishedToParents: Boolean(rulesRes.data.policy.isPublishedToParents)
+            });
+          }
         }
       } catch (err) {
         if (!cancelled) {
           setMessage({
             type: 'error',
-            text: err.response?.data?.message || 'Failed to load data'
+            text: err.response?.data?.message || (isAm ? 'መረጃውን ማምጣት አልተቻለም' : 'Failed to load data')
           });
         }
       } finally {
@@ -48,20 +112,11 @@ export default function Payments() {
       }
     };
 
-    fetchAll();
+    init();
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const refreshFinance = async () => {
-    try {
-      const res = await API.get('/reports/finance/summary');
-      setFinance(res.data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  }, [isAm]);
 
   const loadOverdue = async (classId) => {
     try {
@@ -78,11 +133,16 @@ export default function Payments() {
     setMessage(null);
     try {
       const res = await API.post(`/payments/send-reminders/${selectedClass}`);
-      setMessage({ type: 'success', text: res.data.message });
+      setMessage({
+        type: 'success',
+        text: isAm
+          ? `${res.data.sentCount || 0} ለሆኑ ወላጆች የክፍያ ማስታወሻ ተልኳል።`
+          : res.data.message
+      });
     } catch (err) {
       setMessage({
         type: 'error',
-        text: err.response?.data?.message || 'Failed to send reminders'
+        text: err.response?.data?.message || (isAm ? 'ማስታወሻ መላክ አልተቻለም' : 'Failed to send reminders')
       });
     }
   };
@@ -90,54 +150,135 @@ export default function Payments() {
   const handleSetDeadline = async (e) => {
     e.preventDefault();
     setMessage(null);
+    setSubmitting(true);
 
     try {
-      await API.post('/payments/set-deadline', form);
-      setMessage({ type: 'success', text: 'Payment deadline set successfully' });
+      const res = await API.post('/payments/set-deadline', form);
+      setMessage({
+        type: 'success',
+        text: isAm
+          ? `ወርሃዊ ክፍያ ለ${res.data.settingsCount || 1} ክፍል(ሎች) አክቲቬት ተደርጓል፤ ለ${res.data.notifiedParentsCount || 0} ወላጆች መልዕክት ተልኳል።`
+          : res.data.message
+      });
       setShowDeadlineForm(false);
       setForm({
-        classroomId: '',
-        currentDueDate: '',
-        periodLabel: '',
-        baseAmount: 500,
-        penaltyRules: { 1: 100, 2: 300, 3: 500 },
-        blockAfterDays: 4
+        classroomId: 'all',
+        currentDueDate: defaultDueDateStr(),
+        periodLabel: defaultPeriodLabel(),
+        baseAmount: 1500,
+        penaltyRules: { 1: 200, 2: 400, 3: 500, 4: 500 },
+        blockAfterDays: 5,
+        notifyParents: true
       });
-      refreshFinance();
+      await loadData();
     } catch (err) {
       setMessage({
         type: 'error',
-        text: err.response?.data?.message || 'Failed to set deadline'
+        text: err.response?.data?.message || (isAm ? 'የክፍያ ጊዜውን ማስጀመር አልተቻለም' : 'Failed to activate monthly billing')
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleClosePeriod = async (periodId) => {
+    const confirmText = periodId === 'all'
+      ? (isAm ? 'ሁሉንም ንቁ የክፍያ ጊዜያት መዝጋት ይፈልጋሉ?' : 'Close all active billing periods?')
+      : (isAm ? 'ይህን የክፍያ ጊዜ መዝጋት ይፈልጋሉ?' : 'Close this active payment period?');
+    if (!window.confirm(confirmText)) return;
+
+    setMessage(null);
+    try {
+      const res = await API.put(`/payments/deadline/${periodId}/close`);
+      setMessage({
+        type: 'success',
+        text: isAm ? 'የክፍያ ጊዜው በተሳካ ሁኔታ ተዘግቷል።' : res.data.message
+      });
+      await loadData();
+      if (selectedClass) loadOverdue(selectedClass);
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.message || (isAm ? 'የክፍያ ጊዜውን መዝጋት አልተቻለም' : 'Failed to close payment period')
       });
     }
   };
 
+  const handlePublishRules = async (sendNotification) => {
+    setSavingRules(true);
+    setMessage(null);
+    try {
+      const res = await API.post('/payments/school-rules/publish', {
+        ...policyForm,
+        sendNotification
+      });
+      setMessage({
+        type: 'success',
+        text: isAm
+          ? (sendNotification
+            ? `የትምህርት ቤቱ ህግና የክፍያ ስርዓት ተቀምጦ ለ${res.data.notifiedParentsCount || 0} ወላጆች ተልኳል።`
+            : 'የትምህርት ቤቱ ህግና የክፍያ ስርዓት በተሳካ ሁኔታ ተዘምኗል።')
+          : res.data.message
+      });
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.message || (isAm ? 'ህጉን ማስቀመጥ አልተቻለም' : 'Failed to update school rules')
+      });
+    } finally {
+      setSavingRules(false);
+    }
+  };
+
   if (loading) {
-    return <div className="text-center py-12 text-gray-500">{t('loading') || 'Loading...'}</div>;
+    return <div className="text-center py-12 text-gray-500">{t('loading')}</div>;
   }
 
+  const activePeriods = periods.filter((p) => p.isActive);
+
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6 gap-3">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800">{t('payments') || 'Payments'}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-800">{t('payments') || (isAm ? 'ክፍያዎች' : 'Payments')}</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            {language === 'am'
-              ? 'የክፍያ ጊዜ ገደቦችን ያስተዳድሩ፣ የተሰበሰበውን ክፍያ እና የዘገዩ ተማሪዎችን ይከታተሉ'
-              : 'Manage payment deadlines, view collections, and track overdue students'}
+            {isAm
+              ? 'ወርሃዊ ክፍያ ያስጀምሩ፣ የትምህርት ቤቱን ደንብ ለወላጆች ይላኩ፣ ክፍያዎችን ይዝጉ እና የዘገዩትን ይከታተሉ'
+              : 'Activate monthly billing cycles, manage parent school rules, close periods, and track overdue students'}
           </p>
         </div>
-        <button
-          onClick={() => setShowDeadlineForm(!showDeadlineForm)}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium shrink-0"
-        >
-          {showDeadlineForm ? (t('cancel') || 'Cancel') : (language === 'am' ? '+ የክፍያ ቀን መድብ' : '+ Set Deadline')}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => {
+              setShowRulesPanel(!showRulesPanel);
+              setShowDeadlineForm(false);
+            }}
+            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition ${
+              showRulesPanel
+                ? 'bg-amber-600 text-white border-amber-600'
+                : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+            }`}
+          >
+            {isAm ? '📜 የት/ቤቱ ህግና የክፍያ ደንብ' : '📜 School & Payment Rules'}
+          </button>
+          <button
+            onClick={() => {
+              setShowDeadlineForm(!showDeadlineForm);
+              setShowRulesPanel(false);
+            }}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium shrink-0"
+          >
+            {showDeadlineForm
+              ? t('cancel')
+              : (isAm ? '+ ወርሃዊ ክፍያ አክቲቬት አድርግ' : '+ Activate Monthly Billing')}
+          </button>
+        </div>
       </div>
 
       {message && (
         <div
-          className={`mb-4 px-4 py-3 rounded-lg ${
+          className={`px-4 py-3 rounded-lg text-sm ${
             message.type === 'success'
               ? 'bg-green-50 text-green-700 border border-green-200'
               : 'bg-red-50 text-red-700 border border-red-200'
@@ -147,18 +288,91 @@ export default function Payments() {
         </div>
       )}
 
-      {/* Set Deadline Form */}
+      {/* School Rules & Payment Business Rule Editor */}
+      {showRulesPanel && (
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-amber-200 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
+            <div>
+              <h2 className="text-lg font-bold text-gray-800">
+                {isAm ? 'ለወላጆች የሚተላለፍ የትምህርት ቤቱ ህግና የክፍያ ስርዓት' : 'Parent School Rules & Monthly Fee Policy'}
+              </h2>
+              <p className="text-xs text-gray-500">
+                {isAm
+                  ? 'ወላጆች በዳሽቦርዳቸው እና በክፍያ ገጻቸው ላይ የሚያዩትን ህግ ያስተዳድሩ እና ማሳወቂያ ይላኩ'
+                  : 'Control the policy notice displayed to parents on their portal and push notifications.'}
+              </p>
+            </div>
+            <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={policyForm.isPublishedToParents}
+                onChange={(e) => setPolicyForm({ ...policyForm, isPublishedToParents: e.target.checked })}
+                className="w-4 h-4 text-indigo-600 rounded"
+              />
+              {isAm ? 'በወላጅ ፖርታል ላይ ይታይ' : 'Visible in Parent Portal'}
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                {isAm ? 'የአማርኛ መልዕክት እና ደንብ' : 'Amharic Rules Notice'}
+              </label>
+              <textarea
+                rows={12}
+                value={policyForm.policyAm}
+                onChange={(e) => setPolicyForm({ ...policyForm, policyAm: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs leading-relaxed focus:ring-2 focus:ring-indigo-500 outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                {isAm ? 'የእንግሊዝኛ መልዕክት እና ደንብ' : 'English Rules Notice'}
+              </label>
+              <textarea
+                rows={12}
+                value={policyForm.policyEn}
+                onChange={(e) => setPolicyForm({ ...policyForm, policyEn: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs leading-relaxed focus:ring-2 focus:ring-indigo-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={savingRules}
+              onClick={() => handlePublishRules(false)}
+              className="bg-slate-700 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-medium disabled:opacity-50"
+            >
+              {isAm ? 'ለውጦችን አስቀምጥ' : 'Save Changes'}
+            </button>
+            <button
+              type="button"
+              disabled={savingRules}
+              onClick={() => handlePublishRules(true)}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium disabled:opacity-50"
+            >
+              {isAm ? 'አስቀምጥ እና ለሁሉም ወላጆች ላክ' : 'Save & Notify All Parents'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Activate Monthly Billing Form */}
       {showDeadlineForm && (
         <form
           onSubmit={handleSetDeadline}
-          className="bg-white p-6 rounded-lg shadow mb-6 space-y-4"
+          className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4"
         >
-          <h2 className="text-lg font-bold text-gray-800 mb-2">Set Payment Deadline</h2>
+          <h2 className="text-lg font-bold text-gray-800">
+            {isAm ? 'ወርሃዊ ክፍያ አክቲቬት ያድርጉ (ለ30 ቀናት)' : 'Activate Monthly Tuition Billing (30-Day Window)'}
+          </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Class
+                {isAm ? 'ክፍል' : 'Class'}
               </label>
               <select
                 required
@@ -166,7 +380,7 @@ export default function Payments() {
                 onChange={(e) => setForm({ ...form, classroomId: e.target.value })}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
               >
-                <option value="">-- Select class --</option>
+                <option value="all">{isAm ? 'ሁሉም ክፍሎች' : 'All Classes'}</option>
                 {classes.map((c) => (
                   <option key={c._id} value={c._id}>
                     {c.className}
@@ -177,12 +391,12 @@ export default function Payments() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Period Label
+                {isAm ? 'የወሩ ስም (Period)' : 'Period Label'}
               </label>
               <input
                 required
                 type="text"
-                placeholder="e.g., October 2026"
+                placeholder={isAm ? 'ለምሳሌ፡ ሚያዝያ 2019 / April 2027' : 'e.g., April 2027'}
                 value={form.periodLabel}
                 onChange={(e) => setForm({ ...form, periodLabel: e.target.value })}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
@@ -191,7 +405,7 @@ export default function Payments() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Due Date
+                {isAm ? 'የመጨረሻ ቀን (ከታዘዘበት 30 ቀን)' : 'Due Date (Default: 30 Days from Today)'}
               </label>
               <input
                 required
@@ -204,7 +418,7 @@ export default function Payments() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Base Amount (Birr)
+                {isAm ? 'መደበኛ ወርሃዊ ክፍያ (ብር)' : 'Monthly Tuition Fee (Birr)'}
               </label>
               <input
                 required
@@ -216,45 +430,148 @@ export default function Payments() {
             </div>
           </div>
 
-          <div className="bg-gray-50 p-4 rounded-lg">
+          <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
             <p className="text-sm font-medium text-gray-700 mb-3">
-              Penalty Rules (Fixed for ISCMS)
+              {isAm
+                ? 'ከ30 ቀናት ገደብ በኋላ የሚተገበሩ የቅጣት ህጎች'
+                : 'Late Penalty Business Rules (After 30-Day Window)'}
             </p>
             <div className="grid grid-cols-3 gap-3">
-              <div className="text-center bg-white p-3 rounded border">
-                <div className="text-xs text-gray-500">1 day late</div>
-                <div className="text-lg font-bold text-red-600">100 Birr</div>
+              <div className="text-center bg-white p-3 rounded-lg border">
+                <div className="text-xs text-gray-500">{isAm ? '1 ቀን ሲያልፍ' : '1 day late'}</div>
+                <div className="text-base sm:text-lg font-bold text-red-600">+200 {t('birr')}</div>
+                <div className="text-[11px] text-gray-500">{Number(form.baseAmount) + 200} {t('birr')}</div>
               </div>
-              <div className="text-center bg-white p-3 rounded border">
-                <div className="text-xs text-gray-500">2 days late</div>
-                <div className="text-lg font-bold text-red-600">300 Birr</div>
+              <div className="text-center bg-white p-3 rounded-lg border">
+                <div className="text-xs text-gray-500">{isAm ? '2 ቀናት ሲያልፍ' : '2 days late'}</div>
+                <div className="text-base sm:text-lg font-bold text-red-600">+400 {t('birr')}</div>
+                <div className="text-[11px] text-gray-500">{Number(form.baseAmount) + 400} {t('birr')}</div>
               </div>
-              <div className="text-center bg-white p-3 rounded border">
-                <div className="text-xs text-gray-500">3 days late</div>
-                <div className="text-lg font-bold text-red-600">500 Birr</div>
+              <div className="text-center bg-white p-3 rounded-lg border">
+                <div className="text-xs text-gray-500">{isAm ? '3 ቀናት ሲያልፍ' : '3 days late'}</div>
+                <div className="text-base sm:text-lg font-bold text-red-600">+500 {t('birr')}</div>
+                <div className="text-[11px] text-gray-500">{Number(form.baseAmount) + 500} {t('birr')}</div>
               </div>
             </div>
-            <div className="mt-3 text-center text-sm text-red-600 bg-red-50 p-2 rounded">
-              ⚠️ After 4 days late → Payment is BLOCKED
+            <div className="mt-3 text-center text-xs sm:text-sm text-red-700 bg-red-50 p-2.5 rounded-lg">
+              {isAm
+                ? '⚠️ 5 ቀንና ከዚያ በላይ ካለፈ ክፍያ ይዘጋል — ወላጅ በአካል ት/ቤት መገኘት አለበት'
+                : '⚠️ 5+ days overdue → Online payment is BLOCKED (Parent must appear at school in person)'}
             </div>
           </div>
 
+          <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.notifyParents}
+              onChange={(e) => setForm({ ...form, notifyParents: e.target.checked })}
+              className="w-4 h-4 text-indigo-600 rounded"
+            />
+            {isAm
+              ? 'አክቲቬት እንደሆነ ወዲያውኑ ለወላጆች የክፍያ ማሳወቂያ መልዕክት ይላክ'
+              : 'Automatically send payment notification to all parents on activation'}
+          </label>
+
           <button
             type="submit"
-            className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg"
+            disabled={submitting}
+            className="bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-xl font-medium disabled:opacity-50"
           >
-            Save Deadline
+            {submitting
+              ? (isAm ? 'በማስጀመር ላይ...' : 'Activating...')
+              : (isAm ? 'ወርሃዊ ክፍያ አክቲቬት አድርግ' : 'Activate Monthly Billing')}
           </button>
         </form>
       )}
 
+      {/* Active Monthly Billing Periods */}
+      <section className="bg-white rounded-2xl shadow-xs border border-slate-100 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 className="text-base sm:text-lg font-bold text-gray-800">
+            {isAm ? 'ንቁ እና የተዘጉ የወርሃዊ ክፍያ ጊዜያት' : 'Monthly Billing Cycles'}
+          </h2>
+          {activePeriods.length > 0 && (
+            <button
+              type="button"
+              onClick={() => handleClosePeriod('all')}
+              className="text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 px-3 py-1.5 rounded-lg transition"
+            >
+              {isAm ? `ሁሉንም ንቁ (${activePeriods.length}) ዝጋ` : `Close All Active (${activePeriods.length})`}
+            </button>
+          )}
+        </div>
+
+        {periods.length === 0 ? (
+          <p className="text-sm text-gray-500 py-4 text-center">
+            {isAm ? 'እስካሁን የተከፈተ የክፍያ ጊዜ የለም።' : 'No monthly billing periods activated yet.'}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 border-b text-xs text-gray-500 uppercase">
+                <tr>
+                  <th className="px-3 py-2.5 text-left">{isAm ? 'ክፍል' : 'Class'}</th>
+                  <th className="px-3 py-2.5 text-left">{isAm ? 'ወር / ጊዜ' : 'Period'}</th>
+                  <th className="px-3 py-2.5 text-left">{isAm ? 'መጠን' : 'Fee'}</th>
+                  <th className="px-3 py-2.5 text-left">{isAm ? 'የመጨረሻ ቀን' : 'Due Date'}</th>
+                  <th className="px-3 py-2.5 text-center">{t('status')}</th>
+                  <th className="px-3 py-2.5 text-right">{t('actions')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {periods.slice(0, 20).map((p) => (
+                  <tr key={p._id} className="border-b last:border-0 hover:bg-gray-50">
+                    <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">
+                      {p.classroom?.className || '—'}
+                    </td>
+                    <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{p.periodLabel}</td>
+                    <td className="px-3 py-2.5 font-semibold text-gray-800 whitespace-nowrap">
+                      {p.baseAmount} {t('birr')}
+                    </td>
+                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">
+                      {new Date(p.currentDueDate).toLocaleDateString()}
+                    </td>
+                    <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                      <span
+                        className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
+                          p.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {p.isActive ? (isAm ? 'ክፍት (ንቁ)' : 'Active / Open') : (isAm ? 'ተዘግቷል' : 'Closed')}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                      {p.isActive ? (
+                        <button
+                          type="button"
+                          onClick={() => handleClosePeriod(p._id)}
+                          className="text-xs font-semibold text-red-600 hover:text-red-800 bg-red-50 px-2.5 py-1 rounded-lg"
+                        >
+                          {isAm ? 'ዝጋ' : 'Close'}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-gray-400">
+                          {p.closedAt ? new Date(p.closedAt).toLocaleDateString() : '—'}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       {/* Finance Summary */}
-      <section className="mb-6">
-        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3">💰 {language === 'am' ? 'የፋይናንስ ማጠቃለያ' : 'Finance Summary'}</h2>
+      <section>
+        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3">
+          💰 {isAm ? 'የፋይናንስ ማጠቃለያ' : 'Finance Summary'}
+        </h2>
         <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
           <FinanceCard
             title={t('totalCollected') || 'Total Collected'}
-            value={`${finance?.summary?.totalPaid || 0} ${t('birr') || 'Birr'}`}
+            value={`${finance?.summary?.totalPaid || 0} ${t('birr')}`}
             color="emerald"
           />
           <FinanceCard
@@ -269,7 +586,7 @@ export default function Payments() {
           />
           <FinanceCard
             title={t('penalties') || 'Penalties'}
-            value={`${finance?.summary?.totalPenalties || 0} ${t('birr') || 'Birr'}`}
+            value={`${finance?.summary?.totalPenalties || 0} ${t('birr')}`}
             color="red"
           />
         </div>
@@ -277,10 +594,14 @@ export default function Payments() {
 
       {/* Overdue Tracker */}
       <section>
-        <h2 className="text-lg font-bold text-gray-700 mb-3">⚠️ Overdue Students</h2>
+        <h2 className="text-lg font-bold text-gray-700 mb-3">
+          ⚠️ {isAm ? 'ክፍያ ያዘገዩ ተማሪዎች' : 'Overdue Students'}
+        </h2>
 
-        <div className="bg-white p-4 rounded-lg shadow mb-4 flex gap-3 items-center">
-          <label className="text-sm font-medium text-gray-700">Select Class:</label>
+        <div className="bg-white p-4 rounded-xl shadow-xs border border-slate-100 mb-4 flex flex-wrap gap-3 items-center">
+          <label className="text-sm font-medium text-gray-700">
+            {isAm ? 'ክፍል ይምረጡ:' : 'Select Class:'}
+          </label>
           <select
             value={selectedClass}
             onChange={(e) => {
@@ -290,7 +611,7 @@ export default function Payments() {
             }}
             className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           >
-            <option value="">-- Choose class --</option>
+            <option value="">{isAm ? '-- ክፍል ይምረጡ --' : '-- Choose class --'}</option>
             {classes.map((c) => (
               <option key={c._id} value={c._id}>
                 {c.className}
@@ -303,42 +624,44 @@ export default function Payments() {
               onClick={handleSendReminders}
               className="ml-auto bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition"
             >
-              🔔 Send Fee / Penalty Reminders
+              🔔 {isAm ? 'የክፍያ / የቅጣት ማስታወሻ ላክ' : 'Send Fee / Penalty Reminders'}
             </button>
           )}
         </div>
 
         {overdueData && (
-          <div className="bg-white rounded-lg shadow overflow-hidden">
-            {overdueData.daysLate === 0 ? (
+          <div className="bg-white rounded-xl shadow-xs border border-slate-100 overflow-x-auto">
+            {overdueData.daysLate <= 0 ? (
               <div className="p-6 text-center text-green-600 font-medium">
-                ✅ No overdue students — everyone paid on time!
+                ✅ {isAm ? 'ሁሉም በወቅቱ ከፍለዋል — የዘገየ ተማሪ የለም!' : 'No overdue students — everyone paid on time!'}
               </div>
             ) : overdueData.count === 0 ? (
               <div className="p-6 text-center text-gray-500">
-                No overdue students for this class.
+                {isAm ? 'ለዚህ ክፍል የዘገየ ተማሪ የለም።' : 'No overdue students for this class.'}
               </div>
             ) : (
               <>
                 <div className="bg-yellow-50 px-4 py-3 border-b border-yellow-200">
                   <span className="text-sm font-medium text-yellow-800">
-                    {overdueData.count} student(s) overdue by {overdueData.daysLate} day(s)
+                    {isAm
+                      ? `${overdueData.count} ተማሪ(ዎች) በ${overdueData.daysLate} ቀን(ናት) ዘግይተዋል`
+                      : `${overdueData.count} student(s) overdue by ${overdueData.daysLate} day(s)`}
                   </span>
                 </div>
                 <table className="w-full">
                   <thead className="bg-gray-50 border-b">
                     <tr>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Student
+                        {t('student')}
                       </th>
                       <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                        Days Late
+                        {t('daysLate')}
                       </th>
                       <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                        Penalty
+                        {t('penalty')}
                       </th>
                       <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                        Status
+                        {t('status')}
                       </th>
                     </tr>
                   </thead>
@@ -346,27 +669,21 @@ export default function Payments() {
                     {overdueData.overdueStudents.map((s) => (
                       <tr key={s.student.id} className="border-b hover:bg-gray-50">
                         <td className="px-4 py-3 text-sm">
-                          <div className="font-medium text-gray-800">
-                            {s.student.fullName}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            {s.student.email}
-                          </div>
+                          <div className="font-medium text-gray-800">{s.student.fullName}</div>
+                          <div className="text-xs text-gray-500">{s.student.email}</div>
                         </td>
+                        <td className="px-4 py-3 text-sm text-center">{s.daysLate}</td>
                         <td className="px-4 py-3 text-sm text-center">
-                          {s.daysLate}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-center">
-                          {s.blocked ? '—' : `${s.penalty} Birr`}
+                          {s.blocked ? '—' : `${s.penalty} ${t('birr')}`}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {s.blocked ? (
-                            <span className="text-xs px-2 py-1 rounded bg-red-100 text-red-800">
-                              BLOCKED
+                            <span className="text-xs px-2 py-1 rounded bg-red-100 text-red-800 font-semibold">
+                              {isAm ? 'ታግዷል (በአካል ይቅረቡ)' : 'BLOCKED'}
                             </span>
                           ) : (
-                            <span className="text-xs px-2 py-1 rounded bg-yellow-100 text-yellow-800">
-                              Overdue
+                            <span className="text-xs px-2 py-1 rounded bg-yellow-100 text-yellow-800 font-semibold">
+                              {t('overdue')}
                             </span>
                           )}
                         </td>
@@ -380,8 +697,8 @@ export default function Payments() {
         )}
 
         {!overdueData && (
-          <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg">
-            Select a class above to see overdue students.
+          <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-xl">
+            {isAm ? 'የዘገዩ ተማሪዎችን ለማየት ከላይ ክፍል ይምረጡ።' : 'Select a class above to see overdue students.'}
           </div>
         )}
       </section>

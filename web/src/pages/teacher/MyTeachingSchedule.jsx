@@ -1,9 +1,19 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const DAYS = [
+  { en: 'Monday', am: 'ሰኞ' },
+  { en: 'Tuesday', am: 'ማክሰኞ' },
+  { en: 'Wednesday', am: 'ረቡዕ' },
+  { en: 'Thursday', am: 'ሐሙስ' },
+  { en: 'Friday', am: 'አርብ' }
+];
 
 export default function MyTeachingSchedule() {
+  const { t, language } = useLanguage();
+  const isAm = language === 'am';
+
   const [schedule, setSchedule] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,7 +34,11 @@ export default function MyTeachingSchedule() {
   }, []);
 
   if (loading) {
-    return <div className="p-8 text-center text-slate-400">Loading your teaching schedule...</div>;
+    return (
+      <div className="p-8 text-center text-slate-400">
+        {isAm ? 'የማስተማሪያ መርሃ-ግብርዎ በመጫን ላይ...' : 'Loading your teaching schedule...'}
+      </div>
+    );
   }
 
   const totalPeriodsThisWeek = schedule.reduce((acc, curr) => acc + (curr.slots?.length || 0), 0);
@@ -34,34 +48,36 @@ export default function MyTeachingSchedule() {
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <span>📅</span> My Teaching Schedule
+            <span>📅</span> {t('teachingSchedule') || (isAm ? 'የማስተማሪያ መርሃ-ግብር' : 'My Teaching Schedule')}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Weekly timetable of all your teaching periods across classes
+            {isAm
+              ? 'በየክፍሉ የሚያስተምሩባቸው ሳምንታዊ ክፍለ-ጊዜያት'
+              : 'Weekly timetable of all your teaching periods across classes'}
           </p>
         </div>
         <div className="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-xl text-sm font-semibold border border-emerald-100 self-start sm:self-auto">
-          {totalPeriodsThisWeek} Periods / Week
+          {isAm ? `${totalPeriodsThisWeek} ክፍለ-ጊዜ / ሳምንት` : `${totalPeriodsThisWeek} Periods / Week`}
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {DAYS.map((dayName) => {
-          const dayData = schedule.find((d) => d.day === dayName);
+        {DAYS.map((day) => {
+          const dayData = schedule.find((d) => d.day === day.en);
           const slots = dayData?.slots || [];
 
           return (
-            <div key={dayName} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
+            <div key={day.en} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-                <h3 className="font-bold text-slate-800 text-base">{dayName}</h3>
+                <h3 className="font-bold text-slate-800 text-base">{isAm ? day.am : day.en}</h3>
                 <span className="text-xs bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded-full">
-                  {slots.length} Classes
+                  {isAm ? `${slots.length} ክፍሎች` : `${slots.length} Classes`}
                 </span>
               </div>
 
               {slots.length === 0 ? (
                 <div className="py-8 text-center text-xs text-slate-400 my-auto">
-                  No classes scheduled for {dayName}
+                  {isAm ? `ለ${day.am} የተመደበ ክፍል የለም` : `No classes scheduled for ${day.en}`}
                 </div>
               ) : (
                 <div className="space-y-2.5 flex-1">
@@ -75,7 +91,7 @@ export default function MyTeachingSchedule() {
                           {slot.subject}
                         </span>
                         <span className="text-[10px] font-semibold bg-white text-emerald-700 px-2 py-0.5 rounded-md border border-emerald-200">
-                          Period {slot.period}
+                          {isAm ? `ክፍለ-ጊዜ ${slot.period}` : `Period ${slot.period}`}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs text-slate-500 mt-1.5">

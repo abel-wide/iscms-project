@@ -7,23 +7,24 @@ export default function StudentsList() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const { t } = useLanguage(); 
+  const { t, language } = useLanguage();
+  const isAm = language === 'am';
 
   useEffect(() => {
     const fetchStudents = async () => {
       try {
-        const res = await API.get('/users?role=student'); 
+        const res = await API.get('/users?role=student');
         setStudents(res.data);
       } catch (err) {
-        console.error("Error fetching students:", err);
-        setError('ተማሪዎችን ማምጣት አልተቻለም። እባክህ የኤፒአይ አድራሻውን አረጋግጥ።');
+        console.error('Error fetching students:', err);
+        setError(isAm ? 'ተማሪዎችን ማምጣት አልተቻለም።' : 'Failed to load students.');
       } finally {
         setLoading(false);
       }
     };
 
     fetchStudents();
-  }, []);
+  }, [isAm]);
 
   if (loading) {
     return (
@@ -39,7 +40,9 @@ export default function StudentsList() {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">{t('studentsList')}</h1>
-          <p className="text-sm text-slate-500">በትምህርት ቤቱ የተመዘገቡ ተማሪዎችን እዚህ ማየት ይችላሉ።</p>
+          <p className="text-sm text-slate-500">
+            {isAm ? 'በትምህርት ቤቱ የተመዘገቡ ተማሪዎችን እዚህ ማየት ይችላሉ።' : 'View all students enrolled in the school.'}
+          </p>
         </div>
       </div>
 
@@ -78,7 +81,7 @@ export default function StudentsList() {
                     <td className="p-4 text-slate-600 whitespace-nowrap">{student.gradeLevel || student.className || t('notAssigned')}</td>
                     <td className="p-4 whitespace-nowrap">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${student.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
-                        {student.isActive !== false ? t('active') : 'Pending'}
+                        {student.isActive !== false ? t('active') : t('pending')}
                       </span>
                     </td>
                     <td className="p-4 text-right whitespace-nowrap">
@@ -91,7 +94,7 @@ export default function StudentsList() {
               ) : (
                 <tr>
                   <td colSpan="5" className="p-8 text-center text-slate-500">
-                    ምንም ተማሪ አልተገኘም።
+                    {isAm ? 'ምንም ተማሪ አልተገኘም።' : 'No students found.'}
                   </td>
                 </tr>
               )}

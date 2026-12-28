@@ -14,25 +14,40 @@ const paymentSettingsSchema = new mongoose.Schema({
   baseAmount: {
     type: Number,
     required: true,
-    min: 0
-    // e.g., 500 Birr per student
+    min: 0,
+    default: 1500
+    // 1500 Birr per student per 30-day monthly period
   },
-  // Penalty rules by days late
+  // Penalty rules by days late after the 30-day payment window
   penaltyRules: {
     type: Map,
     of: Number,
     default: {
-      '1': 100,
-      '2': 300,
-      '3': 500
+      '1': 200,
+      '2': 400,
+      '3': 500,
+      '4': 500
     }
-    // Day 1 → 100 Birr, Day 2 → 300 Birr, Day 3 → 500 Birr
-    // 4+ days → payment blocked
+    // Day 1 -> 200 Birr, Day 2 -> 400 Birr, Day 3-4 -> 500 Birr
+    // 5+ days -> payment blocked (in-person required)
   },
   // After this many days late, payment is blocked
   blockAfterDays: {
     type: Number,
-    default: 4
+    default: 5
+  },
+  activatedAt: {
+    type: Date,
+    default: Date.now
+  },
+  closedAt: {
+    type: Date,
+    default: null
+  },
+  closedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
   },
   classroom: {
     type: mongoose.Schema.Types.ObjectId,

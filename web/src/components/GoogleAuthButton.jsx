@@ -290,9 +290,13 @@ export default function GoogleAuthButton({ onError, onSuccessMessage }) {
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
                 >
                   <option value="student">{language === 'am' ? 'ተማሪ' : 'Student'}</option>
-                  <option value="teacher">{language === 'am' ? 'መምህር' : 'Teacher'}</option>
                   <option value="parent">{language === 'am' ? 'ወላጅ' : 'Parent'}</option>
                 </select>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  {language === 'am'
+                    ? 'የመምህር፣ የአስተዳዳሪ እና የሬጅስትራር መለያዎች በአድሚን ብቻ ይፈጠራሉ።'
+                    : 'Teacher, Admin, and Registrar accounts are created by administrators only.'}
+                </p>
               </div>
 
               {modalForm.role === 'student' && (

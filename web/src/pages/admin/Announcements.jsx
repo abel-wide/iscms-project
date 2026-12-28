@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
 export default function Announcements() {
+  const { t, language } = useLanguage();
+  const isAm = language === 'am';
+
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -86,10 +90,10 @@ export default function Announcements() {
 
       if (editingItem) {
         await API.put(`/announcements/${editingItem._id}`, payload);
-        setMessage({ type: 'success', text: 'Announcement updated' });
+        setMessage({ type: 'success', text: isAm ? 'ማስታወቂያው ተስተካክሏል' : 'Announcement updated' });
       } else {
         await API.post('/announcements', payload);
-        setMessage({ type: 'success', text: 'Announcement published' });
+        setMessage({ type: 'success', text: isAm ? 'ማስታወቂያው ተለጥፏል' : 'Announcement published' });
       }
 
       setShowForm(false);
@@ -98,22 +102,25 @@ export default function Announcements() {
     } catch (err) {
       setMessage({
         type: 'error',
-        text: err.response?.data?.message || 'Operation failed'
+        text: err.response?.data?.message || (isAm ? 'ተግባሩ አልተሳካም' : 'Operation failed')
       });
     }
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Delete announcement "${item.title}"?`)) return;
+    const confirmMsg = isAm
+      ? `"${item.title}" የተሰኘውን ማስታወቂያ መሰረዝ ይፈልጋሉ?`
+      : `Delete announcement "${item.title}"?`;
+    if (!window.confirm(confirmMsg)) return;
 
     try {
       await API.delete(`/announcements/${item._id}`);
-      setMessage({ type: 'success', text: 'Announcement deleted' });
+      setMessage({ type: 'success', text: isAm ? 'ማስታወቂያው ተሰርዟል' : 'Announcement deleted' });
       refresh();
     } catch (err) {
       setMessage({
         type: 'error',
-        text: err.response?.data?.message || 'Delete failed'
+        text: err.response?.data?.message || (isAm ? 'መሰረዝ አልተቻለም' : 'Delete failed')
       });
     }
   };
@@ -133,16 +140,18 @@ export default function Announcements() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Announcements</h1>
+          <h1 className="text-2xl font-bold text-gray-800">{t('announcements')}</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Broadcast messages to students, teachers, and parents
+            {isAm
+              ? 'ለተማሪዎች፣ ለመምህራን እና ለወላጆች ማስታወቂያዎችን ያስተላልፉ'
+              : 'Broadcast messages to students, teachers, and parents'}
           </p>
         </div>
         <button
           onClick={openCreateForm}
           className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg"
         >
-          + New Announcement
+          {isAm ? '+ አዲስ ማስታወቂያ' : '+ New Announcement'}
         </button>
       </div>
 
@@ -159,10 +168,12 @@ export default function Announcements() {
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-gray-500">Loading...</div>
+        <div className="text-center py-12 text-gray-500">{t('loading')}</div>
       ) : announcements.length === 0 ? (
         <div className="text-center py-12 bg-gray-50 rounded-lg text-gray-500">
-          No announcements yet. Click "New Announcement" to publish one.
+          {isAm
+            ? 'እስካሁን ምንም ማስታወቂያ የለም። ለመለጠፍ "+ አዲስ ማስታወቂያ" ይጫኑ።'
+            : 'No announcements yet. Click "New Announcement" to publish one.'}
         </div>
       ) : (
         <div className="space-y-4">
@@ -173,6 +184,8 @@ export default function Announcements() {
               onEdit={() => openEditForm(a)}
               onDelete={() => handleDelete(a)}
               onToggleActive={() => toggleActive(a)}
+              isAm={isAm}
+              t={t}
             />
           ))}
         </div>
@@ -184,7 +197,9 @@ export default function Announcements() {
           <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-auto">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold text-gray-800">
-                {editingItem ? 'Edit Announcement' : 'New Announcement'}
+                {editingItem
+                  ? (isAm ? 'ማስታወቂያ አስተካክል' : 'Edit Announcement')
+                  : (isAm ? 'አዲስ ማስታወቂያ' : 'New Announcement')}
               </h2>
               <button
                 onClick={() => setShowForm(false)}
@@ -197,28 +212,28 @@ export default function Announcements() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Title
+                  {t('title')}
                 </label>
                 <input
                   required
                   type="text"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="e.g., School Closed for Holiday"
+                  placeholder={isAm ? 'ለምሳሌ፡ ትምህርት ቤቱ በበዓል ምክንያት ዝግ ነው' : 'e.g., School Closed for Holiday'}
                   className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Message
+                  {isAm ? 'መልዕክት' : 'Message'}
                 </label>
                 <textarea
                   required
                   rows="4"
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  placeholder="Write your message..."
+                  placeholder={isAm ? 'መልዕክትዎን እዚህ ይጻፉ...' : 'Write your message...'}
                   className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                 />
               </div>
@@ -226,57 +241,57 @@ export default function Announcements() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Audience
+                    {isAm ? 'ተደራሽነት' : 'Audience'}
                   </label>
                   <select
                     value={form.audience}
                     onChange={(e) => setForm({ ...form, audience: e.target.value })}
                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                   >
-                    <option value="all">Everyone</option>
-                    <option value="students">Students only</option>
-                    <option value="teachers">Teachers only</option>
-                    <option value="parents">Parents only</option>
-                    <option value="staff">Staff only</option>
+                    <option value="all">{isAm ? 'ሁሉም ሰው' : 'Everyone'}</option>
+                    <option value="students">{isAm ? 'ተማሪዎች ብቻ' : 'Students only'}</option>
+                    <option value="teachers">{isAm ? 'መምህራን ብቻ' : 'Teachers only'}</option>
+                    <option value="parents">{isAm ? 'ወላጆች ብቻ' : 'Parents only'}</option>
+                    <option value="staff">{isAm ? 'ሰራተኞች ብቻ' : 'Staff only'}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Priority
+                    {isAm ? 'ቅድሚያ' : 'Priority'}
                   </label>
                   <select
                     value={form.priority}
                     onChange={(e) => setForm({ ...form, priority: e.target.value })}
                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                   >
-                    <option value="normal">Normal</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
+                    <option value="normal">{isAm ? 'መደበኛ' : 'Normal'}</option>
+                    <option value="high">{isAm ? 'ከፍተኛ' : 'High'}</option>
+                    <option value="urgent">{isAm ? 'አስቸኳይ' : 'Urgent'}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Category
+                    {t('category')}
                   </label>
                   <select
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                   >
-                    <option value="general">General</option>
-                    <option value="holiday">Holiday</option>
-                    <option value="exam">Exam</option>
-                    <option value="meeting">Meeting</option>
-                    <option value="event">Event</option>
-                    <option value="urgent">Urgent</option>
+                    <option value="general">{isAm ? 'ጠቅላላ' : 'General'}</option>
+                    <option value="holiday">{isAm ? 'በዓል' : 'Holiday'}</option>
+                    <option value="exam">{isAm ? 'ፈተና' : 'Exam'}</option>
+                    <option value="meeting">{isAm ? 'ስብሰባ' : 'Meeting'}</option>
+                    <option value="event">{isAm ? 'ዝግጅት' : 'Event'}</option>
+                    <option value="urgent">{isAm ? 'አስቸኳይ' : 'Urgent'}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Expires On (optional)
+                    {isAm ? 'የሚያበቃበት ቀን (አማራጭ)' : 'Expires On (optional)'}
                   </label>
                   <input
                     type="date"
@@ -292,14 +307,14 @@ export default function Announcements() {
                   type="submit"
                   className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg"
                 >
-                  {editingItem ? 'Update' : 'Publish'}
+                  {editingItem ? (isAm ? 'አዘምን' : 'Update') : (isAm ? 'ለጥፍ' : 'Publish')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
                   className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  Cancel
+                  {t('cancel')}
                 </button>
               </div>
             </form>
@@ -310,7 +325,7 @@ export default function Announcements() {
   );
 }
 
-function AnnouncementCard({ announcement, onEdit, onDelete, onToggleActive }) {
+function AnnouncementCard({ announcement, onEdit, onDelete, onToggleActive, isAm, t }) {
   const a = announcement;
 
   const priorityColors = {
@@ -348,12 +363,12 @@ function AnnouncementCard({ announcement, onEdit, onDelete, onToggleActive }) {
                 <span className={`px-2 py-0.5 rounded border ${priorityColors[a.priority]}`}>
                   {a.priority}
                 </span>
-                <span className="text-gray-500">for {a.audience}</span>
+                <span className="text-gray-500">{isAm ? `ለ ${a.audience}` : `for ${a.audience}`}</span>
                 <span className="text-gray-300">·</span>
                 <span className="text-gray-500">{a.category}</span>
                 {!a.isActive && (
                   <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded">
-                    INACTIVE
+                    {t('inactive')}
                   </span>
                 )}
               </div>
@@ -365,10 +380,10 @@ function AnnouncementCard({ announcement, onEdit, onDelete, onToggleActive }) {
 
         <div className="flex justify-between items-center pt-3 border-t border-gray-100">
           <div className="text-xs text-gray-500">
-            By {a.publishedBy?.fullName || 'Admin'} ·{' '}
+            {t('by')} {a.publishedBy?.fullName || (isAm ? 'አድሚን' : 'Admin')} ·{' '}
             {new Date(a.createdAt).toLocaleDateString()}
             {a.expiresAt && (
-              <> · Expires {new Date(a.expiresAt).toLocaleDateString()}</>
+              <> · {isAm ? 'የሚያበቃበት' : 'Expires'} {new Date(a.expiresAt).toLocaleDateString()}</>
             )}
           </div>
           <div className="flex gap-2">
@@ -376,13 +391,13 @@ function AnnouncementCard({ announcement, onEdit, onDelete, onToggleActive }) {
               onClick={onToggleActive}
               className="text-xs text-gray-600 hover:underline"
             >
-              {a.isActive ? 'Deactivate' : 'Activate'}
+              {a.isActive ? t('deactivate') : t('activate')}
             </button>
             <button onClick={onEdit} className="text-xs text-blue-600 hover:underline">
-              Edit
+              {t('edit')}
             </button>
             <button onClick={onDelete} className="text-xs text-red-600 hover:underline">
-              Delete
+              {t('delete')}
             </button>
           </div>
         </div>

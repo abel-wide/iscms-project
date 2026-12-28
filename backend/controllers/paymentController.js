@@ -1,27 +1,44 @@
 const Payment = require('../models/Payment');
 const PaymentSettings = require('../models/PaymentSettings');
+const SchoolPolicy = require('../models/SchoolPolicy');
 const User = require('../models/User');
 const Class = require('../models/Class');
+const Notification = require('../models/Notification');
 const axios = require('axios');
+
+const DEFAULT_PENALTY_RULES = { '1': 200, '2': 400, '3': 500, '4': 500 };
+const DEFAULT_BLOCK_AFTER_DAYS = 5;
+const DEFAULT_BASE_AMOUNT = 1500;
 
 // ==========================================
 // HELPER: Calculate penalty based on days late
 // ==========================================
-function calculatePenalty(daysLate, penaltyRules, blockAfterDays) {
+function calculatePenalty(daysLate, penaltyRules, blockAfterDays = DEFAULT_BLOCK_AFTER_DAYS) {
   if (daysLate <= 0) {
     return { penalty: 0, blocked: false };
   }
 
-  if (daysLate >= blockAfterDays) {
+  const limit = Number(blockAfterDays) || DEFAULT_BLOCK_AFTER_DAYS;
+  if (daysLate >= limit) {
     return { penalty: null, blocked: true };
   }
 
   const rules = penaltyRules instanceof Map
     ? Object.fromEntries(penaltyRules)
-    : penaltyRules;
+    : (penaltyRules || DEFAULT_PENALTY_RULES);
 
-  const penalty = rules[daysLate.toString()] || 0;
-  return { penalty, blocked: false };
+  let penalty = rules[daysLate.toString()];
+  if (penalty === undefined || penalty === null) {
+    // Walk down to the highest pre-block tier (e.g., day 4 uses day 3 penalty = 500)
+    for (let d = daysLate - 1; d >= 1; d -= 1) {
+      if (rules[d.toString()] !== undefined) {
+        penalty = rules[d.toString()];
+        break;
+      }
+    }
+  }
+
+  return { penalty: Number(penalty) || 0, blocked: false };
 }
 
 // ==========================================
@@ -34,8 +51,11 @@ function daysBetween(date1, date2) {
 }
 
 // ==========================================
-// 1. SET DEADLINE (Admin only)
+// 1. ACTIVATE / SET MONTHLY DEADLINE (Admin)
 // POST /api/payments/set-deadline
+// Supports single classroomId or classroomId='all'
+// Default: 1500 Birr, 30 days due window, +200/+400/+500 penalties, block at 5+ days
+// Automatically notifies parents of students in target classes
 // ==========================================
 exports.setDeadline = async (req, res) => {
   try {
@@ -45,45 +65,252 @@ exports.setDeadline = async (req, res) => {
       baseAmount,
       classroomId,
       penaltyRules,
-      blockAfterDays
+      blockAfterDays,
+      notifyParents = true
     } = req.body;
 
-    if (!currentDueDate || !periodLabel || !baseAmount || !classroomId) {
+    if (!periodLabel || !classroomId) {
       return res.status(400).json({
-        message: 'currentDueDate, periodLabel, baseAmount, and classroomId are required'
+        message: 'periodLabel and classroomId are required'
       });
     }
 
-    const classroom = await Class.findById(classroomId);
-    if (!classroom) {
+    const activatedAt = new Date();
+    const dueDateObj = currentDueDate
+      ? new Date(currentDueDate)
+      : new Date(activatedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+    const amountValue = baseAmount !== undefined && baseAmount !== ''
+      ? Number(baseAmount)
+      : DEFAULT_BASE_AMOUNT;
+
+    const rulesValue = penaltyRules || DEFAULT_PENALTY_RULES;
+    const blockDaysValue = Number(blockAfterDays) || DEFAULT_BLOCK_AFTER_DAYS;
+
+    const targetClasses = classroomId === 'all'
+      ? await Class.find({}).populate('students', 'fullName parent')
+      : await Class.find({ _id: classroomId }).populate('students', 'fullName parent');
+
+    if (!targetClasses || targetClasses.length === 0) {
       return res.status(404).json({ message: 'Class not found' });
     }
 
+    const targetIds = targetClasses.map((c) => c._id);
+
     await PaymentSettings.updateMany(
-      { classroom: classroomId, isActive: true },
-      { isActive: false }
+      { classroom: { $in: targetIds }, isActive: true },
+      { isActive: false, closedAt: activatedAt, closedBy: req.user._id }
     );
 
-    const settings = await PaymentSettings.create({
-      currentDueDate: new Date(currentDueDate),
-      periodLabel,
-      baseAmount,
-      classroom: classroomId,
-      penaltyRules: penaltyRules || { '1': 100, '2': 300, '3': 500 },
-      blockAfterDays: blockAfterDays || 4,
-      setBy: req.user._id,
-      isActive: true
-    });
+    const createdSettings = await PaymentSettings.insertMany(
+      targetClasses.map((cls) => ({
+        currentDueDate: dueDateObj,
+        periodLabel: String(periodLabel).trim(),
+        baseAmount: amountValue,
+        classroom: cls._id,
+        penaltyRules: rulesValue,
+        blockAfterDays: blockDaysValue,
+        activatedAt,
+        setBy: req.user._id,
+        isActive: true
+      }))
+    );
+
+    let notifiedParentsCount = 0;
+    if (notifyParents !== false) {
+      const parentMap = new Map();
+      targetClasses.forEach((cls) => {
+        (cls.students || []).forEach((stu) => {
+          if (stu.parent) {
+            const pid = stu.parent.toString();
+            if (!parentMap.has(pid)) parentMap.set(pid, []);
+            parentMap.get(pid).push(stu.fullName);
+          }
+        });
+      });
+
+      const dueStr = dueDateObj.toLocaleDateString();
+      const notifs = [];
+      parentMap.forEach((studentNames, parentId) => {
+        notifs.push({
+          recipient: parentId,
+          sender: req.user._id,
+          title: `💳 Monthly Tuition Activated (${periodLabel})`,
+          message: `${periodLabel} school fee (${amountValue} Birr) for ${studentNames.join(', ')} is now open for payment until ${dueStr} (30 days). Late penalties apply after due date (1d: 200, 2d: 400, 3d: 500 Birr; 5+ days blocked).`,
+          type: 'payment',
+          priority: 'high',
+          link: '/parent/payments'
+        });
+      });
+
+      if (notifs.length > 0) {
+        await Notification.insertMany(notifs);
+        notifiedParentsCount = notifs.length;
+      }
+    }
 
     res.status(201).json({
-      message: 'Payment deadline set successfully',
-      settings
+      message: `Monthly billing activated for ${createdSettings.length} class(es) and ${notifiedParentsCount} parent(s) notified.`,
+      settings: createdSettings.length === 1 ? createdSettings[0] : createdSettings,
+      settingsCount: createdSettings.length,
+      notifiedParentsCount
     });
   } catch (error) {
     console.error('=== setDeadline ERROR ===');
     console.error(error.stack);
     res.status(500).json({
       message: 'Error setting deadline',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// 1B. GET ALL BILLING PERIODS (Admin)
+// GET /api/payments/periods
+// ==========================================
+exports.getPaymentPeriods = async (req, res) => {
+  try {
+    const periods = await PaymentSettings.find({})
+      .populate('classroom', 'className gradeLevel section')
+      .sort({ isActive: -1, createdAt: -1 })
+      .limit(100);
+
+    res.json({
+      message: 'Payment periods fetched',
+      count: periods.length,
+      periods
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error fetching payment periods',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// 1C. CLOSE BILLING PERIOD (Admin)
+// PUT /api/payments/deadline/:id/close
+// ==========================================
+exports.closeDeadline = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const closedAt = new Date();
+
+    if (id === 'all') {
+      const result = await PaymentSettings.updateMany(
+        { isActive: true },
+        { isActive: false, closedAt, closedBy: req.user._id }
+      );
+      return res.json({
+        message: `Closed ${result.modifiedCount} active payment period(s).`,
+        modifiedCount: result.modifiedCount
+      });
+    }
+
+    const updated = await PaymentSettings.findByIdAndUpdate(
+      id,
+      { isActive: false, closedAt, closedBy: req.user._id },
+      { new: true }
+    ).populate('classroom', 'className');
+
+    if (!updated) {
+      return res.status(404).json({ message: 'Payment period not found' });
+    }
+
+    res.json({
+      message: 'Payment period closed successfully',
+      period: updated
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error closing payment period',
+      error: error.message
+    });
+  }
+};
+
+// ==========================================
+// 1D. SCHOOL RULES & PAYMENT POLICY (Admin + Parents)
+// GET /api/payments/school-rules
+// POST /api/payments/school-rules/publish
+// ==========================================
+exports.getSchoolRules = async (req, res) => {
+  try {
+    let policy = await SchoolPolicy.findOne({ key: 'parent_rules_and_payment_policy' });
+    if (!policy) {
+      policy = await SchoolPolicy.create({
+        key: 'parent_rules_and_payment_policy',
+        policyAm: SchoolPolicy.DEFAULT_POLICY_AM,
+        policyEn: SchoolPolicy.DEFAULT_POLICY_EN,
+        isPublishedToParents: true
+      });
+    }
+
+    res.json({
+      message: 'School rules fetched',
+      policy
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error fetching school rules',
+      error: error.message
+    });
+  }
+};
+
+exports.publishSchoolRules = async (req, res) => {
+  try {
+    const {
+      policyAm,
+      policyEn,
+      isPublishedToParents = true,
+      sendNotification = false
+    } = req.body;
+
+    let policy = await SchoolPolicy.findOne({ key: 'parent_rules_and_payment_policy' });
+    if (!policy) {
+      policy = new SchoolPolicy({ key: 'parent_rules_and_payment_policy' });
+    }
+
+    if (typeof policyAm === 'string' && policyAm.trim()) policy.policyAm = policyAm.trim();
+    if (typeof policyEn === 'string' && policyEn.trim()) policy.policyEn = policyEn.trim();
+    policy.isPublishedToParents = Boolean(isPublishedToParents);
+    policy.updatedBy = req.user._id;
+    if (sendNotification) {
+      policy.lastPublishedAt = new Date();
+    }
+    await policy.save();
+
+    let notifiedParentsCount = 0;
+    if (sendNotification && policy.isPublishedToParents) {
+      const parents = await User.find({ role: 'parent', isActive: true }).select('_id');
+      if (parents.length > 0) {
+        const notifs = parents.map((p) => ({
+          recipient: p._id,
+          sender: req.user._id,
+          title: '📜 የትምህርት ቤታችን ህግና ደንብ እና የክፍያ ስርዓት / School Rules & Fee Policy',
+          message: policy.policyAm,
+          type: 'announcement',
+          priority: 'high',
+          link: '/parent/payments'
+        }));
+        await Notification.insertMany(notifs);
+        notifiedParentsCount = notifs.length;
+      }
+    }
+
+    res.json({
+      message: sendNotification
+        ? `School rules saved and sent to ${notifiedParentsCount} parent(s).`
+        : 'School rules updated successfully.',
+      policy,
+      notifiedParentsCount
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error updating school rules',
       error: error.message
     });
   }
@@ -165,8 +392,10 @@ exports.checkPaymentStatus = async (req, res) => {
     });
 
     if (!settings) {
-      return res.status(404).json({
-        message: 'No active payment deadline for this student\'s class'
+      return res.json({
+        message: 'No active payment period for this student\'s class',
+        status: 'closed',
+        canPay: false
       });
     }
 
@@ -577,19 +806,24 @@ exports.getOverdueStudents = async (req, res) => {
       status: 'paid'
     }).distinct('student');
 
+    const paidSet = new Set(paidStudentIds.map((id) => id.toString()));
+    const { penalty: overduePenalty, blocked: isBlocked } = calculatePenalty(
+      daysLate,
+      settings.penaltyRules,
+      settings.blockAfterDays
+    );
+
     const overdue = classroom.students
-      .filter(s => !paidStudentIds.map(id => id.toString()).includes(s._id.toString()))
-      .map(s => ({
+      .filter((s) => !paidSet.has(s._id.toString()))
+      .map((s) => ({
         student: {
           id: s._id,
           fullName: s.fullName,
           email: s.email
         },
         daysLate,
-        penalty: daysLate < settings.blockAfterDays
-          ? (Object.fromEntries(settings.penaltyRules)[daysLate.toString()] || 0)
-          : null,
-        blocked: daysLate >= settings.blockAfterDays
+        penalty: isBlocked ? null : overduePenalty,
+        blocked: isBlocked
       }));
 
     res.json({
@@ -614,7 +848,7 @@ exports.getOverdueStudents = async (req, res) => {
 // ==========================================
 exports.initiateChapaPayment = async (req, res) => {
   try {
-    const { studentId } = req.body;
+    const { studentId, phoneNumber, paymentMethod } = req.body;
 
     if (!studentId) {
       return res.status(400).json({ message: 'studentId required' });
@@ -642,7 +876,7 @@ exports.initiateChapaPayment = async (req, res) => {
     });
 
     if (!settings) {
-      return res.status(404).json({ message: 'No payment deadline' });
+      return res.status(404).json({ message: 'No active payment period' });
     }
 
     const existing = await Payment.findOne({
@@ -660,7 +894,7 @@ exports.initiateChapaPayment = async (req, res) => {
 
     const now = new Date();
     const due = new Date(settings.currentDueDate);
-    const daysLate = Math.floor((now - due) / (1000 * 60 * 60 * 24));
+    const daysLate = daysBetween(due, now);
 
     const { penalty, blocked } = calculatePenalty(
       daysLate,
@@ -670,7 +904,7 @@ exports.initiateChapaPayment = async (req, res) => {
 
     if (blocked) {
       return res.status(403).json({
-        message: `Payment BLOCKED. ${daysLate} days late.`,
+        message: `Payment BLOCKED. ${daysLate} days late. Please appear at the school in person.`,
         daysLate,
         status: 'blocked'
       });
@@ -679,7 +913,13 @@ exports.initiateChapaPayment = async (req, res) => {
     const totalAmount = settings.baseAmount + (penalty || 0);
     const tx_ref = `ISCMS-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 
-    // 🔥 ማስተካከያ፦ አስቀድሞ የ "pending" ሪከርድ ካለ አዲስ ከመፍጠር ይልቅ ያለውን እናዘምን
+    const methodLabels = {
+      telebirr: 'Chapa Telebirr',
+      cbebirr: 'Chapa CBE Account',
+      bank: 'Chapa Bank Transfer'
+    };
+    const chosenMethodLabel = methodLabels[paymentMethod] || 'Chapa';
+
     let payment = await Payment.findOne({
       student: studentId,
       periodLabel: settings.periodLabel,
@@ -687,17 +927,15 @@ exports.initiateChapaPayment = async (req, res) => {
     });
 
     if (payment) {
-      // ያለውን ሪከርድ አዘምን (አዲስ አትፍጠር)
       payment.penalty = penalty || 0;
       payment.dueDate = settings.currentDueDate;
       payment.daysLate = daysLate > 0 ? daysLate : 0;
       payment.amount = settings.baseAmount;
-      payment.method = 'Chapa';
+      payment.method = chosenMethodLabel;
       payment.transactionId = tx_ref;
       if (daysLate > 0) payment.status = 'overdue';
       await payment.save();
     } else {
-      // ምንም ሪከርድ ከሌለ አዲስ ፍጠር
       payment = await Payment.create({
         student: studentId,
         parent: req.user.role === 'parent' ? req.user._id : null,
@@ -709,16 +947,24 @@ exports.initiateChapaPayment = async (req, res) => {
         dueDate: settings.currentDueDate,
         daysLate: daysLate > 0 ? daysLate : 0,
         status: daysLate > 0 ? 'overdue' : 'pending',
-        method: 'Chapa',
+        method: chosenMethodLabel,
         transactionId: tx_ref,
         createdBy: req.user._id
       });
     }
 
-    // Chapa API call with email and origin fallback
+    // Chapa API call with email, phone, and origin fallback
     let payerEmail = req.user.email;
     if (!payerEmail || payerEmail.endsWith('@iscms.com') || !payerEmail.includes('.')) {
       payerEmail = process.env.EMAIL_USER || 'abelyesfa5@gmail.com';
+    }
+
+    // Clean phone number for Chapa (supports 09xxxxxxxx / 07xxxxxxxx or +251...)
+    let rawPhone = (phoneNumber || req.user.phone || '').toString().trim().replace(/[\s-]/g, '');
+    if (rawPhone.startsWith('+251')) rawPhone = `0${rawPhone.slice(4)}`;
+    if (rawPhone.startsWith('251')) rawPhone = `0${rawPhone.slice(3)}`;
+    if (!/^0[79]\d{8}$/.test(rawPhone)) {
+      rawPhone = '0900123456';
     }
 
     const userFullName = req.user.fullName || req.user.name || 'Parent User';
@@ -727,6 +973,12 @@ exports.initiateChapaPayment = async (req, res) => {
     const lastName = nameParts.slice(1).join(' ') || 'User';
 
     const clientOrigin = req.headers.origin || process.env.CLIENT_URL || 'http://localhost:5173';
+    // Chapa customization.description allows only letters, numbers, spaces, hyphens, underscores, dots
+    const safeDesc = `Tuition ${student.fullName} ${settings.periodLabel} ${chosenMethodLabel}`
+      .replace(/[^a-zA-Z0-9 ._-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 100);
 
     const chapaResponse = await axios.post(
       `${process.env.CHAPA_BASE_URL}/transaction/initialize`,
@@ -736,13 +988,13 @@ exports.initiateChapaPayment = async (req, res) => {
         email: payerEmail,
         first_name: firstName,
         last_name: lastName,
-        phone_number: '0900000000',
+        phone_number: rawPhone,
         tx_ref: tx_ref,
         callback_url: `${clientOrigin}/payment/callback`,
         return_url: `${clientOrigin}/payment/success?tx_ref=${tx_ref}`,
         customization: {
           title: 'ISCMS School Fee',
-          description: `Payment for ${student.fullName} - ${settings.periodLabel}`
+          description: safeDesc
         }
       },
       {
@@ -806,7 +1058,9 @@ exports.verifyChapaPayment = async (req, res) => {
 
     payment.status = 'paid';
     payment.paymentDate = new Date();
-    payment.method = 'Chapa';
+    if (!payment.method || !payment.method.startsWith('Chapa')) {
+      payment.method = 'Chapa';
+    }
 
     await payment.save();
 

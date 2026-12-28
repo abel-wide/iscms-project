@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
 const STANDARD_PERIODS = [
   { period: 1, time: '08:30 - 09:15' },
@@ -10,9 +11,18 @@ const STANDARD_PERIODS = [
   { period: 6, time: '01:50 - 02:35' }
 ];
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const DAYS = [
+  { en: 'Monday', am: 'ሰኞ' },
+  { en: 'Tuesday', am: 'ማክሰኞ' },
+  { en: 'Wednesday', am: 'ረቡዕ' },
+  { en: 'Thursday', am: 'ሐሙስ' },
+  { en: 'Friday', am: 'አርብ' }
+];
 
 export default function ChildTimetable() {
+  const { t, language } = useLanguage();
+  const isAm = language === 'am';
+
   const [timetable, setTimetable] = useState(null);
   const [childName, setChildName] = useState('');
   const [className, setClassName] = useState('');
@@ -24,7 +34,7 @@ export default function ChildTimetable() {
         const res = await API.get('/timetable/my-timetable');
         if (res.data?.success) {
           setTimetable(res.data.data);
-          setChildName(res.data.childName || 'Child');
+          setChildName(res.data.childName || (isAm ? 'ተማሪ' : 'Child'));
           setClassName(res.data.className || '');
         }
       } catch (err) {
@@ -34,7 +44,7 @@ export default function ChildTimetable() {
       }
     };
     fetchTimetable();
-  }, []);
+  }, [isAm]);
 
   const handleDownloadPDF = async () => {
     if (!timetable?.classroom?._id) return;
@@ -53,12 +63,16 @@ export default function ChildTimetable() {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Download error:', err);
-      alert('Could not download timetable PDF.');
+      alert(isAm ? 'የክፍለ-ጊዜ ሰሌዳ PDF ማውረድ አልተቻለም።' : 'Could not download timetable PDF.');
     }
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-slate-400">Loading your child’s timetable...</div>;
+    return (
+      <div className="p-8 text-center text-slate-400">
+        {isAm ? 'የልጅዎ የክፍለ-ጊዜ ሰሌዳ በመጫን ላይ...' : 'Loading your child’s timetable...'}
+      </div>
+    );
   }
 
   return (
@@ -66,10 +80,12 @@ export default function ChildTimetable() {
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <span>📅</span> {childName}’s Class Timetable
+            <span>📅</span>
+            <span>{isAm ? `የ${childName} የክፍለ-ጊዜ ሰሌዳ` : `${childName}’s Class Timetable`}</span>
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Weekly class schedule for <span className="font-semibold text-purple-600">{className || 'Enrolled Class'}</span>
+            {isAm ? 'ሳምንታዊ የትምህርት ሰሌዳ ለ ' : 'Weekly class schedule for '}
+            <span className="font-semibold text-purple-600">{className || (isAm ? 'የተመዘገበበት ክፍል' : 'Enrolled Class')}</span>
           </p>
         </div>
         {timetable && (
@@ -77,7 +93,7 @@ export default function ChildTimetable() {
             onClick={handleDownloadPDF}
             className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-medium text-sm rounded-xl transition shadow-sm flex items-center gap-1.5 self-start sm:self-auto"
           >
-            <span>📄</span> Download PDF
+            <span>📄</span> {t('downloadPDF') || (isAm ? 'PDF አውርድ' : 'Download PDF')}
           </button>
         )}
       </div>
@@ -85,9 +101,13 @@ export default function ChildTimetable() {
       {!timetable ? (
         <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
           <span className="text-4xl block mb-2">⏳</span>
-          <h3 className="text-base font-bold text-slate-800">No Timetable Published Yet</h3>
+          <h3 className="text-base font-bold text-slate-800">
+            {isAm ? 'እስካሁን የታተመ የክፍለ-ጊዜ ሰሌዳ የለም' : 'No Timetable Published Yet'}
+          </h3>
           <p className="text-sm text-slate-500 mt-1">
-            The school administration has not generated the timetable for this class yet.
+            {isAm
+              ? 'የትምህርት ቤቱ አስተዳደር ለዚህ ክፍል ሰሌዳውን ገና አላዘጋጀም።'
+              : 'The school administration has not generated the timetable for this class yet.'}
           </p>
         </div>
       ) : (
@@ -96,10 +116,10 @@ export default function ChildTimetable() {
             <table className="w-full border-collapse min-w-[700px]">
               <thead>
                 <tr className="bg-slate-100/70 border-b border-slate-200 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">
-                  <th className="p-3.5 w-28">Day</th>
+                  <th className="p-3.5 w-28">{isAm ? 'ቀን' : 'Day'}</th>
                   {STANDARD_PERIODS.map((p) => (
                     <th key={p.period} className="p-3.5 text-center">
-                      <div>Period {p.period}</div>
+                      <div>{isAm ? `ክፍለ-ጊዜ ${p.period}` : `Period ${p.period}`}</div>
                       <div className="text-[10px] font-normal text-slate-500">{p.time}</div>
                     </th>
                   ))}
@@ -107,11 +127,11 @@ export default function ChildTimetable() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {DAYS.map((day) => {
-                  const dayData = timetable.schedule?.find((d) => d.day === day);
+                  const dayData = timetable.schedule?.find((d) => d.day === day.en);
                   return (
-                    <tr key={day} className="hover:bg-slate-50/50 transition">
+                    <tr key={day.en} className="hover:bg-slate-50/50 transition">
                       <td className="p-3.5 font-bold text-slate-700 bg-slate-50/60 text-sm whitespace-nowrap">
-                        {day}
+                        {isAm ? day.am : day.en}
                       </td>
                       {STANDARD_PERIODS.map((periodInfo) => {
                         const slot = dayData?.slots?.find((s) => s.period === periodInfo.period);
@@ -123,12 +143,12 @@ export default function ChildTimetable() {
                                   {slot.subject}
                                 </p>
                                 <p className="text-[10px] text-slate-500 mt-0.5 truncate">
-                                  👨‍🏫 {slot.teacher?.fullName || 'Assigned Teacher'}
+                                  👨‍🏫 {slot.teacher?.fullName || (isAm ? 'የተመደበ መምህር' : 'Assigned Teacher')}
                                 </p>
                               </div>
                             ) : (
                               <div className="p-2.5 text-xs text-slate-300 rounded-xl bg-slate-50">
-                                Free
+                                {isAm ? 'ነጻ' : 'Free'}
                               </div>
                             )}
                           </td>

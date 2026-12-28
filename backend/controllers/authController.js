@@ -2,12 +2,71 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const dns = require('dns');
 const axios = require('axios');
 const {
   resolveClientBaseUrl,
   sendVerificationEmail,
   sendPasswordResetEmail
 } = require('../utils/emailService');
+
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  'example.com', 'example.org', 'example.net', 'test.com', 'fake.com',
+  'mailinator.com', 'tempmail.com', 'guerrillamail.com', 'yopmail.com',
+  '10minutemail.com', 'trashmail.com', 'fakeinbox.com', 'sharklasers.com'
+]);
+
+const verifyEmailDomainHasMx = async (email) => {
+  const domain = (email.split('@')[1] || '').toLowerCase();
+  if (!domain || !domain.includes('.')) {
+    return { valid: false, message: 'Please enter a valid email address with a valid domain.' };
+  }
+  if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) {
+    return { valid: false, message: 'Temporary or placeholder email domains are not allowed. Please use a real email address.' };
+  }
+  try {
+    const mxRecords = await Promise.race([
+      dns.promises.resolveMx(domain),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('DNS_TIMEOUT')), 2500))
+    ]);
+    if (!Array.isArray(mxRecords) || mxRecords.length === 0) {
+      return { valid: false, message: `Email domain "${domain}" cannot receive emails. Please check your email address.` };
+    }
+    return { valid: true };
+  } catch (err) {
+    if (err && (err.code === 'ENOTFOUND' || err.code === 'ENODATA' || err.code === 'NXDOMAIN')) {
+      return { valid: false, message: `Email domain "${domain}" does not exist. Please enter a real email address.` };
+    }
+    // If DNS lookup timed out or offline, don't fail here; email delivery will verify reachability
+    return { valid: true };
+  }
+};
+
+const validateRegistrationInfo = async ({ fullName, email, phone, checkMx = true }) => {
+  const trimmedName = typeof fullName === 'string' ? fullName.trim() : '';
+  if (trimmedName.length < 2 || trimmedName.length > 100 || !/\p{L}{2,}/u.test(trimmedName)) {
+    return 'Please enter a valid full name (at least 2 letters).';
+  }
+
+  const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+  if (!emailRegex.test(email)) {
+    return 'Please enter a valid email address.';
+  }
+
+  if (phone && String(phone).trim()) {
+    const cleanedPhone = String(phone).trim().replace(/[\s-]/g, '');
+    if (!/^(\+?[1-9]\d{7,14}|0[79]\d{8})$/.test(cleanedPhone)) {
+      return 'Please enter a valid phone number (e.g., 0912345678 or +251912345678).';
+    }
+  }
+
+  if (checkMx) {
+    const mxCheck = await verifyEmailDomainHasMx(email);
+    if (!mxCheck.valid) return mxCheck.message;
+  }
+
+  return null;
+};
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -64,18 +123,13 @@ const validatePasswordStrength = (password) => {
 // ==========================================
 exports.register = async (req, res) => {
   try {
-    const { fullName, email: rawEmail, password, role, gradeLevel } = req.body;
+    const { fullName, email: rawEmail, password, role, gradeLevel, phone, subject } = req.body;
     const email = normalizeEmail(rawEmail);
 
     if (!fullName || !email || !password || !role) {
       return res.status(400).json({
         message: 'fullName, email, password, and role are required'
       });
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ message: 'Please enter a valid email address' });
     }
 
     const validRoles = ['admin', 'teacher', 'student', 'parent', 'registrar', 'head'];
@@ -92,11 +146,24 @@ exports.register = async (req, res) => {
 
     const adminCreating = await isAdminCreator(req);
 
-    // Public signup can only create student/teacher/parent
-    if (!adminCreating && !['student', 'teacher', 'parent'].includes(role)) {
+    // Public self-registration can only create student or parent accounts (Teachers are created by Admin)
+    if (!adminCreating && !['student', 'parent'].includes(role)) {
       return res.status(403).json({
-        message: 'Admin and Registrar accounts can only be created by administrators.'
+        message: role === 'teacher'
+          ? 'Teacher accounts are created exclusively by school administrators. Please contact the school admin.'
+          : 'Teacher, Admin, and Registrar accounts can only be created by administrators.'
       });
+    }
+
+    // Verify user registration details (name, email format, non-disposable & valid MX domain, optional phone)
+    const infoError = await validateRegistrationInfo({
+      fullName,
+      email,
+      phone,
+      checkMx: !adminCreating
+    });
+    if (infoError) {
+      return res.status(400).json({ message: infoError });
     }
 
     const existing = await findUserByEmail(email);
@@ -104,7 +171,7 @@ exports.register = async (req, res) => {
       return res.status(400).json({ message: 'Email already in use' });
     }
 
-    // 👇 የፓስወርድ ጥንካሬ አረጋግጥ
+    // Verify password strength
     const passwordErrors = validatePasswordStrength(password);
     if (passwordErrors.length > 0) {
       return res.status(400).json({
@@ -115,7 +182,7 @@ exports.register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Admin-created users bypass email OTP verification
+    // Admin-created users bypass email OTP verification (e.g. newly hired teachers)
     if (adminCreating) {
       let user;
       if (existing) {
@@ -124,6 +191,8 @@ exports.register = async (req, res) => {
         existing.password = hashedPassword;
         existing.role = role;
         existing.gradeLevel = role === 'student' ? gradeLevel : undefined;
+        if (phone !== undefined) existing.phone = phone ? String(phone).trim() : '';
+        if (subject !== undefined) existing.subject = subject ? String(subject).trim() : '';
         existing.isActive = true;
         existing.isEmailVerified = true;
         existing.emailVerificationCode = null;
@@ -138,7 +207,9 @@ exports.register = async (req, res) => {
           role,
           isActive: true,
           isEmailVerified: true,
-          ...(role === 'student' && { gradeLevel })
+          ...(role === 'student' && { gradeLevel }),
+          ...(phone && { phone: String(phone).trim() }),
+          ...(subject && { subject: String(subject).trim() })
         });
       }
 
@@ -162,6 +233,7 @@ exports.register = async (req, res) => {
       existing.password = hashedPassword;
       existing.role = role;
       existing.gradeLevel = role === 'student' ? gradeLevel : undefined;
+      if (phone) existing.phone = String(phone).trim();
       existing.isActive = role === 'student' ? false : true;
       existing.isEmailVerified = false;
       existing.emailVerificationCode = hashValue(verifyCode);
@@ -179,7 +251,8 @@ exports.register = async (req, res) => {
         emailVerificationCode: hashValue(verifyCode),
         emailVerificationToken: hashValue(verifyToken),
         emailVerificationExpire: verifyExpire,
-        ...(role === 'student' && { gradeLevel })
+        ...(role === 'student' && { gradeLevel }),
+        ...(phone && { phone: String(phone).trim() })
       });
       createdNew = true;
     }
@@ -567,10 +640,12 @@ exports.googleAuth = async (req, res) => {
       });
     }
 
-    const allowedSelfRoles = ['student', 'teacher', 'parent'];
+    const allowedSelfRoles = ['student', 'parent'];
     if (!allowedSelfRoles.includes(role)) {
-      return res.status(400).json({
-        message: `Invalid role. Must be one of: ${allowedSelfRoles.join(', ')}`
+      return res.status(role === 'teacher' ? 403 : 400).json({
+        message: role === 'teacher'
+          ? 'Teacher accounts are created exclusively by school administrators.'
+          : `Invalid role. Must be one of: ${allowedSelfRoles.join(', ')}`
       });
     }
 
@@ -703,7 +778,7 @@ exports.updateUser = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    const fields = ['fullName', 'email', 'role', 'isActive', 'gradeLevel'];
+    const fields = ['fullName', 'email', 'role', 'isActive', 'gradeLevel', 'phone', 'subject'];
 
     fields.forEach((f) => {
       if (req.body[f] !== undefined) user[f] = req.body[f];

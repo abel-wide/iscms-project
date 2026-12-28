@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import API from '../../services/api';
+import { useLanguage } from '../../context/useLanguage';
 
 export default function PaymentCallback() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { language } = useLanguage();
+  const isAm = language === 'am';
+
   const [status, setStatus] = useState('verifying');
-  const [message, setMessage] = useState('Verifying payment...');
+  const [amount, setAmount] = useState('');
   const [receiptNumber, setReceiptNumber] = useState('');
+  const [errorText, setErrorText] = useState('');
 
   useEffect(() => {
     const verify = async () => {
@@ -20,7 +25,9 @@ export default function PaymentCallback() {
 
       if (!txRef) {
         setStatus('error');
-        setMessage('No transaction reference found. Please contact support.');
+        setErrorText(
+          isAm ? 'የግብይት መለያ አልተገኘም። እባክዎ አስተዳደሩን ያግኙ።' : 'No transaction reference found. Please contact support.'
+        );
         return;
       }
 
@@ -29,48 +36,72 @@ export default function PaymentCallback() {
         localStorage.removeItem('pending_chapa_tx_ref');
         const receipt = res.data.receiptNumber || res.data.payment?.receiptNumber || '';
         setReceiptNumber(receipt);
+        setAmount(res.data.payment?.totalAmount || '');
         setStatus('success');
-        setMessage(`Payment of ${res.data.payment?.totalAmount || ''} ETB verified successfully!`);
         setTimeout(() => navigate('/parent/history'), 4000);
       } catch (err) {
         setStatus('error');
-        setMessage(err.response?.data?.message || 'Payment verification failed. Please try again.');
+        setErrorText(
+          err.response?.data?.message ||
+            (isAm ? 'ክፍያውን ማረጋገጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።' : 'Payment verification failed. Please try again.')
+        );
       }
     };
 
     verify();
-  }, [searchParams, navigate]);
+  }, [searchParams, navigate, isAm]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-8 text-center">
+      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-8 text-center">
         {status === 'verifying' && (
           <>
             <div className="text-6xl mb-4">⏳</div>
-            <h1 className="text-2xl font-bold text-gray-800">Verifying...</h1>
-            <p className="text-gray-600 mt-2">{message}</p>
+            <h1 className="text-2xl font-bold text-gray-800">
+              {isAm ? 'በማረጋገጥ ላይ...' : 'Verifying...'}
+            </h1>
+            <p className="text-gray-600 mt-2">
+              {isAm ? 'ክፍያዎን በChapa በኩል በማረጋገጥ ላይ ነን።' : 'Verifying your payment...'}
+            </p>
           </>
         )}
 
         {status === 'success' && (
           <>
             <div className="text-6xl mb-4">✅</div>
-            <h1 className="text-2xl font-bold text-green-600">Payment Successful!</h1>
-            <p className="text-gray-600 mt-2">{message}</p>
-            <p className="text-sm text-gray-400 mt-4">Redirecting to history...</p>
+            <h1 className="text-2xl font-bold text-green-600">
+              {isAm ? 'ክፍያው ተሳክቷል!' : 'Payment Successful!'}
+            </h1>
+            <p className="text-gray-600 mt-2">
+              {isAm
+                ? `${amount} ብር ክፍያዎ በተሳካ ሁኔታ ተረጋግጧል።`
+                : `Payment of ${amount} ETB verified successfully!`}
+            </p>
+            {receiptNumber && (
+              <p className="text-sm font-mono font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg mt-3 inline-block">
+                {isAm ? 'የደረሰኝ ቁጥር' : 'Receipt'}: {receiptNumber}
+              </p>
+            )}
+            <p className="text-xs text-amber-700 mt-3">
+              {isAm
+                ? 'ሪስትዎን ወደ ፋይል ማውረድዎን አይርሱ — ወደ የክፍያ ታሪክ በመሄድ ላይ...'
+                : 'Remember to download your receipt file — redirecting to payment history...'}
+            </p>
           </>
         )}
 
         {status === 'error' && (
           <>
             <div className="text-6xl mb-4">❌</div>
-            <h1 className="text-2xl font-bold text-red-600">Payment Failed</h1>
-            <p className="text-gray-600 mt-2">{message}</p>
+            <h1 className="text-2xl font-bold text-red-600">
+              {isAm ? 'ክፍያው አልተሳካም' : 'Payment Failed'}
+            </h1>
+            <p className="text-gray-600 mt-2">{errorText}</p>
             <button
               onClick={() => navigate('/parent/payments')}
-              className="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-lg"
+              className="mt-4 bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-medium"
             >
-              Try Again
+              {isAm ? 'እንደገና ይሞክሩ' : 'Try Again'}
             </button>
           </>
         )}

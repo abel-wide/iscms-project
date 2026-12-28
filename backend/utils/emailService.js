@@ -1,12 +1,23 @@
 const nodemailer = require('nodemailer');
+const dns = require('dns');
 
-const createTransporter = () => {
+if (typeof dns.setDefaultResultOrder === 'function') {
+  dns.setDefaultResultOrder('ipv4first');
+}
+
+const createTransporter = (port = 465) => {
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
     throw new Error('Email service is not configured (EMAIL_USER / EMAIL_PASS missing)');
   }
 
   return nodemailer.createTransport({
-    service: 'gmail',
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port,
+    secure: port === 465,
+    family: 4,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS
@@ -15,13 +26,21 @@ const createTransporter = () => {
 };
 
 const sendEmail = async ({ to, subject, html }) => {
-  const transporter = createTransporter();
-  return transporter.sendMail({
+  const mailOptions = {
     from: `"Wachemo ISCMS" <${process.env.EMAIL_USER}>`,
     to,
     subject,
     html
-  });
+  };
+
+  try {
+    const transporter465 = createTransporter(465);
+    return await transporter465.sendMail(mailOptions);
+  } catch (err465) {
+    console.warn('SMTP port 465 failed, retrying port 587:', err465.message);
+    const transporter587 = createTransporter(587);
+    return await transporter587.sendMail(mailOptions);
+  }
 };
 
 const resolveClientBaseUrl = (req) => {
