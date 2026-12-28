@@ -94,8 +94,8 @@ export default function MakePayment() {
     } catch (err) {
       console.error('Chapa error:', err.response?.data);
       const errorMsg = err.response?.data?.error?.email?.[0]
+        || (typeof err.response?.data?.error === 'string' ? err.response.data.error : null)
         || err.response?.data?.message
-        || err.response?.data?.error
         || err.message
         || (isAm ? 'ክፍያ ማስጀመር አልተቻለም' : 'Payment initiation failed');
       setMessage({

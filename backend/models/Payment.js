@@ -57,9 +57,21 @@ const paymentSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
-    method: {
+  method: {
     type: String,
-    enum: ['Cash', 'Bank Transfer', 'Mobile Money', 'Online', 'Other', 'Chapa', 'Telebirr'],
+    enum: [
+      'Cash',
+      'Bank Transfer',
+      'Mobile Money',
+      'Online',
+      'Other',
+      'Chapa',
+      'Telebirr',
+      'CBEBirr',
+      'Chapa Telebirr',
+      'Chapa CBE Account',
+      'Chapa Bank Transfer'
+    ],
     default: 'Online'
   },
   transactionId: {

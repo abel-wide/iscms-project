@@ -973,12 +973,12 @@ exports.initiateChapaPayment = async (req, res) => {
     const lastName = nameParts.slice(1).join(' ') || 'User';
 
     const clientOrigin = req.headers.origin || process.env.CLIENT_URL || 'http://localhost:5173';
-    // Chapa customization.description allows only letters, numbers, spaces, hyphens, underscores, dots
-    const safeDesc = `Tuition ${student.fullName} ${settings.periodLabel} ${chosenMethodLabel}`
+    // Chapa customization.description allows max 50 chars: letters, numbers, spaces, hyphens, underscores, dots
+    const safeDesc = `Tuition ${student.fullName} ${settings.periodLabel}`
       .replace(/[^a-zA-Z0-9 ._-]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 100);
+      .slice(0, 50);
 
     const chapaResponse = await axios.post(
       `${process.env.CHAPA_BASE_URL}/transaction/initialize`,
@@ -1015,9 +1015,14 @@ exports.initiateChapaPayment = async (req, res) => {
   } catch (error) {
     console.error('=== Chapa initiate ERROR ===');
     console.error(error.response?.data || error.message);
+    const rawErr = error.response?.data?.message || error.response?.data?.error || error.message;
+    const formattedErr =
+      typeof rawErr === 'object' && rawErr !== null
+        ? Object.values(rawErr).flat().join(', ')
+        : rawErr;
     res.status(500).json({
       message: 'Payment initiation failed',
-      error: error.response?.data?.message || error.message
+      error: formattedErr
     });
   }
 };
