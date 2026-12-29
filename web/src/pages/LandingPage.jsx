@@ -77,13 +77,11 @@ export default function LandingPage({ defaultSection }) {
             
             {/* Logo & Brand */}
             <Link to="/" className="flex items-center gap-3">
-              <div className="w-16 h-11 rounded-xl overflow-hidden border border-amber-400/50 shadow-md bg-white p-1 flex items-center justify-center shrink-0">
-                <img
-                  src="/school-logo.png"
-                  alt="Wachemo University Community Excellency School"
-                  className="w-full h-full object-contain"
-                />
-              </div>
+              <img
+                src="/school-logo.png"
+                alt="Wachemo University Community Excellency School"
+                className="h-11 w-auto object-contain shrink-0"
+              />
               <div className="leading-tight">
                 <span className="font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight block">
                   {language === 'am' ? 'ዋቸሞ ' : 'Wachemo '}
@@ -699,9 +697,7 @@ export default function LandingPage({ defaultSection }) {
             
             <div className="lg:col-span-2">
               <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-4 flex items-center gap-3">
-                <span className="bg-white rounded-xl px-2 py-1 shadow-sm inline-flex items-center justify-center shrink-0">
-                  <img src="/school-logo.png" alt="Wachemo University Community Excellency School" className="h-8 w-auto object-contain" />
-                </span>
+                <img src="/school-logo.png" alt="Wachemo University Community Excellency School" className="h-9 w-auto object-contain rounded-lg bg-white p-0.5 shrink-0" />
                 <span><span className="text-[#d97706]">Wachemo University</span> Community Excellency School</span>
               </h3>
               <p className="text-slate-400 leading-relaxed text-sm max-w-md">

@@ -125,9 +125,7 @@ export default function ForgotPassword() {
 
       <div className="bg-white p-7 sm:p-9 rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 my-8">
         <div className="text-center mb-6">
-          <div className="w-28 h-16 bg-white border border-slate-200 rounded-2xl mx-auto mb-3 p-2 flex items-center justify-center shadow-md">
-            <img src="/school-logo.png" alt="Wachemo School" className="w-full h-full object-contain" />
-          </div>
+          <img src="/school-logo.png" alt="Wachemo School" className="h-16 w-auto mx-auto mb-3 object-contain" />
           <h1 className="text-2xl font-extrabold text-slate-900">
             {step === 'request'
               ? language === 'am'

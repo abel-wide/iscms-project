@@ -50,9 +50,7 @@ export default function JobBoard() {
       <div className="bg-white shadow-sm">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-10 rounded-xl overflow-hidden bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs">
-              <img src="/school-logo.png" alt="Wachemo" className="w-full h-full object-contain" />
-            </div>
+            <img src="/school-logo.png" alt="Wachemo" className="h-10 w-auto object-contain shrink-0" />
             <div>
               <h1 className="font-bold text-gray-800">{isAm ? 'ዋቸሞ ዩኒቨርሲቲ' : 'Wachemo University'}</h1>
               <p className="text-xs text-gray-500">{isAm ? 'የስራ ዕድሎች' : 'Career Opportunities'}</p>

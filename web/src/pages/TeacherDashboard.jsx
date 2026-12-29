@@ -16,7 +16,7 @@ export default function TeacherDashboard() {
   const { language, toggleLanguage, t } = useLanguage(); 
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="h-screen overflow-hidden bg-slate-50 flex">
       {/* Mobile Backdrop */}
       {isMobileMenuOpen && (
         <div 
@@ -27,19 +27,17 @@ export default function TeacherDashboard() {
 
       {/* Sidebar */}
       <aside className={`
-        fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 flex flex-col transform transition-all duration-300 ease-in-out shadow-2xl md:shadow-none
+        fixed inset-y-0 left-0 z-50 w-72 h-screen overflow-hidden bg-white border-r border-slate-200 flex flex-col transform transition-all duration-300 ease-in-out shadow-2xl md:shadow-none
         md:relative md:translate-x-0
         ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
-        <div className="h-20 flex items-center px-6 border-b border-slate-100">
+        <div className="h-20 shrink-0 flex items-center px-6 border-b border-slate-100">
           <div className="flex items-center gap-3 w-full">
-            <div className="w-14 h-10 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0">
-              <img 
-                src="/school-logo.png" 
-                alt="Wachemo School" 
-                className="w-full h-full object-contain" 
-              />
-            </div>
+            <img 
+              src="/school-logo.png" 
+              alt="Wachemo School" 
+              className="h-10 w-auto object-contain shrink-0" 
+            />
             <div>
               <h2 className="text-base font-bold text-slate-800 tracking-tight">{t('teacherPortal') || 'Teacher Portal'}</h2>
             </div>
@@ -81,7 +79,7 @@ export default function TeacherDashboard() {
           </SidebarLink>
         </nav>
 
-        <div className="p-4 border-t border-slate-100">
+        <div className="p-4 border-t border-slate-100 shrink-0">
           <Link
             to="/teacher/account"
             onClick={() => setIsMobileMenuOpen(false)}
@@ -113,8 +111,8 @@ export default function TeacherDashboard() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 h-20 px-6 md:px-8 flex items-center justify-between">
+      <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+        <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 shrink-0 z-30 h-20 px-6 md:px-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button 
               onClick={() => setIsMobileMenuOpen(true)}
@@ -149,7 +147,7 @@ export default function TeacherDashboard() {
           </div>
         </header>
         
-        <div className="p-3 sm:p-5 md:p-7 flex-1 overflow-auto min-w-0">
+        <div className="p-3 sm:p-5 md:p-7 flex-1 overflow-y-auto overflow-x-hidden min-w-0">
           <Outlet />
         </div>
       </main>
