@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const Notification = require('../models/Notification');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
@@ -7,7 +8,9 @@ const axios = require('axios');
 const {
   resolveClientBaseUrl,
   sendVerificationEmail,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
+  sendPendingApprovalEmail,
+  sendApprovalEmail
 } = require('../utils/emailService');
 
 const DISPOSABLE_EMAIL_DOMAINS = new Set([
@@ -333,6 +336,15 @@ exports.verifyEmail = async (req, res) => {
     user.emailVerificationToken = null;
     user.emailVerificationExpire = null;
     await user.save();
+
+    if (!user.isActive && user.role === 'student') {
+      const loginUrl = `${resolveClientBaseUrl(req)}/login`;
+      sendPendingApprovalEmail({
+        email: user.email,
+        fullName: user.fullName,
+        loginUrl
+      }).catch((err) => console.warn('Pending approval email skipped:', err.message));
+    }
 
     res.json({
       message: !user.isActive && user.role === 'student'
@@ -675,6 +687,13 @@ exports.googleAuth = async (req, res) => {
     });
 
     if (!newUser.isActive) {
+      const loginUrl = `${resolveClientBaseUrl(req)}/login`;
+      sendPendingApprovalEmail({
+        email: newUser.email,
+        fullName: newUser.fullName,
+        loginUrl
+      }).catch((err) => console.warn('Pending approval email skipped:', err.message));
+
       return res.status(201).json({
         pendingApproval: true,
         message: 'Account created! Your student registration is pending approval by the registrar.',
@@ -778,6 +797,8 @@ exports.updateUser = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
+    const wasInactiveStudent = user.role === 'student' && !user.isActive && req.body.isActive === true;
+
     const fields = ['fullName', 'email', 'role', 'isActive', 'gradeLevel', 'phone', 'subject'];
 
     fields.forEach((f) => {
@@ -797,6 +818,25 @@ exports.updateUser = async (req, res) => {
     }
 
     await user.save();
+
+    if (wasInactiveStudent) {
+      const loginUrl = `${resolveClientBaseUrl(req)}/login`;
+      sendApprovalEmail({
+        email: user.email,
+        fullName: user.fullName,
+        loginUrl
+      }).catch((err) => console.warn('Approval email failed:', err.message));
+
+      Notification.create({
+        recipient: user._id,
+        sender: req.user._id,
+        title: '✅ Registration Approved / ምዝገባዎ ጸድቋል',
+        message: 'Your student registration has been approved by the registrar. Welcome to Wachemo University Community Excellency School!',
+        type: 'announcement',
+        priority: 'high',
+        link: '/student'
+      }).catch((err) => console.warn('Approval notification failed:', err.message));
+    }
 
     res.json({
       message: 'User updated successfully',

@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const dns = require('dns');
+const axios = require('axios');
 
 if (typeof dns.setDefaultResultOrder === 'function') {
   dns.setDefaultResultOrder('ipv4first');
@@ -15,9 +16,9 @@ const createTransporter = (port = 465) => {
     port,
     secure: port === 465,
     family: 4,
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
+    connectionTimeout: 5000,
+    greetingTimeout: 5000,
+    socketTimeout: 8000,
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS
@@ -26,8 +27,73 @@ const createTransporter = (port = 465) => {
 };
 
 const sendEmail = async ({ to, subject, html }) => {
+  const senderEmail = process.env.EMAIL_FROM || process.env.EMAIL_USER || 'abelyesfa5@gmail.com';
+  const senderName = 'Wachemo ISCMS';
+
+  // 1. HTTPS Google Apps Script / Webhook Mailer (bypasses Render free-tier SMTP port blocks)
+  if (process.env.EMAIL_WEBHOOK_URL) {
+    const resp = await axios.post(
+      process.env.EMAIL_WEBHOOK_URL,
+      {
+        secret: process.env.EMAIL_WEBHOOK_SECRET || '',
+        to,
+        subject,
+        html,
+        fromName: senderName
+      },
+      { timeout: 15000 }
+    );
+    if (resp.data && resp.data.ok === false) {
+      throw new Error(resp.data.error || 'Webhook email delivery failed');
+    }
+    return resp.data;
+  }
+
+  // 2. HTTPS Brevo REST API (works over port 443 on Render)
+  if (process.env.BREVO_API_KEY) {
+    const resp = await axios.post(
+      'https://api.brevo.com/v3/smtp/email',
+      {
+        sender: { name: senderName, email: senderEmail },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html
+      },
+      {
+        headers: {
+          'api-key': process.env.BREVO_API_KEY,
+          'Content-Type': 'application/json'
+        },
+        timeout: 15000
+      }
+    );
+    return resp.data;
+  }
+
+  // 3. HTTPS Resend REST API (works over port 443 on Render)
+  if (process.env.RESEND_API_KEY) {
+    const resp = await axios.post(
+      'https://api.resend.com/emails',
+      {
+        from: `${senderName} <${process.env.RESEND_FROM || senderEmail}>`,
+        to: [to],
+        subject,
+        html
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: 15000
+      }
+    );
+    return resp.data;
+  }
+
+  // 4. Direct SMTP Fallback (port 465 then 587)
   const mailOptions = {
-    from: `"Wachemo ISCMS" <${process.env.EMAIL_USER}>`,
+    from: `"${senderName}" <${process.env.EMAIL_USER}>`,
     to,
     subject,
     html
@@ -108,9 +174,53 @@ const sendPasswordResetEmail = async ({ email, fullName, code, resetUrl }) => {
   });
 };
 
+const sendPendingApprovalEmail = async ({ email, fullName, loginUrl }) => {
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px;">
+      <h2 style="color: #312e81; margin-top: 0;">Wachemo Community Excellency School</h2>
+      <p>Hello <strong>${fullName}</strong>,</p>
+      <p>Your email address is verified and your student registration has been received. Your account is currently <strong>pending approval by the School Registrar</strong>.</p>
+      <p>You will receive another email as soon as the registrar approves your account, after which you can log in at:</p>
+      <p style="text-align: center; margin: 20px 0;">
+        <a href="${loginUrl}" style="background: #4f46e5; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block;">Open ISCMS Portal</a>
+      </p>
+      <p style="font-size: 12px; color: #64748b;">Wachemo University Community Excellency School (ISCMS)</p>
+    </div>
+  `;
+
+  return sendEmail({
+    to: email,
+    subject: 'ISCMS - Student Registration Pending Registrar Approval',
+    html
+  });
+};
+
+const sendApprovalEmail = async ({ email, fullName, loginUrl }) => {
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px;">
+      <h2 style="color: #065f46; margin-top: 0;">Registration Approved!</h2>
+      <p>Hello <strong>${fullName}</strong>,</p>
+      <p>Good news! Your student account at <strong>Wachemo University Community Excellency School</strong> has been approved by the registrar.</p>
+      <p>You can now sign in using your email and password:</p>
+      <p style="text-align: center; margin: 20px 0;">
+        <a href="${loginUrl}" style="background: #059669; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block;">Sign In Now</a>
+      </p>
+      <p style="font-size: 12px; color: #64748b;">Wachemo University Community Excellency School (ISCMS)</p>
+    </div>
+  `;
+
+  return sendEmail({
+    to: email,
+    subject: 'ISCMS - Your Student Account Is Approved',
+    html
+  });
+};
+
 module.exports = {
   sendEmail,
   resolveClientBaseUrl,
   sendVerificationEmail,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
+  sendPendingApprovalEmail,
+  sendApprovalEmail
 };
