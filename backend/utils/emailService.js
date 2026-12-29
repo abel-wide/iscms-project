@@ -42,7 +42,7 @@ const sendEmail = async ({ to, subject, html }) => {
         html,
         fromName: senderName
       },
-      { timeout: 15000 }
+      { timeout: 25000 }
     );
     if (resp.data && resp.data.ok === false) {
       throw new Error(resp.data.error || 'Webhook email delivery failed');

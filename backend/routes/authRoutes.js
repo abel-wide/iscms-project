@@ -50,7 +50,7 @@ const loginLimiter = rateLimit({
 
 const emailActionLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 30,
   message: {
     message: 'Too many requests. Please try again after 15 minutes.'
   },
