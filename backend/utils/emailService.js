@@ -31,9 +31,10 @@ const sendEmail = async ({ to, subject, html }) => {
   const senderName = 'Wachemo ISCMS';
 
   // 1. HTTPS Google Apps Script / Webhook Mailer (bypasses Render free-tier SMTP port blocks)
-  if (process.env.EMAIL_WEBHOOK_URL) {
+  const webhookUrl = (process.env.EMAIL_WEBHOOK_URL || '').trim().replace(/^['"]|['"]$/g, '');
+  if (webhookUrl) {
     const resp = await axios.post(
-      process.env.EMAIL_WEBHOOK_URL,
+      webhookUrl,
       {
         secret: process.env.EMAIL_WEBHOOK_SECRET || '',
         to,
