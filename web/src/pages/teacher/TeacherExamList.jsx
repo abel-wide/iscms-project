@@ -2,6 +2,16 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import {
+  ClipboardEditIcon,
+  ClipboardListIcon,
+  BookOpenIcon,
+  DocumentTextIcon,
+  AwardIcon,
+  ClockIcon,
+  UsersIcon,
+  CalendarIcon,
+} from '../../components/DashboardIcons';
 
 export default function TeacherExamList() {
   const { language } = useLanguage();
@@ -71,7 +81,8 @@ export default function TeacherExamList() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-            <span>📝</span> {isAm ? 'የመስመር ላይ ፈተናዎች' : 'Online Exams & Quizzes'}
+            <ClipboardEditIcon className="w-6 h-6 text-emerald-600" />
+            {isAm ? 'የመስመር ላይ ፈተናዎች' : 'Online Exams & Quizzes'}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             {isAm
@@ -98,7 +109,9 @@ export default function TeacherExamList() {
 
       {examList.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center">
-          <div className="text-5xl mb-4">📋</div>
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <ClipboardListIcon className="w-8 h-8" />
+          </div>
           <h3 className="text-base font-bold text-slate-800 mb-1">
             {isAm ? 'እስካሁን የተፈጠረ ፈተና የለም' : 'No Online Exams Created Yet'}
           </h3>
@@ -153,22 +166,22 @@ export default function TeacherExamList() {
                     </div>
 
                     <div className="flex flex-wrap gap-4 text-xs text-slate-500 mt-2">
-                      <span className="flex items-center gap-1">📚 {exam.subject}</span>
+                      <span className="flex items-center gap-1"><BookOpenIcon className="w-4 h-4 text-indigo-500" /> {exam.subject}</span>
                       <span className="flex items-center gap-1">
-                        ❓ {questions.length} {isAm ? 'ጥያቄዎች' : 'questions'}
+                        <DocumentTextIcon className="w-4 h-4 text-slate-500" /> {questions.length} {isAm ? 'ጥያቄዎች' : 'questions'}
                       </span>
                       <span className="flex items-center gap-1">
-                        🏆 {totalMarks} {isAm ? 'ጠቅላላ ነጥብ' : 'total marks'}
+                        <AwardIcon className="w-4 h-4 text-amber-500" /> {totalMarks} {isAm ? 'ጠቅላላ ነጥብ' : 'total marks'}
                       </span>
                       <span className="flex items-center gap-1">
-                        ⏱ {exam.durationMinutes || 20} {isAm ? 'ደቂቃ' : 'min limit'}
+                        <ClockIcon className="w-4 h-4 text-emerald-600" /> {exam.durationMinutes || 20} {isAm ? 'ደቂቃ' : 'min limit'}
                       </span>
                       <span className="flex items-center gap-1">
-                        👥 {submissionCount} {isAm ? 'የሰሩ' : 'submissions'}
+                        <UsersIcon className="w-4 h-4 text-blue-500" /> {submissionCount} {isAm ? 'የሰሩ' : 'submissions'}
                       </span>
                       {exam.deadline && (
                         <span className="flex items-center gap-1">
-                          📅 {isAm ? 'ማብቂያ፡' : 'Deadline:'} {new Date(exam.deadline).toLocaleDateString()}
+                          <CalendarIcon className="w-4 h-4 text-rose-500" /> {isAm ? 'ማብቂያ፡' : 'Deadline:'} {new Date(exam.deadline).toLocaleDateString()}
                         </span>
                       )}
                     </div>

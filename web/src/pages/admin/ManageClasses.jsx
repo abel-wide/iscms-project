@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage'; // 👈 ተጨምሯል
+import { UsersIcon, AcademicCapIcon } from '../../components/DashboardIcons';
 
 export default function ManageClasses() {
   const [classes, setClasses] = useState([]);
@@ -251,8 +252,14 @@ export default function ManageClasses() {
               </div>
 
               <div className="space-y-2 mb-4">
-                <p className="text-sm text-gray-600">👥 {t('capacity')}: {cls.capacity}</p>
-                <p className="text-sm text-gray-600">🎓 {t('students')}: {cls.students?.length || 0}</p>
+                <p className="text-sm text-gray-600 flex items-center gap-1.5">
+                  <UsersIcon className="w-4 h-4 text-slate-500" />
+                  {t('capacity')}: {cls.capacity}
+                </p>
+                <p className="text-sm text-gray-600 flex items-center gap-1.5">
+                  <AcademicCapIcon className="w-4 h-4 text-blue-600" />
+                  {t('students')}: {cls.students?.length || 0}
+                </p>
                 <div className="bg-gray-50 p-3 rounded">
                   <p className="text-xs font-medium text-gray-500 mb-1">{t('homeroomTeacher')}</p>
                   {cls.homeroomTeacher ? (

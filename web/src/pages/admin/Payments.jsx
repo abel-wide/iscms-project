@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import {
+  DocumentTextIcon,
+  AlertTriangleIcon,
+  CurrencyIcon,
+  BellIcon,
+  CheckCircleIcon,
+} from '../../components/DashboardIcons';
 
 const defaultDueDateStr = () => {
   const d = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
@@ -254,13 +261,14 @@ export default function Payments() {
               setShowRulesPanel(!showRulesPanel);
               setShowDeadlineForm(false);
             }}
-            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition ${
+            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition flex items-center gap-1.5 ${
               showRulesPanel
                 ? 'bg-amber-600 text-white border-amber-600'
                 : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
             }`}
           >
-            {isAm ? '📜 የት/ቤቱ ህግና የክፍያ ደንብ' : '📜 School & Payment Rules'}
+            <DocumentTextIcon className="w-4 h-4 shrink-0" />
+            <span>{isAm ? 'የት/ቤቱ ህግና የክፍያ ደንብ' : 'School & Payment Rules'}</span>
           </button>
           <button
             onClick={() => {
@@ -453,10 +461,13 @@ export default function Payments() {
                 <div className="text-[11px] text-gray-500">{Number(form.baseAmount) + 500} {t('birr')}</div>
               </div>
             </div>
-            <div className="mt-3 text-center text-xs sm:text-sm text-red-700 bg-red-50 p-2.5 rounded-lg">
-              {isAm
-                ? '⚠️ 5 ቀንና ከዚያ በላይ ካለፈ ክፍያ ይዘጋል — ወላጅ በአካል ት/ቤት መገኘት አለበት'
-                : '⚠️ 5+ days overdue → Online payment is BLOCKED (Parent must appear at school in person)'}
+            <div className="mt-3 text-center text-xs sm:text-sm text-red-700 bg-red-50 p-2.5 rounded-lg flex items-center justify-center gap-1.5">
+              <AlertTriangleIcon className="w-4 h-4 shrink-0" />
+              <span>
+                {isAm
+                  ? '5 ቀንና ከዚያ በላይ ካለፈ ክፍያ ይዘጋል — ወላጅ በአካል ት/ቤት መገኘት አለበት'
+                  : '5+ days overdue → Online payment is BLOCKED (Parent must appear at school in person)'}
+              </span>
             </div>
           </div>
 
@@ -565,8 +576,9 @@ export default function Payments() {
 
       {/* Finance Summary */}
       <section>
-        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3">
-          💰 {isAm ? 'የፋይናንስ ማጠቃለያ' : 'Finance Summary'}
+        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
+          <CurrencyIcon className="w-5 h-5 text-emerald-600" />
+          {isAm ? 'የፋይናንስ ማጠቃለያ' : 'Finance Summary'}
         </h2>
         <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
           <FinanceCard
@@ -594,8 +606,9 @@ export default function Payments() {
 
       {/* Overdue Tracker */}
       <section>
-        <h2 className="text-lg font-bold text-gray-700 mb-3">
-          ⚠️ {isAm ? 'ክፍያ ያዘገዩ ተማሪዎች' : 'Overdue Students'}
+        <h2 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
+          <AlertTriangleIcon className="w-5 h-5 text-amber-600" />
+          {isAm ? 'ክፍያ ያዘገዩ ተማሪዎች' : 'Overdue Students'}
         </h2>
 
         <div className="bg-white p-4 rounded-xl shadow-xs border border-slate-100 mb-4 flex flex-wrap gap-3 items-center">
@@ -622,9 +635,10 @@ export default function Payments() {
             <button
               type="button"
               onClick={handleSendReminders}
-              className="ml-auto bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition"
+              className="ml-auto bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5"
             >
-              🔔 {isAm ? 'የክፍያ / የቅጣት ማስታወሻ ላክ' : 'Send Fee / Penalty Reminders'}
+              <BellIcon className="w-4 h-4" />
+              {isAm ? 'የክፍያ / የቅጣት ማስታወሻ ላክ' : 'Send Fee / Penalty Reminders'}
             </button>
           )}
         </div>
@@ -632,8 +646,9 @@ export default function Payments() {
         {overdueData && (
           <div className="bg-white rounded-xl shadow-xs border border-slate-100 overflow-x-auto">
             {overdueData.daysLate <= 0 ? (
-              <div className="p-6 text-center text-green-600 font-medium">
-                ✅ {isAm ? 'ሁሉም በወቅቱ ከፍለዋል — የዘገየ ተማሪ የለም!' : 'No overdue students — everyone paid on time!'}
+              <div className="p-6 text-center text-green-600 font-medium flex items-center justify-center gap-2">
+                <CheckCircleIcon className="w-5 h-5 shrink-0" />
+                <span>{isAm ? 'ሁሉም በወቅቱ ከፍለዋል — የዘገየ ተማሪ የለም!' : 'No overdue students — everyone paid on time!'}</span>
               </div>
             ) : overdueData.count === 0 ? (
               <div className="p-6 text-center text-gray-500">

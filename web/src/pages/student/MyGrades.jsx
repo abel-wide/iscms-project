@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage';
+import { ChartBarIcon, ClipboardEditIcon } from '../../components/DashboardIcons';
 
 export default function MyGrades() {
   const { user } = useAuth();
@@ -90,7 +91,10 @@ export default function MyGrades() {
       {/* Subject summary */}
       {subjectSummary.length > 0 && (
         <section className="mb-6">
-          <h2 className="text-lg font-bold text-gray-700 mb-3">📊 {t('subjectAverages') || 'Subject Averages'}</h2>
+          <h2 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
+            <ChartBarIcon className="w-5 h-5 text-indigo-600" />
+            {t('subjectAverages') || 'Subject Averages'}
+          </h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             {subjectSummary.map((s) => (
               <div key={s.subject} className="bg-white rounded-lg shadow p-4 sm:p-5 border border-slate-100">
@@ -109,8 +113,9 @@ export default function MyGrades() {
 
       {/* All marks */}
       <section>
-        <h2 className="text-lg font-bold text-gray-700 mb-3">
-          📝 {t('allAssessments') || 'All Assessments'}
+        <h2 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
+          <ClipboardEditIcon className="w-5 h-5 text-indigo-600" />
+          {t('allAssessments') || 'All Assessments'}
         </h2>
         {filtered.length === 0 ? (
           <div className="bg-gray-50 rounded-lg p-6 text-center text-gray-500">

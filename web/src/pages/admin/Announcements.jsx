@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import {
+  MegaphoneIcon,
+  SparklesIcon,
+  ClipboardEditIcon,
+  UsersIcon,
+  CalendarIcon,
+  AlertTriangleIcon,
+} from '../../components/DashboardIcons';
 
 export default function Announcements() {
   const { t, language } = useLanguage();
@@ -335,12 +343,12 @@ function AnnouncementCard({ announcement, onEdit, onDelete, onToggleActive, isAm
   };
 
   const categoryIcons = {
-    general: '📢',
-    holiday: '🎉',
-    exam: '📝',
-    meeting: '👥',
-    event: '🎊',
-    urgent: '🚨'
+    general: <MegaphoneIcon className="w-6 h-6 text-indigo-600" />,
+    holiday: <SparklesIcon className="w-6 h-6 text-amber-500" />,
+    exam: <ClipboardEditIcon className="w-6 h-6 text-blue-600" />,
+    meeting: <UsersIcon className="w-6 h-6 text-emerald-600" />,
+    event: <CalendarIcon className="w-6 h-6 text-purple-600" />,
+    urgent: <AlertTriangleIcon className="w-6 h-6 text-red-600" />,
   };
 
   return (
@@ -356,7 +364,9 @@ function AnnouncementCard({ announcement, onEdit, onDelete, onToggleActive, isAm
       <div className="p-5">
         <div className="flex justify-between items-start mb-3">
           <div className="flex items-center gap-3 flex-1">
-            <span className="text-2xl">{categoryIcons[a.category] || '📢'}</span>
+            <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
+              {categoryIcons[a.category] || <MegaphoneIcon className="w-6 h-6 text-indigo-600" />}
+            </div>
             <div>
               <h3 className="text-lg font-bold text-gray-800">{a.title}</h3>
               <div className="flex items-center gap-2 mt-1 text-xs">

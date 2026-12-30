@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import { CalendarIcon, BuildingIcon, ClockIcon } from '../../components/DashboardIcons';
 
 const DAYS = [
   { en: 'Monday', am: 'ሰኞ' },
@@ -48,7 +49,8 @@ export default function MyTeachingSchedule() {
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <span>📅</span> {t('teachingSchedule') || (isAm ? 'የማስተማሪያ መርሃ-ግብር' : 'My Teaching Schedule')}
+            <CalendarIcon className="w-5 h-5 text-emerald-600" />
+            {t('teachingSchedule') || (isAm ? 'የማስተማሪያ መርሃ-ግብር' : 'My Teaching Schedule')}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             {isAm
@@ -95,8 +97,8 @@ export default function MyTeachingSchedule() {
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs text-slate-500 mt-1.5">
-                        <span>🏫 {slot.className}</span>
-                        <span>⏰ {slot.startTime} - {slot.endTime}</span>
+                        <span className="flex items-center gap-1"><BuildingIcon className="w-3.5 h-3.5 text-emerald-600" /> {slot.className}</span>
+                        <span className="flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5 text-emerald-600" /> {slot.startTime} - {slot.endTime}</span>
                       </div>
                     </div>
                   ))}

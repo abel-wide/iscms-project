@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../../services/api';
+import { ClipboardListIcon, DocumentTextIcon } from '../../components/DashboardIcons';
 
 export default function CreateExam() {
   const navigate = useNavigate();
@@ -189,7 +190,8 @@ export default function CreateExam() {
         {/* Exam Info */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <h2 className="font-bold text-slate-800 text-base flex items-center gap-2">
-            <span>📋</span> Exam Details
+            <ClipboardListIcon className="w-5 h-5 text-emerald-600" />
+            Exam Details
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -294,7 +296,8 @@ export default function CreateExam() {
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <h2 className="font-bold text-slate-800 text-base flex items-center gap-2">
-              <span>❓</span> Questions ({questions.length})
+              <DocumentTextIcon className="w-5 h-5 text-emerald-600" />
+              Questions ({questions.length})
             </h2>
             <button
               type="button"

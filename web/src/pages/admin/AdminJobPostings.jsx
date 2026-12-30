@@ -1,6 +1,15 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import {
+  BriefcaseIcon,
+  ClipboardEditIcon,
+  BuildingIcon,
+  MapPinIcon,
+  CurrencyIcon,
+  CalendarIcon,
+  UsersIcon,
+} from '../../components/DashboardIcons';
 
 export default function AdminJobPostings() {
   const { language } = useLanguage();
@@ -82,7 +91,10 @@ export default function AdminJobPostings() {
     <div className="max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">💼 {isAm ? 'የስራ ማስታወቂያዎች' : 'Job Postings'}</h1>
+          <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+            <BriefcaseIcon className="w-6 h-6 text-indigo-600" />
+            {isAm ? 'የስራ ማስታወቂያዎች' : 'Job Postings'}
+          </h1>
           <p className="text-sm text-gray-500 mt-1">
             {isAm ? 'ክፍት የስራ ቦታዎችን ያስተዳድሩ እና ማመልከቻዎችን ይመልከቱ' : 'Manage vacancies and view applications'}
           </p>
@@ -99,8 +111,9 @@ export default function AdminJobPostings() {
       {/* Create Job Form */}
       {showForm && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
-          <h2 className="font-semibold text-gray-700 mb-4 text-lg">
-            📝 {isAm ? 'አዲስ የስራ ማስታወቂያ' : 'New Job Posting'}
+          <h2 className="font-semibold text-gray-700 mb-4 text-lg flex items-center gap-2">
+            <ClipboardEditIcon className="w-5 h-5 text-indigo-600" />
+            {isAm ? 'አዲስ የስራ ማስታወቂያ' : 'New Job Posting'}
           </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -195,7 +208,9 @@ export default function AdminJobPostings() {
       {/* Job List */}
       {jobs.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
-          <div className="text-5xl mb-4">💼</div>
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <BriefcaseIcon className="w-8 h-8" />
+          </div>
           <p className="text-gray-500">
             {isAm ? 'እስካሁን ምንም የስራ ማስታወቂያ የለም። ለመለጠፍ "+ ስራ ለጥፍ" ይጫኑ።' : 'No job postings yet. Click "+ Post Job" to create one.'}
           </p>
@@ -208,17 +223,18 @@ export default function AdminJobPostings() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <h3 className="font-semibold text-gray-800 text-lg">{job.title}</h3>
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${job.status === 'open' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
-                      {job.status === 'open' ? (isAm ? '🟢 ክፍት' : '🟢 Open') : (isAm ? '🔴 ዝግ' : '🔴 Closed')}
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-1.5 ${job.status === 'open' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${job.status === 'open' ? 'bg-green-600' : 'bg-red-500'}`} />
+                      {job.status === 'open' ? (isAm ? 'ክፍት' : 'Open') : (isAm ? 'ዝግ' : 'Closed')}
                     </span>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">{job.type}</span>
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs text-gray-500 mt-2">
-                    <span>🏢 {job.department}</span>
-                    <span>📍 {job.location}</span>
-                    <span>💰 {job.salary}</span>
-                    <span>📅 {isAm ? 'ማብቂያ፡' : 'Deadline:'} {new Date(job.deadline).toLocaleDateString()}</span>
-                    <span>👥 {job.applications?.length || 0} {isAm ? 'አመልካቾች' : 'applicants'}</span>
+                    <span className="flex items-center gap-1"><BuildingIcon className="w-3.5 h-3.5 text-slate-400" /> {job.department}</span>
+                    <span className="flex items-center gap-1"><MapPinIcon className="w-3.5 h-3.5 text-rose-500" /> {job.location}</span>
+                    <span className="flex items-center gap-1"><CurrencyIcon className="w-3.5 h-3.5 text-emerald-600" /> {job.salary}</span>
+                    <span className="flex items-center gap-1"><CalendarIcon className="w-3.5 h-3.5 text-indigo-500" /> {isAm ? 'ማብቂያ፡' : 'Deadline:'} {new Date(job.deadline).toLocaleDateString()}</span>
+                    <span className="flex items-center gap-1"><UsersIcon className="w-3.5 h-3.5 text-blue-500" /> {job.applications?.length || 0} {isAm ? 'አመልካቾች' : 'applicants'}</span>
                   </div>
                 </div>
                 <div className="flex gap-2 flex-shrink-0">

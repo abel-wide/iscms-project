@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
 import { useAuth } from '../../context/useAuth';
+import {
+  DocumentTextIcon,
+  CurrencyIcon,
+  UsersIcon,
+  ClockIcon,
+  CheckCircleIcon,
+  AlertTriangleIcon,
+} from '../../components/DashboardIcons';
 
 export default function MakePayment() {
   const { t, language } = useLanguage();
@@ -114,7 +122,9 @@ export default function MakePayment() {
     return (
       <div className="max-w-7xl mx-auto">
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 text-center">
-          <span className="text-5xl mb-4 block">🔗</span>
+          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+            <UsersIcon className="w-7 h-7" />
+          </div>
           <p className="text-amber-800 font-bold text-lg mb-2">{t('noChildrenLinked')}</p>
           <p className="text-sm text-amber-700">{t('contactAdminLinkChild')}</p>
         </div>
@@ -180,7 +190,7 @@ export default function MakePayment() {
             className="w-full px-5 py-3.5 flex items-center justify-between text-left bg-amber-100/70 hover:bg-amber-100 transition"
           >
             <span className="font-bold text-sm text-amber-950 flex items-center gap-2">
-              <span>📜</span>
+              <DocumentTextIcon className="w-5 h-5 text-amber-700 shrink-0" />
               <span>
                 {isAm
                   ? 'የትምህርት ቤታችን ህግና ደንብ እንዲሁም የወርሃዊ ክፍያ ስርዓት'
@@ -210,7 +220,9 @@ export default function MakePayment() {
       {/* Closed Billing Period */}
       {status && status.status === 'closed' && (
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center shadow-xs">
-          <span className="text-4xl mb-3 block">🔒</span>
+          <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-slate-200/70 text-slate-600 flex items-center justify-center">
+            <ClockIcon className="w-7 h-7" />
+          </div>
           <p className="text-slate-800 font-bold text-lg mb-1">
             {isAm ? 'ወርሃዊ የክፍያ ጊዜ አሁን ዝግ ነው' : 'Monthly Payment Window Is Currently Closed'}
           </p>
@@ -225,7 +237,9 @@ export default function MakePayment() {
       {/* Paid Status */}
       {status && status.status === 'paid' && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center shadow-sm">
-          <span className="text-5xl mb-4 block">✅</span>
+          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <CheckCircleIcon className="w-8 h-8" />
+          </div>
           <p className="text-emerald-800 font-bold text-xl mb-2">{t('alreadyPaid')}</p>
           <p className="text-sm text-emerald-700">
             {t('receiptNumber')}: <span className="font-mono font-bold">{status.payment?.receiptNumber || 'N/A'}</span>
@@ -236,7 +250,9 @@ export default function MakePayment() {
       {/* Blocked Status (5+ days late) */}
       {status && status.status === 'blocked' && (
         <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center shadow-sm">
-          <span className="text-5xl mb-4 block">🚫</span>
+          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-red-100 text-red-600 flex items-center justify-center">
+            <AlertTriangleIcon className="w-8 h-8" />
+          </div>
           <p className="text-red-800 font-bold text-xl mb-2">{t('paymentBlocked')}</p>
           <p className="text-sm text-red-700">
             {isAm
@@ -369,7 +385,9 @@ export default function MakePayment() {
       {/* No active payment */}
       {!status && !message && (
         <div className="bg-white rounded-2xl p-12 text-center border border-dashed border-slate-300 text-slate-500">
-          <span className="text-4xl mb-3 block">💰</span>
+          <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <CurrencyIcon className="w-8 h-8" />
+          </div>
           {t('noActivePayment')}
         </div>
       )}

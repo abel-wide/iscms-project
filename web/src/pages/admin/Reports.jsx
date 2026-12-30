@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import { ChartBarIcon, CurrencyIcon, AcademicCapIcon } from '../../components/DashboardIcons';
 
 export default function Reports() {
   const { t, language } = useLanguage();
@@ -64,7 +65,10 @@ export default function Reports() {
 
       {/* Overview Section */}
       <section className="mb-6">
-        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3">📊 {t('overview') || 'Overview'}</h2>
+        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
+          <ChartBarIcon className="w-5 h-5 text-indigo-600" />
+          {t('overview') || 'Overview'}
+        </h2>
         <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
           <MetricCard
             title={t('totalUsers') || 'Total Users'}
@@ -95,7 +99,10 @@ export default function Reports() {
 
       {/* Finance Section */}
       <section className="mb-6">
-        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3">💰 {language === 'am' ? 'ፋይናንስ' : 'Finance'}</h2>
+        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
+          <CurrencyIcon className="w-5 h-5 text-emerald-600" />
+          {language === 'am' ? 'ፋይናንስ' : 'Finance'}
+        </h2>
         <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
           <MetricCard
             title={t('totalCollected') || 'Total Collected'}
@@ -126,7 +133,10 @@ export default function Reports() {
 
       {/* Teacher Performance Section */}
       <section>
-        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3">👩‍🏫 {t('teacherPerformance') || 'Teacher Performance'}</h2>
+        <h2 className="text-base sm:text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
+          <AcademicCapIcon className="w-5 h-5 text-purple-600" />
+          {t('teacherPerformance') || 'Teacher Performance'}
+        </h2>
         {teachers.length === 0 ? (
           <div className="text-gray-500 text-center py-6 bg-gray-50 rounded-lg">
             {t('noTeacherActivity') || 'No teacher activity recorded yet.'}

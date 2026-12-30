@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import { ClockIcon, CheckCircleIcon, AlertTriangleIcon } from '../../components/DashboardIcons';
 
 export default function PaymentCallback() {
   const [searchParams] = useSearchParams();
@@ -56,7 +57,9 @@ export default function PaymentCallback() {
       <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-8 text-center">
         {status === 'verifying' && (
           <>
-            <div className="text-6xl mb-4">⏳</div>
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <ClockIcon className="w-9 h-9 animate-pulse" />
+            </div>
             <h1 className="text-2xl font-bold text-gray-800">
               {isAm ? 'በማረጋገጥ ላይ...' : 'Verifying...'}
             </h1>
@@ -68,7 +71,9 @@ export default function PaymentCallback() {
 
         {status === 'success' && (
           <>
-            <div className="text-6xl mb-4">✅</div>
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <CheckCircleIcon className="w-10 h-10" />
+            </div>
             <h1 className="text-2xl font-bold text-green-600">
               {isAm ? 'ክፍያው ተሳክቷል!' : 'Payment Successful!'}
             </h1>
@@ -92,7 +97,9 @@ export default function PaymentCallback() {
 
         {status === 'error' && (
           <>
-            <div className="text-6xl mb-4">❌</div>
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+              <AlertTriangleIcon className="w-9 h-9" />
+            </div>
             <h1 className="text-2xl font-bold text-red-600">
               {isAm ? 'ክፍያው አልተሳካም' : 'Payment Failed'}
             </h1>

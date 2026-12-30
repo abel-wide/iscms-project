@@ -3,6 +3,13 @@ import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage';
 import API from '../../services/api';
 import PasswordToggleButton from '../../components/PasswordToggleButton';
+import {
+  UserCircleIcon,
+  BuildingIcon,
+  CogIcon,
+  UsersIcon,
+  AlertTriangleIcon,
+} from '../../components/DashboardIcons';
 
 export default function Settings() {
   const { user, login } = useAuth();
@@ -148,7 +155,10 @@ export default function Settings() {
         <div className="lg:col-span-2 space-y-6">
           {/* Profile form */}
           <section className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">👤 {language === 'am' ? 'የእኔ መገለጫ' : 'My Profile'}</h2>
+            <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <UserCircleIcon className="w-5 h-5 text-indigo-600" />
+              {language === 'am' ? 'የእኔ መገለጫ' : 'My Profile'}
+            </h2>
 
             <form onSubmit={handleProfileUpdate} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -260,7 +270,10 @@ export default function Settings() {
 
           {/* School info */}
           <section className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">🏫 {language === 'am' ? 'የትምህርት ቤት መረጃ' : 'School Information'}</h2>
+            <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <BuildingIcon className="w-5 h-5 text-indigo-600" />
+              {language === 'am' ? 'የትምህርት ቤት መረጃ' : 'School Information'}
+            </h2>
             <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
                 <dt className="text-gray-500">{language === 'am' ? 'የት/ቤት ስም' : 'School Name'}</dt>
@@ -294,7 +307,10 @@ export default function Settings() {
         <div className="space-y-6">
           {/* System Status */}
           <section className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">⚙️ {language === 'am' ? 'የስርዓት ሁኔታ' : 'System Status'}</h2>
+            <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <CogIcon className="w-5 h-5 text-slate-600" />
+              {language === 'am' ? 'የስርዓት ሁኔታ' : 'System Status'}
+            </h2>
             <ul className="space-y-2 text-sm">
               <li className="flex justify-between">
                 <span className="text-gray-600">Backend</span>
@@ -317,7 +333,10 @@ export default function Settings() {
 
           {/* Users summary */}
           <section className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">👥 {language === 'am' ? 'የተጠቃሚዎች ማጠቃለያ' : 'Users Overview'}</h2>
+            <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <UsersIcon className="w-5 h-5 text-indigo-600" />
+              {language === 'am' ? 'የተጠቃሚዎች ማጠቃለያ' : 'Users Overview'}
+            </h2>
             {stats && (
               <ul className="space-y-2 text-sm">
                 <li className="flex justify-between">
@@ -350,7 +369,10 @@ export default function Settings() {
 
           {/* Danger zone */}
           <section className="bg-red-50 rounded-lg shadow p-6 border border-red-200">
-            <h2 className="text-lg font-bold text-red-800 mb-2">⚠️ {language === 'am' ? 'የጥንቃቄ ክልል' : 'Danger Zone'}</h2>
+            <h2 className="text-lg font-bold text-red-800 mb-2 flex items-center gap-2">
+              <AlertTriangleIcon className="w-5 h-5 text-red-600" />
+              {language === 'am' ? 'የጥንቃቄ ክልል' : 'Danger Zone'}
+            </h2>
             <p className="text-sm text-red-700 mb-4">
               {language === 'am' ? 'እዚህ ያሉ እርምጃዎች ሊመለሱ አይችሉም።' : "Actions here cannot be undone. Only use if you're sure."}
             </p>

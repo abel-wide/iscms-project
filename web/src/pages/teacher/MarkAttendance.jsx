@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage'; // 👈 ተጨምሯል
+import { ClockIcon } from '../../components/DashboardIcons';
 
 export default function MarkAttendance() {
   const { user } = useAuth();
@@ -257,7 +258,8 @@ export default function MarkAttendance() {
         <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-bold text-indigo-950 text-sm flex items-center gap-2">
-              <span>📲</span> Student Self-Attendance Session
+              <ClockIcon className="w-5 h-5 text-indigo-600" />
+              Student Self-Attendance Session
             </h3>
             {activeSession ? (
               <p className="text-xs text-indigo-800 mt-1">

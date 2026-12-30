@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import {
+  CurrencyIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  AlertTriangleIcon,
+  BuildingIcon,
+  UsersIcon,
+  AcademicCapIcon,
+} from '../../components/DashboardIcons';
 
 export default function RegistrarReports() {
   const { t } = useLanguage();
@@ -98,35 +107,36 @@ export default function RegistrarReports() {
       {/* Finance Summary (Clickable) */}
       <section>
         <h2 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
-          <span>💰</span> {t('financeSummary') || 'Finance Summary'}
+          <CurrencyIcon className="w-5 h-5 text-emerald-600" />
+          {t('financeSummary') || 'Finance Summary'}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             title={t('totalCollected') || 'Total Collected'}
             value={`${finance?.summary?.totalPaid || 0} Birr`}
             color="bg-emerald-500"
-            icon="💵"
+            icon={<CurrencyIcon className="w-6 h-6 text-white" />}
             onClick={() => handleFinanceClick('paid')}
           />
           <MetricCard
             title={t('paid') || 'Paid'}
             value={finance?.summary?.paidCount || 0}
             color="bg-green-500"
-            icon="✅"
+            icon={<CheckCircleIcon className="w-6 h-6 text-white" />}
             onClick={() => handleFinanceClick('paid')}
           />
           <MetricCard
             title={t('pending') || 'Pending'}
             value={finance?.summary?.pendingCount || 0}
             color="bg-amber-500"
-            icon="⏳"
+            icon={<ClockIcon className="w-6 h-6 text-white" />}
             onClick={() => handleFinanceClick('pending')}
           />
           <MetricCard
             title={t('penalties') || 'Penalties'}
             value={`${finance?.summary?.totalPenalties || 0} Birr`}
             color="bg-red-500"
-            icon="⚠️"
+            icon={<AlertTriangleIcon className="w-6 h-6 text-white" />}
             onClick={() => handleFinanceClick('penalties')}
           />
         </div>
@@ -135,7 +145,8 @@ export default function RegistrarReports() {
       {/* Classes Overview (Clickable) */}
       <section>
         <h2 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
-          <span>🏫</span> {t('classesOverview') || 'Classes Overview'}
+          <BuildingIcon className="w-5 h-5 text-indigo-600" />
+          {t('classesOverview') || 'Classes Overview'}
         </h2>
         {classes.length === 0 ? (
           <div className="bg-white rounded-xl p-8 text-center text-gray-500 border border-dashed border-gray-300">
@@ -152,9 +163,9 @@ export default function RegistrarReports() {
                 <h3 className="text-lg font-bold text-gray-800 group-hover:text-blue-600 transition-colors">{c.className}</h3>
                 <p className="text-sm text-gray-500">{c.gradeLevel} - {t('section') || 'Section'} {c.section}</p>
                 <div className="mt-3 space-y-1 text-sm text-gray-600">
-                  <p>👥 {t('capacity') || 'Capacity'}: {c.capacity}</p>
-                  <p>🎓 {t('enrolled') || 'Enrolled'}: {c.students?.length || 0}</p>
-                  <p>👩‍🏫 {t('teacher') || 'Teacher'}: {c.homeroomTeacher?.fullName || t('notAssigned')}</p>
+                  <p className="flex items-center gap-1.5"><UsersIcon className="w-4 h-4 text-slate-500" /> {t('capacity') || 'Capacity'}: {c.capacity}</p>
+                  <p className="flex items-center gap-1.5"><AcademicCapIcon className="w-4 h-4 text-blue-500" /> {t('enrolled') || 'Enrolled'}: {c.students?.length || 0}</p>
+                  <p className="flex items-center gap-1.5"><UsersIcon className="w-4 h-4 text-purple-500" /> {t('teacher') || 'Teacher'}: {c.homeroomTeacher?.fullName || t('notAssigned')}</p>
                 </div>
               </div>
             ))}
@@ -165,7 +176,8 @@ export default function RegistrarReports() {
       {/* Teacher Performance */}
       <section>
         <h2 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
-          <span>👩‍🏫</span> {t('teacherPerformance') || 'Teacher Performance'}
+          <AcademicCapIcon className="w-5 h-5 text-purple-600" />
+          {t('teacherPerformance') || 'Teacher Performance'}
         </h2>
         {teachers.length === 0 ? (
           <div className="bg-white rounded-xl p-8 text-center text-gray-500 border border-dashed border-gray-300">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import { CalendarIcon, UsersIcon } from '../../components/DashboardIcons';
 
 export default function ChildAttendance() {
   const { t } = useLanguage();
@@ -57,7 +58,9 @@ export default function ChildAttendance() {
     return (
       <div className="max-w-7xl mx-auto">
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 text-center">
-          <span className="text-5xl mb-4 block">🔗</span>
+          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+            <UsersIcon className="w-7 h-7" />
+          </div>
           <p className="text-amber-800 font-bold text-lg mb-2">{t('noChildrenLinked') || 'No children linked to your account'}</p>
           <p className="text-sm text-amber-700">
             {t('contactAdminLinkChild') || "Please contact the school administrator to link your child's account."}
@@ -178,7 +181,8 @@ export default function ChildAttendance() {
       <section className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div className="p-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
           <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-            📅 {t('records') || 'Records'}
+            <CalendarIcon className="w-5 h-5 text-indigo-600" />
+            {t('records') || 'Records'}
             {filterStatus && (
               <span className="text-sm font-normal text-gray-500 ml-2">
                 ({t(filterStatus) || filterStatus})

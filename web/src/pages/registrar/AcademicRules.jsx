@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/useLanguage';
+import { DocumentTextIcon } from '../../components/DashboardIcons';
 
 export default function AcademicRules() {
   const { t } = useLanguage();
@@ -196,7 +197,9 @@ export default function AcademicRules() {
       {/* Rules List */}
       {rules.length === 0 ? (
         <div className="bg-white rounded-2xl p-12 text-center border border-dashed border-slate-300 text-slate-500">
-          <span className="text-5xl mb-4 block">📜</span>
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+            <DocumentTextIcon className="w-8 h-8" />
+          </div>
           <p className="font-bold text-lg">{t('noRules') || 'No academic rules defined yet'}</p>
           <p className="text-sm mt-1">{t('addFirstRule') || 'Click "New Rule" to get started.'}</p>
         </div>

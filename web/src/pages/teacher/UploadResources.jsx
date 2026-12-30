@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage';
+import { BookOpenIcon } from '../../components/DashboardIcons';
 
 export default function UploadResources() {
   const { user } = useAuth();
@@ -225,7 +226,9 @@ export default function UploadResources() {
       {/* Resources list */}
       {resources.length === 0 ? (
         <div className="bg-gray-50 rounded-xl p-12 text-center text-gray-500 border border-dashed border-gray-300">
-          <span className="text-4xl mb-3 block">📂</span>
+          <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center">
+            <BookOpenIcon className="w-7 h-7" />
+          </div>
           {t('noResourcesUploaded') || 'No resources uploaded yet.'}
         </div>
       ) : (

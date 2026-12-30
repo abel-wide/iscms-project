@@ -2,6 +2,15 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import API from '../services/api';
 import { useLanguage } from '../context/useLanguage';
+import {
+  BriefcaseIcon,
+  SearchIcon,
+  BuildingIcon,
+  MapPinIcon,
+  CurrencyIcon,
+  CalendarIcon,
+  ClipboardListIcon,
+} from '../components/DashboardIcons';
 
 export default function JobBoard() {
   const { language, toggleLanguage } = useLanguage();
@@ -73,8 +82,9 @@ export default function JobBoard() {
       <div className="max-w-6xl mx-auto px-4 py-10">
         {/* Hero */}
         <div className="text-center mb-10">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-3">
-            💼 {isAm ? 'ቡድናችንን ይቀላቀሉ' : 'Join Our Team'}
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-3 flex items-center justify-center gap-2.5">
+            <BriefcaseIcon className="w-8 h-8 text-indigo-600" />
+            <span>{isAm ? 'ቡድናችንን ይቀላቀሉ' : 'Join Our Team'}</span>
           </h2>
           <p className="text-gray-500 max-w-xl mx-auto">
             {isAm
@@ -89,7 +99,9 @@ export default function JobBoard() {
           </div>
         ) : jobs.length === 0 ? (
           <div className="bg-white rounded-2xl shadow-sm p-16 text-center">
-            <div className="text-5xl mb-4">🔍</div>
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <SearchIcon className="w-8 h-8" />
+            </div>
             <p className="text-gray-500 text-lg">
               {isAm ? 'በአሁኑ ጊዜ ክፍት የስራ መደብ የለም።' : 'No open positions at the moment.'}
             </p>
@@ -109,17 +121,18 @@ export default function JobBoard() {
 
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-5">
               <div className="flex flex-wrap gap-2 mb-4">
-                <span className="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-medium">
-                  {isAm ? '🟢 ክፍት' : '🟢 Open'}
+                <span className="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-medium inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-600" />
+                  {isAm ? 'ክፍት' : 'Open'}
                 </span>
                 <span className="bg-blue-50 text-blue-600 text-xs px-3 py-1 rounded-full">{selected.type}</span>
               </div>
               <h2 className="text-2xl font-bold text-gray-800 mb-2">{selected.title}</h2>
               <div className="flex flex-wrap gap-4 text-sm text-gray-500 mb-6">
-                <span>🏢 {selected.department}</span>
-                <span>📍 {selected.location}</span>
-                <span>💰 {selected.salary}</span>
-                <span>📅 {isAm ? 'ማብቂያ፡' : 'Deadline:'} {new Date(selected.deadline).toLocaleDateString()}</span>
+                <span className="flex items-center gap-1"><BuildingIcon className="w-4 h-4 text-slate-400" /> {selected.department}</span>
+                <span className="flex items-center gap-1"><MapPinIcon className="w-4 h-4 text-rose-500" /> {selected.location}</span>
+                <span className="flex items-center gap-1"><CurrencyIcon className="w-4 h-4 text-emerald-600" /> {selected.salary}</span>
+                <span className="flex items-center gap-1"><CalendarIcon className="w-4 h-4 text-indigo-500" /> {isAm ? 'ማብቂያ፡' : 'Deadline:'} {new Date(selected.deadline).toLocaleDateString()}</span>
               </div>
 
               <div className="mb-5">
@@ -136,7 +149,7 @@ export default function JobBoard() {
               ) : (
                 <button onClick={() => setShowApply(!showApply)}
                   className="w-full bg-indigo-600 text-white py-3 rounded-2xl font-semibold hover:bg-indigo-700 transition shadow-md">
-                  {showApply ? (isAm ? '✕ ማመልከቻ ሰርዝ' : '✕ Cancel Application') : (isAm ? '🚀 አሁን ያመልክቱ' : '🚀 Apply Now')}
+                  {showApply ? (isAm ? '✕ ማመልከቻ ሰርዝ' : '✕ Cancel Application') : (isAm ? 'አሁን ያመልክቱ →' : 'Apply Now →')}
                 </button>
               )}
             </div>
@@ -144,8 +157,9 @@ export default function JobBoard() {
             {/* Apply Form */}
             {showApply && !applySuccess && (
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h3 className="font-semibold text-gray-800 mb-4 text-lg">
-                  📋 {isAm ? 'የማመልከቻ ቅጽ' : 'Application Form'}
+                <h3 className="font-semibold text-gray-800 mb-4 text-lg flex items-center gap-2">
+                  <ClipboardListIcon className="w-5 h-5 text-indigo-600" />
+                  {isAm ? 'የማመልከቻ ቅጽ' : 'Application Form'}
                 </h3>
                 {applyError && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-sm mb-3">{applyError}</div>}
                 <form onSubmit={handleApply} className="space-y-4">
@@ -194,14 +208,17 @@ export default function JobBoard() {
                   <div>
                     <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">{job.type}</span>
                   </div>
-                  <span className="text-xs text-green-600 font-semibold">{isAm ? '🟢 ክፍት' : '🟢 Open'}</span>
+                  <span className="text-xs text-green-600 font-semibold inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-600" />
+                    {isAm ? 'ክፍት' : 'Open'}
+                  </span>
                 </div>
                 <h3 className="font-bold text-gray-800 text-lg mb-1 group-hover:text-indigo-600 transition">{job.title}</h3>
                 <p className="text-sm text-indigo-600 font-medium mb-3">{job.department}</p>
                 <div className="flex flex-wrap gap-3 text-xs text-gray-500 mb-4">
-                  <span>📍 {job.location}</span>
-                  <span>💰 {job.salary}</span>
-                  <span>📅 {new Date(job.deadline).toLocaleDateString()}</span>
+                  <span className="flex items-center gap-1"><MapPinIcon className="w-3.5 h-3.5 text-rose-500" /> {job.location}</span>
+                  <span className="flex items-center gap-1"><CurrencyIcon className="w-3.5 h-3.5 text-emerald-600" /> {job.salary}</span>
+                  <span className="flex items-center gap-1"><CalendarIcon className="w-3.5 h-3.5 text-indigo-500" /> {new Date(job.deadline).toLocaleDateString()}</span>
                 </div>
                 <p className="text-sm text-gray-500 line-clamp-2 mb-4">{job.description}</p>
                 <div className="flex justify-end">

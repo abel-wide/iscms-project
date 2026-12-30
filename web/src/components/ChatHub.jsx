@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import API from '../services/api';
 import { useAuth } from '../context/useAuth';
 import { useLanguage } from '../context/useLanguage';
+import { AcademicCapIcon, SparklesIcon, ChatBubbleIcon } from './DashboardIcons';
 
 export default function ChatHub({ title = 'Communication Hub' }) {
   const { user } = useAuth();
@@ -153,7 +154,8 @@ export default function ChatHub({ title = 'Communication Hub' }) {
       <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-            <span>💬</span> {displayTitle}
+            <ChatBubbleIcon className="w-5 h-5 text-indigo-600" />
+            {displayTitle}
           </h2>
           <p className="text-xs text-slate-500">
             {user?.role === 'parent'
@@ -234,14 +236,16 @@ export default function ChatHub({ title = 'Communication Hub' }) {
 
                       {/* Student info for teachers, homeroom teacher badge for parents */}
                       {conv.user?.role === 'parent' && conv.user?.children?.length > 0 && (
-                        <p className="text-[11px] font-semibold text-emerald-700 truncate">
-                          🎓 {conv.user.children.map((c) => `${c.studentName} (${c.className})`).join(', ')}
+                        <p className="text-[11px] font-semibold text-emerald-700 truncate flex items-center gap-1">
+                          <AcademicCapIcon className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{conv.user.children.map((c) => `${c.studentName} (${c.className})`).join(', ')}</span>
                         </p>
                       )}
                       {conv.user?.role === 'teacher' && conv.user?.isChildHomeroomTeacher && (
                         <div className="mt-0.5 mb-1">
-                          <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded">
-                            🌟 {language === 'am' ? 'የልጅዎ ክፍል ተጠሪ' : "Child's Homeroom Teacher"}
+                          <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
+                            <SparklesIcon className="w-3 h-3 shrink-0" />
+                            {language === 'am' ? 'የልጅዎ ክፍል ተጠሪ' : "Child's Homeroom Teacher"}
                           </span>
                         </div>
                       )}
@@ -308,21 +312,24 @@ export default function ChatHub({ title = 'Communication Hub' }) {
                         {selectedUser.children.map((c, i) => (
                           <span
                             key={i}
-                            className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md"
+                            className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md inline-flex items-center gap-1"
                           >
-                            🎓 {c.studentName} • {language === 'am' ? 'ክፍል' : 'Class'} {c.className} ({c.gradeLevel})
+                            <AcademicCapIcon className="w-3.5 h-3.5 shrink-0" />
+                            {c.studentName} • {language === 'am' ? 'ክፍል' : 'Class'} {c.className} ({c.gradeLevel})
                           </span>
                         ))}
                         {selectedUser.hasHomeroomChildWithMe && (
-                          <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-md">
-                            🌟 {language === 'am' ? 'እርስዎ የክፍል ተጠሪ ነዎት' : 'You are Homeroom Teacher'}
+                          <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-md inline-flex items-center gap-1">
+                            <SparklesIcon className="w-3 h-3 shrink-0" />
+                            {language === 'am' ? 'እርስዎ የክፍል ተጠሪ ነዎት' : 'You are Homeroom Teacher'}
                           </span>
                         )}
                       </div>
                     ) : selectedUser.role === 'teacher' && selectedUser.isChildHomeroomTeacher ? (
                       <div className="mt-0.5">
                         <span className="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
-                          🌟 {language === 'am' ? 'የልጅዎ ክፍል ተጠሪ መምህር' : "Child's Homeroom Teacher"}{' '}
+                          <SparklesIcon className="w-3 h-3 shrink-0" />
+                          {language === 'am' ? 'የልጅዎ ክፍል ተጠሪ መምህር' : "Child's Homeroom Teacher"}{' '}
                           {selectedUser.homeroomFor
                             ?.map((h) => `(${h.studentName} - ${h.className})`)
                             .join(', ')}
@@ -442,7 +449,9 @@ export default function ChatHub({ title = 'Communication Hub' }) {
             </>
           ) : (
             <div className="text-center p-8 text-slate-400 my-auto">
-              <span className="text-4xl block mb-2">💬</span>
+              <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center">
+                <ChatBubbleIcon className="w-7 h-7" />
+              </div>
               <p className="text-sm font-semibold text-slate-600">
                 {t('selectConversationToStart') || 'Select a conversation or start a new chat'}
               </p>
@@ -503,20 +512,23 @@ export default function ChatHub({ title = 'Communication Hub' }) {
                       <div className="flex items-center justify-between">
                         <p className="text-sm font-semibold text-slate-800 truncate">{contact.fullName}</p>
                         {contact.isChildHomeroomTeacher && (
-                          <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
-                            🌟 {language === 'am' ? 'ክፍል ተጠሪ' : 'Homeroom'}
+                          <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                            <SparklesIcon className="w-3 h-3 shrink-0" />
+                            {language === 'am' ? 'ክፍል ተጠሪ' : 'Homeroom'}
                           </span>
                         )}
                         {contact.hasHomeroomChildWithMe && (
-                          <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
-                            🌟 {language === 'am' ? 'የክፍልዎ ተማሪ ወላጅ' : 'Homeroom Student Parent'}
+                          <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                            <SparklesIcon className="w-3 h-3 shrink-0" />
+                            {language === 'am' ? 'የክፍልዎ ተማሪ ወላጅ' : 'Homeroom Student Parent'}
                           </span>
                         )}
                       </div>
 
                       {contact.role === 'parent' && contact.children?.length > 0 && (
-                        <p className="text-xs font-semibold text-emerald-700 mt-0.5">
-                          🎓 {language === 'am' ? 'ልጅ:' : 'Child:'} {contact.children.map((c) => `${c.studentName} (${language === 'am' ? 'ክፍል' : 'Class'} ${c.className})`).join(', ')}
+                        <p className="text-xs font-semibold text-emerald-700 mt-0.5 flex items-center gap-1">
+                          <AcademicCapIcon className="w-3.5 h-3.5 shrink-0" />
+                          <span>{language === 'am' ? 'ልጅ:' : 'Child:'} {contact.children.map((c) => `${c.studentName} (${language === 'am' ? 'ክፍል' : 'Class'} ${c.className})`).join(', ')}</span>
                         </p>
                       )}
 

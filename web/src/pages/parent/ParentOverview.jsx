@@ -11,6 +11,7 @@ import {
   DocumentTextIcon,
   MegaphoneIcon,
   ChatBubbleIcon,
+  UsersIcon,
 } from '../../components/DashboardIcons';
 
 export default function ParentOverview() {
@@ -94,7 +95,9 @@ export default function ParentOverview() {
       <div className="max-w-7xl mx-auto">
         <h1 className="text-2xl font-bold text-gray-800 mb-6">{t('parentDashboard') || 'Parent Dashboard'}</h1>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 text-center">
-          <span className="text-5xl mb-4 block">🔗</span>
+          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+            <UsersIcon className="w-7 h-7" />
+          </div>
           <p className="text-amber-800 font-bold text-lg mb-2">{t('noChildrenLinked') || 'No children linked to your account'}</p>
           <p className="text-sm text-amber-700">
             {t('contactAdminLinkChild') || "Please contact the school administrator to link your child's account."}
@@ -301,7 +304,7 @@ export default function ParentOverview() {
         <section className="bg-amber-50/90 border border-amber-200 rounded-2xl overflow-hidden shadow-xs">
           <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 bg-amber-100/70">
             <h3 className="text-sm sm:text-base font-bold text-amber-950 flex items-center gap-2">
-              <span>📜</span>
+              <DocumentTextIcon className="w-5 h-5 text-amber-700 shrink-0" />
               <span>
                 {isAm
                   ? 'የትምህርት ቤታችን ህግና ደንብ እንዲሁም የወርሃዊ ክፍያ ስርዓት'

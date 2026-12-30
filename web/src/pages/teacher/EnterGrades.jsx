@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage'; // 👈 ተጨምሯል
+import { BuildingIcon } from '../../components/DashboardIcons';
 
 export default function EnterGrades() {
   const { user } = useAuth();
@@ -272,7 +273,9 @@ export default function EnterGrades() {
 
         {selectedClass && students.length === 0 && (
           <div className="bg-white rounded-xl p-12 text-center border border-dashed border-slate-300 text-slate-500">
-            <span className="text-4xl mb-3 block">🏫</span>
+            <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+              <BuildingIcon className="w-7 h-7" />
+            </div>
             {t('noStudentsInClass') || 'This class has no students yet.'}
           </div>
         )}

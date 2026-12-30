@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage'; // 👈 ተጨምሯል
+import { CalendarIcon, ClockIcon } from '../../components/DashboardIcons';
 
 export default function MyAttendance() {
   const { user } = useAuth();
@@ -83,7 +84,8 @@ export default function MyAttendance() {
       {sessions.length > 0 && !alreadyMarkedToday && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 mb-6">
           <h2 className="font-bold text-emerald-900 text-base flex items-center gap-2">
-            <span>📲</span> Self-Attendance is Open!
+            <ClockIcon className="w-5 h-5 text-emerald-600" />
+            Self-Attendance is Open!
           </h2>
           <p className="text-xs text-emerald-700 mt-1 mb-3">
             Your teacher ({sessions[0].teacher?.fullName || 'Teacher'}) opened attendance for <strong>{sessions[0].classroom?.className}</strong>. Enter the 4-digit PIN code to mark yourself present.
@@ -158,7 +160,8 @@ export default function MyAttendance() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-            📅 {t('attendanceHistory')}
+            <CalendarIcon className="w-5 h-5 text-indigo-600" />
+            {t('attendanceHistory')}
           </h2>
           {selectedRecord && (
             <button 

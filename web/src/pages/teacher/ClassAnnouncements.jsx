@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage';
+import { MegaphoneIcon, ClipboardListIcon } from '../../components/DashboardIcons';
 
 export default function ClassAnnouncements() {
   const { user } = useAuth();
@@ -125,8 +126,9 @@ export default function ClassAnnouncements() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Form */}
         <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 h-fit">
-          <h2 className="text-lg font-bold text-gray-800 mb-4 pb-2 border-b">
-            📢 {t('sendNewAnnouncement') || 'Send New Announcement'}
+          <h2 className="text-lg font-bold text-gray-800 mb-4 pb-2 border-b flex items-center gap-2">
+            <MegaphoneIcon className="w-5 h-5 text-emerald-600" />
+            {t('sendNewAnnouncement') || 'Send New Announcement'}
           </h2>
 
           <div className="space-y-4">
@@ -230,11 +232,14 @@ export default function ClassAnnouncements() {
         {/* Recent announcements */}
         <div>
           <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <span>📋</span> {t('recentAnnouncements') || 'Recent Announcements'}
+            <ClipboardListIcon className="w-5 h-5 text-emerald-600" />
+            {t('recentAnnouncements') || 'Recent Announcements'}
           </h2>
           {announcements.length === 0 ? (
             <div className="bg-white rounded-xl p-12 text-center border border-dashed border-slate-300 text-slate-500">
-              <span className="text-4xl mb-3 block">📭</span>
+              <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+                <MegaphoneIcon className="w-7 h-7" />
+              </div>
               {t('noAnnouncements') || 'No announcements yet.'}
             </div>
           ) : (

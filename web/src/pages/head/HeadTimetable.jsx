@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
-import { CalendarIcon } from '../../components/DashboardIcons';
+import { CalendarIcon, DocumentTextIcon } from '../../components/DashboardIcons';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const DAY_KEYS = { Monday: 'monday', Tuesday: 'tuesday', Wednesday: 'wednesday', Thursday: 'thursday', Friday: 'friday' };
@@ -89,9 +89,10 @@ export default function HeadTimetable() {
         {timetable && (
           <button
             onClick={handleDownloadPDF}
-            className="bg-emerald-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-emerald-700 transition"
+            className="bg-emerald-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-emerald-700 transition inline-flex items-center gap-1.5"
           >
-            📄 {t('downloadPdf') || 'Download PDF'}
+            <DocumentTextIcon className="w-4 h-4" />
+            {t('downloadPdf') || 'Download PDF'}
           </button>
         )}
       </div>

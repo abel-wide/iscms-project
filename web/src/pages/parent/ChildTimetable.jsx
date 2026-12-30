@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import { CalendarIcon, DocumentTextIcon, ClockIcon, UsersIcon } from '../../components/DashboardIcons';
 
 const STANDARD_PERIODS = [
   { period: 1, time: '08:30 - 09:15' },
@@ -80,7 +81,7 @@ export default function ChildTimetable() {
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <span>📅</span>
+            <CalendarIcon className="w-5 h-5 text-purple-600" />
             <span>{isAm ? `የ${childName} የክፍለ-ጊዜ ሰሌዳ` : `${childName}’s Class Timetable`}</span>
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -93,14 +94,17 @@ export default function ChildTimetable() {
             onClick={handleDownloadPDF}
             className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-medium text-sm rounded-xl transition shadow-sm flex items-center gap-1.5 self-start sm:self-auto"
           >
-            <span>📄</span> {t('downloadPDF') || (isAm ? 'PDF አውርድ' : 'Download PDF')}
+            <DocumentTextIcon className="w-4 h-4" />
+            {t('downloadPDF') || (isAm ? 'PDF አውርድ' : 'Download PDF')}
           </button>
         )}
       </div>
 
       {!timetable ? (
         <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
-          <span className="text-4xl block mb-2">⏳</span>
+          <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center">
+            <ClockIcon className="w-7 h-7" />
+          </div>
           <h3 className="text-base font-bold text-slate-800">
             {isAm ? 'እስካሁን የታተመ የክፍለ-ጊዜ ሰሌዳ የለም' : 'No Timetable Published Yet'}
           </h3>
@@ -142,8 +146,9 @@ export default function ChildTimetable() {
                                 <p className="text-xs font-bold text-purple-950 truncate">
                                   {slot.subject}
                                 </p>
-                                <p className="text-[10px] text-slate-500 mt-0.5 truncate">
-                                  👨‍🏫 {slot.teacher?.fullName || (isAm ? 'የተመደበ መምህር' : 'Assigned Teacher')}
+                                <p className="text-[10px] text-slate-500 mt-0.5 truncate flex items-center gap-1">
+                                  <UsersIcon className="w-3.5 h-3.5 shrink-0 text-purple-500" />
+                                  <span className="truncate">{slot.teacher?.fullName || (isAm ? 'የተመደበ መምህር' : 'Assigned Teacher')}</span>
                                 </p>
                               </div>
                             ) : (

@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useAuth } from '../../context/useAuth';
 import { useLanguage } from '../../context/useLanguage'; // 👈 ተጨምሯል
+import {
+  BookOpenIcon,
+  DocumentTextIcon,
+  ClipboardEditIcon,
+  UsersIcon,
+  SparklesIcon,
+} from '../../components/DashboardIcons';
 
 export default function LearningHub() {
   const { user } = useAuth();
@@ -128,7 +135,9 @@ export default function LearningHub() {
       {/* Resources Grid */}
       {filtered.length === 0 ? (
         <div className="bg-gray-50 rounded-xl p-12 text-center text-gray-500 border border-dashed border-gray-300">
-          <span className="text-4xl mb-3 block">📂</span>
+          <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center">
+            <BookOpenIcon className="w-7 h-7" />
+          </div>
           {t('noResources') || 'No resources yet.'}
         </div>
       ) : (
@@ -137,7 +146,7 @@ export default function LearningHub() {
             <div key={r._id} className="bg-white rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow duration-300 flex flex-col overflow-hidden group">
               {/* Card Header (Icon & Type) */}
               <div className="p-5 flex items-start justify-between bg-slate-50 border-b border-slate-100">
-                <div className="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                   {resourceIcon(r.type)}
                 </div>
                 <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 shadow-sm">
@@ -153,8 +162,9 @@ export default function LearningHub() {
                 )}
                 
                 <div className="mt-auto">
-                  <p className="text-xs text-gray-400 mb-3 flex items-center gap-1">
-                    👨‍🏫 By {r.teacher?.fullName || 'Teacher'} · {new Date(r.createdAt).toLocaleDateString()}
+                  <p className="text-xs text-gray-400 mb-3 flex items-center gap-1.5">
+                    <UsersIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <span>By {r.teacher?.fullName || 'Teacher'} · {new Date(r.createdAt).toLocaleDateString()}</span>
                   </p>
 
                   <div className="flex justify-between items-center pt-3 border-t border-gray-100">
@@ -182,13 +192,13 @@ export default function LearningHub() {
 // 👇 የአይነት አይኮን
 function resourceIcon(type) {
   const icons = {
-    PDF: '📄',
-    Video: '🎥',
-    Link: '🔗',
-    Note: '📝',
-    Image: '🖼️',
-    Audio: '🎵',
-    Other: '📦'
+    PDF: <DocumentTextIcon className="w-6 h-6" />,
+    Video: <SparklesIcon className="w-6 h-6" />,
+    Link: <BookOpenIcon className="w-6 h-6" />,
+    Note: <ClipboardEditIcon className="w-6 h-6" />,
+    Image: <SparklesIcon className="w-6 h-6" />,
+    Audio: <SparklesIcon className="w-6 h-6" />,
+    Other: <DocumentTextIcon className="w-6 h-6" />,
   };
-  return icons[type] || '📄';
+  return icons[type] || <DocumentTextIcon className="w-6 h-6" />;
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
-import { ChartBarIcon } from '../../components/DashboardIcons';
+import { ChartBarIcon, CalendarIcon } from '../../components/DashboardIcons';
 
 export default function HeadReports() {
   const { t } = useLanguage();
@@ -118,7 +118,10 @@ export default function HeadReports() {
       {/* Class Attendance Summary */}
       {attendanceSummary && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <h3 className="font-semibold text-gray-800 mb-3">📅 {t('classAttendanceSummary') || 'Class Attendance Summary'}</h3>
+          <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <CalendarIcon className="w-5 h-5 text-indigo-600" />
+            {t('classAttendanceSummary') || 'Class Attendance Summary'}
+          </h3>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
             <div className="p-3 bg-slate-50 rounded-xl">
               <p className="text-xs text-gray-500">{t('total') || 'Total'}</p>

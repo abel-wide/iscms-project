@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { useLanguage } from '../../context/useLanguage';
+import { ChartBarIcon, ClipboardEditIcon, UsersIcon } from '../../components/DashboardIcons';
 
 export default function ChildGrades() {
   const { t } = useLanguage();
@@ -75,7 +76,9 @@ export default function ChildGrades() {
     return (
       <div className="max-w-7xl mx-auto">
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 text-center">
-          <span className="text-5xl mb-4 block">🔗</span>
+          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+            <UsersIcon className="w-7 h-7" />
+          </div>
           <p className="text-amber-800 font-bold text-lg mb-2">{t('noChildrenLinked') || 'No children linked to your account'}</p>
           <p className="text-sm text-amber-700">
             {t('contactAdminLinkChild') || "Please contact the school administrator to link your child's account."}
@@ -141,7 +144,8 @@ export default function ChildGrades() {
       {subjectSummary.length > 0 && (
         <section>
           <h2 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
-            <span>📊</span> {t('subjectAverages') || 'Subject Averages'}
+            <ChartBarIcon className="w-5 h-5 text-indigo-600" />
+            {t('subjectAverages') || 'Subject Averages'}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {subjectSummary.map((s) => (
@@ -162,7 +166,8 @@ export default function ChildGrades() {
       {/* All marks */}
       <section>
         <h2 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
-          <span>📝</span> {t('allAssessments') || 'All Assessments'}
+          <ClipboardEditIcon className="w-5 h-5 text-indigo-600" />
+          {t('allAssessments') || 'All Assessments'}
         </h2>
         {marks.length === 0 ? (
           <div className="bg-white rounded-xl p-12 text-center text-gray-500 border border-dashed border-gray-300">

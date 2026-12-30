@@ -2,6 +2,7 @@ import { useState } from 'react';
 import API from '../services/api';
 import { useLanguage } from '../context/useLanguage';
 import PasswordToggleButton from './PasswordToggleButton';
+import { ShieldCheckIcon } from './DashboardIcons';
 
 export default function ChangePasswordModal({ onClose }) {
   const { t } = useLanguage();
@@ -58,7 +59,10 @@ export default function ChangePasswordModal({ onClose }) {
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold text-gray-800">🔐 {t('changePassword') || 'Change Password'}</h2>
+          <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+            <ShieldCheckIcon className="w-5 h-5 text-indigo-600" />
+            {t('changePassword') || 'Change Password'}
+          </h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
